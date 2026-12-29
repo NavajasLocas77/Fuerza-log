@@ -1,0 +1,421 @@
+<!DOCTYPE html><html lang="es-419"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Rutinas — FuerzaLog</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'surface': '#0A0D12',
+        'surface-container': '#121720',
+        'surface-container-high': '#1A2230',
+        'on-surface': '#F1F5F9',
+        'on-surface-variant': '#94A3B8',
+        'outline': '#3E484F',
+        'outline-variant': '#273238',
+        'primary': '#38BDF8',
+        'on-primary': '#001E2C',
+        'primary-container': '#00354A',
+        'on-primary-container': '#C4E7FF',
+        'success': '#22C55E',
+        'on-success': '#00210B',
+        'success-container': '#0B331C',
+        'on-success-container': '#86EFAC',
+        'warning': '#F59E0B',
+        'on-warning': '#2A1700',
+        'warning-container': '#3B2606',
+        'on-warning-container': '#FDE68A',
+        'error': '#EF4444',
+        'on-error': '#1A0404',
+        'error-container': '#3F1215',
+        'on-error-container': '#FCA5A5',
+        'superset': '#A78BFA',
+        'on-superset': '#1E103D',
+        'superset-container': '#2A1D4B',
+        'on-superset-container': '#DDD6FE',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        '2xl': '32px',
+        'page-x': '16px',
+      },
+      fontFamily: {
+        'display': ['"Hubot Sans"', 'sans-serif'],
+        'headline': ['"Hubot Sans"', 'sans-serif'],
+        'title': ['"Commissioner"', 'sans-serif'],
+        'body': ['"Commissioner"', 'sans-serif'],
+        'label': ['"Commissioner"', 'sans-serif'],
+        'mono': ['"Chivo Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'headline-md': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'mono-lg': ['22px', { lineHeight: '28px', letterSpacing: '-0.3px', fontWeight: '700' }],
+        'mono-md': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'tap-feedback': '100ms',
+        'sheet-enter': '220ms',
+        'sheet-exit': '150ms',
+      },
+      transitionDelay: {
+        'tap-feedback': '0ms',
+        'sheet-enter': '0ms',
+        'sheet-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'tap-feedback': 'ease-out',
+        'sheet-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'sheet-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Hubot+Sans:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Commissioner:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Chivo+Mono:wght@500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; } [hidden] { display: none !important; }</style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+  <div class="min-h-[884px] bg-surface text-on-surface flex flex-col max-w-md mx-auto relative pb-[84px]" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Compact Top App Bar -->
+    <header class="sticky top-0 z-30 h-14 px-page-x bg-surface border-b border-outline-variant flex items-center justify-between">
+      <div class="flex items-center gap-sm">
+        <span class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">Rutinas</span>
+      </div>
+      <a href="../calculadoras/Calculadoras.html" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" aria-label="Abrir calculadoras" class="w-11 h-11 rounded-md bg-surface-container-high text-on-surface border border-outline-variant hover:border-primary hover:text-primary active:scale-95 transition-colors duration-tap-feedback inline-flex items-center justify-center">
+        <span class="material-symbols-outlined text-[22px]" aria-hidden="true">calculate</span>
+      </a>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-1 px-page-x pt-lg flex flex-col gap-xl">
+
+      <!-- Prominent Empty Workout CTA -->
+      <section aria-label="Inicio rápido" class="flex flex-col gap-sm">
+        <a href="../entreno-en-vivo/EntrenoEnVivo.html" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" class="w-full min-h-[52px] px-xl py-md rounded-md bg-primary text-on-primary font-semibold hover:opacity-90 active:scale-[0.98] transition-opacity duration-tap-feedback inline-flex items-center justify-center gap-sm">
+          <span class="material-symbols-outlined text-[22px]" aria-hidden="true">add</span>
+          <span data-design-text-token="label-lg" class="text-label-lg">Entreno vacío</span>
+        </a>
+      </section>
+
+      <!-- Folder 1: Push / Pull / Legs -->
+      <section aria-labelledby="folder-ppl" class="flex flex-col gap-md">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-sm">
+            <span class="material-symbols-outlined text-[20px] text-primary" aria-hidden="true">folder</span>
+            <h2 id="folder-ppl" class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">Push / Pull / Legs</h2>
+            <span class="px-sm py-xs rounded-DEFAULT bg-surface-container-high text-on-surface-variant font-mono text-mono-sm tabular-nums" data-design-text-token="mono-sm">3</span>
+          </div>
+          <button type="button" onclick="openRoutineModal(&#39;Nueva rutina&#39;)" class="min-h-[36px] px-md rounded-md bg-surface-container-high text-primary border border-outline-variant hover:border-primary text-label-sm font-semibold inline-flex items-center gap-xs">
+            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">add</span>
+            <span data-design-text-token="label-sm">Nueva</span>
+          </button>
+        </div>
+
+        <!-- Routine Card 1 -->
+        <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="w-full bg-surface-container border border-outline-variant rounded-lg p-lg flex flex-col gap-md">
+          <header class="flex items-start justify-between gap-sm">
+            <div class="flex flex-col gap-xs">
+              <h3 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Empuje A — Pecho y Hombro</h3>
+              <p data-design-text-token="label-sm" class="text-label-sm text-on-surface-variant font-mono tabular-nums">6 ejercicios · 18 series · ~55 min</p>
+            </div>
+            <div class="flex items-center gap-xs">
+              <button type="button" aria-label="Duplicar rutina" class="w-9 h-9 rounded-DEFAULT bg-surface-container-high text-on-surface-variant hover:text-on-surface inline-flex items-center justify-center">
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">content_copy</span>
+              </button>
+              <button type="button" aria-label="Eliminar rutina" class="w-9 h-9 rounded-DEFAULT bg-surface-container-high text-on-surface-variant hover:text-error inline-flex items-center justify-center">
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">delete</span>
+              </button>
+            </div>
+          </header>
+          <div>
+            <p data-design-text-token="body-md" class="text-body-md text-on-surface-variant text-pretty">
+              Press de Banca Plano, Press Inclinado Mancuernas, Aperturas en Polea, Elevaciones Laterales...
+            </p>
+          </div>
+          <footer class="flex items-center gap-sm pt-xs">
+            <a href="../entreno-en-vivo/EntrenoEnVivo.html" class="flex-1 min-h-[44px] rounded-md bg-primary text-on-primary font-semibold text-label-lg inline-flex items-center justify-center gap-xs">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">play_arrow</span>
+              <span data-design-text-token="label-lg">Iniciar</span>
+            </a>
+            <button type="button" onclick="openRoutineModal(&#39;Empuje A — Pecho y Hombro&#39;)" class="min-h-[44px] px-lg rounded-md bg-surface-container-high text-on-surface border border-outline-variant hover:border-outline text-label-lg inline-flex items-center justify-center">
+              <span data-design-text-token="label-lg">Editar</span>
+            </button>
+          </footer>
+        </article>
+
+        <!-- Routine Card 2 -->
+        <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="w-full bg-surface-container border border-outline-variant rounded-lg p-lg flex flex-col gap-md">
+          <header class="flex items-start justify-between gap-sm">
+            <div class="flex flex-col gap-xs">
+              <h3 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Tirón B — Espalda y Bíceps</h3>
+              <p data-design-text-token="label-sm" class="text-label-sm text-on-surface-variant font-mono tabular-nums">5 ejercicios · 16 series · ~50 min</p>
+            </div>
+            <div class="flex items-center gap-xs">
+              <button type="button" aria-label="Duplicar rutina" class="w-9 h-9 rounded-DEFAULT bg-surface-container-high text-on-surface-variant hover:text-on-surface inline-flex items-center justify-center">
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">content_copy</span>
+              </button>
+              <button type="button" aria-label="Eliminar rutina" class="w-9 h-9 rounded-DEFAULT bg-surface-container-high text-on-surface-variant hover:text-error inline-flex items-center justify-center">
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">delete</span>
+              </button>
+            </div>
+          </header>
+          <div>
+            <p data-design-text-token="body-md" class="text-body-md text-on-surface-variant text-pretty">
+              Dominadas Lastradas, Remo con Barra, Jalón al Pecho, Face Pull, Curl Martillo...
+            </p>
+          </div>
+          <footer class="flex items-center gap-sm pt-xs">
+            <a href="../entreno-en-vivo/EntrenoEnVivo.html" class="flex-1 min-h-[44px] rounded-md bg-primary text-on-primary font-semibold text-label-lg inline-flex items-center justify-center gap-xs">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">play_arrow</span>
+              <span data-design-text-token="label-lg">Iniciar</span>
+            </a>
+            <button type="button" onclick="openRoutineModal(&#39;Tirón B — Espalda y Bíceps&#39;)" class="min-h-[44px] px-lg rounded-md bg-surface-container-high text-on-surface border border-outline-variant hover:border-outline text-label-lg inline-flex items-center justify-center">
+              <span data-design-text-token="label-lg">Editar</span>
+            </button>
+          </footer>
+        </article>
+
+        <!-- Routine Card 3 -->
+        <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="w-full bg-surface-container border border-outline-variant rounded-lg p-lg flex flex-col gap-md">
+          <header class="flex items-start justify-between gap-sm">
+            <div class="flex flex-col gap-xs">
+              <h3 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Pierna — Cuádriceps y Glúteo</h3>
+              <p data-design-text-token="label-sm" class="text-label-sm text-on-surface-variant font-mono tabular-nums">5 ejercicios · 17 series · ~60 min</p>
+            </div>
+            <div class="flex items-center gap-xs">
+              <button type="button" aria-label="Duplicar rutina" class="w-9 h-9 rounded-DEFAULT bg-surface-container-high text-on-surface-variant hover:text-on-surface inline-flex items-center justify-center">
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">content_copy</span>
+              </button>
+              <button type="button" aria-label="Eliminar rutina" class="w-9 h-9 rounded-DEFAULT bg-surface-container-high text-on-surface-variant hover:text-error inline-flex items-center justify-center">
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">delete</span>
+              </button>
+            </div>
+          </header>
+          <div>
+            <p data-design-text-token="body-md" class="text-body-md text-on-surface-variant text-pretty">
+              Sentadilla Libre, Peso Muerto Rumano, Prensa 45°, Curl Femoral Tumbado, Gemelos de Pie
+            </p>
+          </div>
+          <footer class="flex items-center gap-sm pt-xs">
+            <a href="../entreno-en-vivo/EntrenoEnVivo.html" class="flex-1 min-h-[44px] rounded-md bg-primary text-on-primary font-semibold text-label-lg inline-flex items-center justify-center gap-xs">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">play_arrow</span>
+              <span data-design-text-token="label-lg">Iniciar</span>
+            </a>
+            <button type="button" onclick="openRoutineModal(&#39;Pierna — Cuádriceps y Glúteo&#39;)" class="min-h-[44px] px-lg rounded-md bg-surface-container-high text-on-surface border border-outline-variant hover:border-outline text-label-lg inline-flex items-center justify-center">
+              <span data-design-text-token="label-lg">Editar</span>
+            </button>
+          </footer>
+        </article>
+      </section>
+
+      <!-- Folder 2: Torso / Pierna -->
+      <section aria-labelledby="folder-tp" class="flex flex-col gap-md">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-sm">
+            <span class="material-symbols-outlined text-[20px] text-primary" aria-hidden="true">folder</span>
+            <h2 id="folder-tp" class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">Torso / Pierna</h2>
+            <span class="px-sm py-xs rounded-DEFAULT bg-surface-container-high text-on-surface-variant font-mono text-mono-sm tabular-nums" data-design-text-token="mono-sm">2</span>
+          </div>
+        </div>
+
+        <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="w-full bg-surface-container border border-outline-variant rounded-lg p-lg flex flex-col gap-md">
+          <header class="flex items-start justify-between gap-sm">
+            <div class="flex flex-col gap-xs">
+              <h3 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Torso Fuerza (Básico)</h3>
+              <p data-design-text-token="label-sm" class="text-label-sm text-on-surface-variant font-mono tabular-nums">6 ejercicios · 18 series · ~55 min</p>
+            </div>
+            <div class="flex items-center gap-xs">
+              <button type="button" aria-label="Duplicar rutina" class="w-9 h-9 rounded-DEFAULT bg-surface-container-high text-on-surface-variant hover:text-on-surface inline-flex items-center justify-center">
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">content_copy</span>
+              </button>
+              <button type="button" aria-label="Eliminar rutina" class="w-9 h-9 rounded-DEFAULT bg-surface-container-high text-on-surface-variant hover:text-error inline-flex items-center justify-center">
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">delete</span>
+              </button>
+            </div>
+          </header>
+          <div>
+            <p data-design-text-token="body-md" class="text-body-md text-on-surface-variant text-pretty">
+              Press Militar Barra, Remo Pendlay, Press Inclinado, Jalón Neutro, Superserie Brazos
+            </p>
+          </div>
+          <footer class="flex items-center gap-sm pt-xs">
+            <a href="../entreno-en-vivo/EntrenoEnVivo.html" class="flex-1 min-h-[44px] rounded-md bg-primary text-on-primary font-semibold text-label-lg inline-flex items-center justify-center gap-xs">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">play_arrow</span>
+              <span data-design-text-token="label-lg">Iniciar</span>
+            </a>
+            <button type="button" onclick="openRoutineModal(&#39;Torso Fuerza (Básico)&#39;)" class="min-h-[44px] px-lg rounded-md bg-surface-container-high text-on-surface border border-outline-variant hover:border-outline text-label-lg inline-flex items-center justify-center">
+              <span data-design-text-token="label-lg">Editar</span>
+            </button>
+          </footer>
+        </article>
+      </section>
+
+    </main>
+
+    <!-- Create / Edit Routine Modal -->
+    <div id="routine-modal" hidden class="fixed inset-0 z-50 bg-surface/90 flex items-end justify-center max-w-md mx-auto">
+      <div class="w-full max-h-[795px] overflow-y-auto bg-surface-container-high border-t border-outline rounded-t-xl p-lg flex flex-col gap-lg" data-stitch-vh="max-h-[795px]===max-h-[90vh]">
+        <header class="flex items-center justify-between border-b border-outline-variant pb-md">
+          <h2 id="modal-title" class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">Editar rutina</h2>
+          <button type="button" onclick="closeRoutineModal()" aria-label="Cerrar editor" class="w-10 h-10 rounded-md bg-surface-container text-on-surface-variant hover:text-on-surface inline-flex items-center justify-center">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">close</span>
+          </button>
+        </header>
+
+        <div class="flex flex-col gap-md">
+          <label class="flex flex-col gap-xs">
+            <span class="text-label-sm text-on-surface-variant" data-design-text-token="label-sm">Nombre de la rutina</span>
+            <input id="routine-name-input" type="text" value="Empuje A — Pecho y Hombro" class="w-full min-h-[44px] px-md rounded-md bg-surface-container border border-outline-variant text-on-surface text-body-md focus:border-primary focus:ring-0">
+          </label>
+
+          <label class="flex flex-col gap-xs">
+            <span class="text-label-sm text-on-surface-variant" data-design-text-token="label-sm">Carpeta</span>
+            <select class="w-full min-h-[44px] px-md rounded-md bg-surface-container border border-outline-variant text-on-surface text-body-md focus:border-primary focus:ring-0">
+              <option>Push / Pull / Legs</option>
+              <option>Torso / Pierna</option>
+              <option>+ Crear nueva carpeta</option>
+            </select>
+          </label>
+        </div>
+
+        <div class="flex flex-col gap-sm">
+          <div class="flex items-center justify-between">
+            <span class="text-label-lg text-on-surface" data-design-text-token="label-lg">Ejercicios</span>
+            <span class="text-label-sm text-superset" data-design-text-token="label-sm">Morado = Superserie</span>
+          </div>
+
+          <!-- Exercise Row 1 -->
+          <div class="bg-surface-container border border-outline-variant rounded-md p-md flex flex-col gap-sm">
+            <div class="flex items-center justify-between">
+              <span class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Press de Banca Plano</span>
+              <span class="text-label-sm text-on-surface-variant font-mono" data-design-text-token="label-sm">Barra</span>
+            </div>
+            <div class="grid grid-cols-3 gap-sm">
+              <label class="flex flex-col gap-xs">
+                <span class="text-label-sm text-on-surface-variant" data-design-text-token="label-sm">Series</span>
+                <input type="number" value="4" class="w-full min-h-10 px-sm rounded-DEFAULT bg-surface-container-high border border-outline-variant text-on-surface font-mono text-mono-sm tabular-nums text-center">
+              </label>
+              <label class="flex flex-col gap-xs">
+                <span class="text-label-sm text-on-surface-variant" data-design-text-token="label-sm">Reps (min-max)</span>
+                <input type="text" value="6 - 8" class="w-full min-h-10 px-sm rounded-DEFAULT bg-surface-container-high border border-outline-variant text-on-surface font-mono text-mono-sm tabular-nums text-center">
+              </label>
+              <label class="flex flex-col gap-xs">
+                <span class="text-label-sm text-on-surface-variant" data-design-text-token="label-sm">Descanso (s)</span>
+                <input type="number" value="150" class="w-full min-h-10 px-sm rounded-DEFAULT bg-surface-container-high border border-outline-variant text-on-surface font-mono text-mono-sm tabular-nums text-center">
+              </label>
+            </div>
+          </div>
+
+          <!-- Superset Group -->
+          <div class="bg-surface-container border border-superset/50 rounded-md p-md flex flex-col gap-md relative overflow-hidden">
+            <div class="flex items-center justify-between">
+              <span class="px-sm py-xs rounded-DEFAULT bg-superset-container text-on-superset-container text-label-sm font-semibold" data-design-text-token="label-sm">Superserie S1</span>
+              <button type="button" class="text-label-sm text-on-surface-variant hover:text-on-surface">Desagrupar</button>
+            </div>
+            <div class="flex flex-col gap-xs pl-sm border-l-2 border-superset">
+              <span class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Aperturas en Polea Alta</span>
+              <span class="font-mono text-mono-sm text-on-surface-variant tabular-nums" data-design-text-token="mono-sm">3 series · 12–15 reps · 0 s</span>
+            </div>
+            <div class="flex flex-col gap-xs pl-sm border-l-2 border-superset">
+              <span class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Elevaciones Laterales Mancuerna</span>
+              <span class="font-mono text-mono-sm text-on-surface-variant tabular-nums" data-design-text-token="mono-sm">3 series · 12–15 reps · 90 s</span>
+            </div>
+          </div>
+
+          <button type="button" class="w-full min-h-[44px] rounded-md bg-surface-container border border-outline-variant text-primary font-semibold text-label-lg inline-flex items-center justify-center gap-xs">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">add</span>
+            <span data-design-text-token="label-lg">Agregar ejercicio</span>
+          </button>
+        </div>
+
+        <footer class="flex items-center gap-sm pt-sm">
+          <button type="button" onclick="closeRoutineModal()" class="flex-1 min-h-[48px] rounded-md bg-surface-container border border-outline-variant text-on-surface font-semibold text-label-lg">
+            <span data-design-text-token="label-lg">Cancelar</span>
+          </button>
+          <button type="button" onclick="closeRoutineModal()" class="flex-1 min-h-[48px] rounded-md bg-primary text-on-primary font-semibold text-label-lg">
+            <span data-design-text-token="label-lg">Guardar rutina</span>
+          </button>
+        </footer>
+      </div>
+    </div>
+
+    <!-- Fixed 5-Tab Bottom Navigation -->
+    <nav aria-label="Navegación principal" class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-md z-40 h-[68px] bg-surface-container-high border-t border-outline-variant grid grid-cols-5 items-center px-xs">
+      <a href="../rutinas/Rutinas.html" aria-current="page" class="flex flex-col items-center justify-center gap-xs py-xs text-primary font-semibold">
+        <span class="material-symbols-outlined text-[22px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">fitness_center</span>
+        <span class="text-label-sm" data-design-text-token="label-sm">Rutinas</span>
+      </a>
+      <a href="../entreno-en-vivo/EntrenoEnVivo.html" class="flex flex-col items-center justify-center gap-xs py-xs text-on-surface-variant hover:text-on-surface relative">
+        <span class="relative inline-flex">
+          <span class="material-symbols-outlined text-[22px]" aria-hidden="true">play_circle</span>
+          <span data-component-id="badge-dot" data-component-type="badge" data-component-variant="dot" role="status" aria-label="Sesión activa" class="w-2.5 h-2.5 rounded-full bg-success text-success absolute -top-0.5 -right-1 border border-surface-container-high"></span>
+        </span>
+        <span class="text-label-sm" data-design-text-token="label-sm">Entreno</span>
+      </a>
+      <a href="../ejercicios/Ejercicios.html" class="flex flex-col items-center justify-center gap-xs py-xs text-on-surface-variant hover:text-on-surface">
+        <span class="material-symbols-outlined text-[22px]" aria-hidden="true">list_alt</span>
+        <span class="text-label-sm" data-design-text-token="label-sm">Ejercicios</span>
+      </a>
+      <a href="../historial-progreso/HistorialProgreso.html" class="flex flex-col items-center justify-center gap-xs py-xs text-on-surface-variant hover:text-on-surface">
+        <span class="material-symbols-outlined text-[22px]" aria-hidden="true">insights</span>
+        <span class="text-label-sm" data-design-text-token="label-sm">Historial</span>
+      </a>
+      <a href="../ajustes/Ajustes.html" class="flex flex-col items-center justify-center gap-xs py-xs text-on-surface-variant hover:text-on-surface">
+        <span class="material-symbols-outlined text-[22px]" aria-hidden="true">settings</span>
+        <span class="text-label-sm" data-design-text-token="label-sm">Ajustes</span>
+      </a>
+    </nav>
+
+  </div>
+
+  <script>
+    function openRoutineModal(name) {
+      var modal = document.getElementById('routine-modal');
+      var input = document.getElementById('routine-name-input');
+      var title = document.getElementById('modal-title');
+      if (name === 'Nueva rutina') {
+        title.textContent = 'Nueva rutina';
+        input.value = '';
+        input.placeholder = 'Ej. Pierna Fuerza B';
+      } else {
+        title.textContent = 'Editar rutina';
+        input.value = name;
+      }
+      modal.hidden = false;
+    }
+    function closeRoutineModal() {
+      document.getElementById('routine-modal').hidden = true;
+    }
+  </script>
+
+
+</body></html>

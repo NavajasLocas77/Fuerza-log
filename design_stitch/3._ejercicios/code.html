@@ -1,0 +1,347 @@
+<!DOCTYPE html><html lang="es-419"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ejercicios — FuerzaLog</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'surface': '#0A0D12',
+        'surface-container': '#121720',
+        'surface-container-high': '#1A2230',
+        'on-surface': '#F1F5F9',
+        'on-surface-variant': '#94A3B8',
+        'outline': '#3E484F',
+        'outline-variant': '#273238',
+        'primary': '#38BDF8',
+        'on-primary': '#001E2C',
+        'primary-container': '#00354A',
+        'on-primary-container': '#C4E7FF',
+        'success': '#22C55E',
+        'on-success': '#00210B',
+        'success-container': '#0B331C',
+        'on-success-container': '#86EFAC',
+        'warning': '#F59E0B',
+        'on-warning': '#2A1700',
+        'warning-container': '#3B2606',
+        'on-warning-container': '#FDE68A',
+        'error': '#EF4444',
+        'on-error': '#1A0404',
+        'error-container': '#3F1215',
+        'on-error-container': '#FCA5A5',
+        'superset': '#A78BFA',
+        'on-superset': '#1E103D',
+        'superset-container': '#2A1D4B',
+        'on-superset-container': '#DDD6FE',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        '2xl': '32px',
+        'page-x': '16px',
+      },
+      fontFamily: {
+        'display': ['"Hubot Sans"', 'sans-serif'],
+        'headline': ['"Hubot Sans"', 'sans-serif'],
+        'title': ['"Commissioner"', 'sans-serif'],
+        'body': ['"Commissioner"', 'sans-serif'],
+        'label': ['"Commissioner"', 'sans-serif'],
+        'mono': ['"Chivo Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'headline-md': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'mono-lg': ['22px', { lineHeight: '28px', letterSpacing: '-0.3px', fontWeight: '700' }],
+        'mono-md': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'tap-feedback': '100ms',
+        'sheet-enter': '220ms',
+        'sheet-exit': '150ms',
+      },
+      transitionDelay: {
+        'tap-feedback': '0ms',
+        'sheet-enter': '0ms',
+        'sheet-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'tap-feedback': 'ease-out',
+        'sheet-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'sheet-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Hubot+Sans:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Commissioner:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Chivo+Mono:wght@500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; } [hidden] { display: none !important; }</style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+  <div class="min-h-[884px] bg-surface text-on-surface flex flex-col max-w-md mx-auto relative pb-[148px]" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Compact Top App Bar -->
+    <header class="sticky top-0 z-30 h-14 px-page-x bg-surface border-b border-outline-variant flex items-center justify-between">
+      <div class="flex items-center gap-sm">
+        <span class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">Ejercicios</span>
+      </div>
+      <a href="../calculadoras/Calculadoras.html" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" aria-label="Abrir calculadoras" class="w-11 h-11 rounded-md bg-surface-container-high text-on-surface border border-outline-variant hover:border-primary hover:text-primary active:scale-95 transition-colors duration-tap-feedback inline-flex items-center justify-center">
+        <span class="material-symbols-outlined text-[22px]" aria-hidden="true">calculate</span>
+      </a>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-1 px-page-x pt-lg flex flex-col gap-lg">
+
+      <!-- Search Bar -->
+      <div class="relative">
+        <span class="material-symbols-outlined text-[20px] text-on-surface-variant absolute left-md top-1/2 -translate-y-1/2" aria-hidden="true">search</span>
+        <input id="exercise-search" type="search" oninput="filterExercises()" placeholder="Buscar ejercicio o equipo..." class="w-full min-h-12 pl-2xl pr-md rounded-md bg-surface-container border border-outline-variant text-on-surface placeholder:text-on-surface-variant text-body-md focus:border-primary focus:ring-0">
+      </div>
+
+      <!-- Horizontal Muscle Group Filter Chips -->
+      <div class="flex items-center gap-sm overflow-x-auto pb-xs" role="group" aria-label="Filtrar por grupo muscular">
+        <button type="button" onclick="setMuscleFilter(&#39;Todos&#39;, this)" class="muscle-chip min-h-[36px] px-lg rounded-full bg-primary text-on-primary font-semibold text-label-sm shrink-0">Todos</button>
+        <button type="button" onclick="setMuscleFilter(&#39;Pecho&#39;, this)" class="muscle-chip min-h-[36px] px-lg rounded-full bg-surface-container-high text-on-surface-variant border border-outline-variant text-label-sm shrink-0">Pecho</button>
+        <button type="button" onclick="setMuscleFilter(&#39;Espalda&#39;, this)" class="muscle-chip min-h-[36px] px-lg rounded-full bg-surface-container-high text-on-surface-variant border border-outline-variant text-label-sm shrink-0">Espalda</button>
+        <button type="button" onclick="setMuscleFilter(&#39;Cuádriceps&#39;, this)" class="muscle-chip min-h-[36px] px-lg rounded-full bg-surface-container-high text-on-surface-variant border border-outline-variant text-label-sm shrink-0">Cuádriceps</button>
+        <button type="button" onclick="setMuscleFilter(&#39;Isquios&#39;, this)" class="muscle-chip min-h-[36px] px-lg rounded-full bg-surface-container-high text-on-surface-variant border border-outline-variant text-label-sm shrink-0">Isquios</button>
+        <button type="button" onclick="setMuscleFilter(&#39;Glúteos&#39;, this)" class="muscle-chip min-h-[36px] px-lg rounded-full bg-surface-container-high text-on-surface-variant border border-outline-variant text-label-sm shrink-0">Glúteos</button>
+        <button type="button" onclick="setMuscleFilter(&#39;Hombros&#39;, this)" class="muscle-chip min-h-[36px] px-lg rounded-full bg-surface-container-high text-on-surface-variant border border-outline-variant text-label-sm shrink-0">Hombros</button>
+        <button type="button" onclick="setMuscleFilter(&#39;Bíceps&#39;, this)" class="muscle-chip min-h-[36px] px-lg rounded-full bg-surface-container-high text-on-surface-variant border border-outline-variant text-label-sm shrink-0">Bíceps</button>
+        <button type="button" onclick="setMuscleFilter(&#39;Tríceps&#39;, this)" class="muscle-chip min-h-[36px] px-lg rounded-full bg-surface-container-high text-on-surface-variant border border-outline-variant text-label-sm shrink-0">Tríceps</button>
+        <button type="button" onclick="setMuscleFilter(&#39;Core&#39;, this)" class="muscle-chip min-h-[36px] px-lg rounded-full bg-surface-container-high text-on-surface-variant border border-outline-variant text-label-sm shrink-0">Core</button>
+      </div>
+
+      <!-- Exercise List -->
+      <section id="exercise-list" aria-label="Lista de ejercicios" class="flex flex-col gap-md">
+
+        <!-- Exercise 1 -->
+        <article data-muscle="Pecho" data-name="press de banca plano barra" class="exercise-item bg-surface-container border border-outline-variant rounded-lg p-lg flex flex-col gap-sm">
+          <header class="flex items-start justify-between gap-sm">
+            <div class="flex flex-col gap-xs">
+              <h2 class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Press de Banca Plano</h2>
+              <span class="text-label-sm text-on-surface-variant" data-design-text-token="label-sm">Pecho · Barra olímpica</span>
+            </div>
+            <span class="px-sm py-xs rounded-DEFAULT bg-warning-container text-on-warning-container text-label-sm font-semibold" data-design-text-token="label-sm">Gold</span>
+          </header>
+          <div class="flex items-center justify-between pt-xs border-t border-outline-variant">
+            <div class="flex items-center gap-xs text-on-surface-variant">
+              <span class="material-symbols-outlined text-[15px] text-primary" aria-hidden="true">push_pin</span>
+              <span class="text-label-sm" data-design-text-token="label-sm">Asiento en 4 · Pausa 1s abajo</span>
+            </div>
+            <span class="font-mono text-mono-sm text-primary tabular-nums" data-design-text-token="mono-sm">1RM 98.5 kg</span>
+          </div>
+        </article>
+
+        <!-- Exercise 2 -->
+        <article data-muscle="Cuádriceps" data-name="sentadilla libre barra" class="exercise-item bg-surface-container border border-outline-variant rounded-lg p-lg flex flex-col gap-sm">
+          <header class="flex items-start justify-between gap-sm">
+            <div class="flex flex-col gap-xs">
+              <h2 class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Sentadilla Libre</h2>
+              <span class="text-label-sm text-on-surface-variant" data-design-text-token="label-sm">Cuádriceps · Barra olímpica</span>
+            </div>
+            <span class="px-sm py-xs rounded-DEFAULT bg-primary-container text-on-primary-container text-label-sm font-semibold" data-design-text-token="label-sm">Platinum</span>
+          </header>
+          <div class="flex items-center justify-between pt-xs border-t border-outline-variant">
+            <div class="flex items-center gap-xs text-on-surface-variant">
+              <span class="material-symbols-outlined text-[15px] text-primary" aria-hidden="true">push_pin</span>
+              <span class="text-label-sm" data-design-text-token="label-sm">Pin rack en 11 · Rodilleras</span>
+            </div>
+            <span class="font-mono text-mono-sm text-primary tabular-nums" data-design-text-token="mono-sm">1RM 142.0 kg</span>
+          </div>
+        </article>
+
+        <!-- Exercise 3 -->
+        <article data-muscle="Espalda" data-name="dominadas lastradas peso corporal" class="exercise-item bg-surface-container border border-outline-variant rounded-lg p-lg flex flex-col gap-sm">
+          <header class="flex items-start justify-between gap-sm">
+            <div class="flex flex-col gap-xs">
+              <h2 class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Dominadas Lastradas</h2>
+              <span class="text-label-sm text-on-surface-variant" data-design-text-token="label-sm">Espalda · Cinturón de lastre</span>
+            </div>
+            <span class="px-sm py-xs rounded-DEFAULT bg-superset-container text-on-superset-container text-label-sm font-semibold" data-design-text-token="label-sm">Symmetric</span>
+          </header>
+          <div class="flex items-center justify-between pt-xs border-t border-outline-variant">
+            <div class="flex items-center gap-xs text-on-surface-variant">
+              <span class="material-symbols-outlined text-[15px] text-primary" aria-hidden="true">push_pin</span>
+              <span class="text-label-sm" data-design-text-token="label-sm">Agarre prono ancho · Pecho a barra</span>
+            </div>
+            <span class="font-mono text-mono-sm text-primary tabular-nums" data-design-text-token="mono-sm">1RM +34.0 kg</span>
+          </div>
+        </article>
+
+        <!-- Exercise 4 -->
+        <article data-muscle="Isquios" data-name="peso muerto rumano barra" class="exercise-item bg-surface-container border border-outline-variant rounded-lg p-lg flex flex-col gap-sm">
+          <header class="flex items-start justify-between gap-sm">
+            <div class="flex flex-col gap-xs">
+              <h2 class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Peso Muerto Rumano</h2>
+              <span class="text-label-sm text-on-surface-variant" data-design-text-token="label-sm">Isquios · Barra olímpica</span>
+            </div>
+            <span class="px-sm py-xs rounded-DEFAULT bg-primary-container text-on-primary-container text-label-sm font-semibold" data-design-text-token="label-sm">Platinum</span>
+          </header>
+          <div class="flex items-center justify-between pt-xs border-t border-outline-variant">
+            <div class="flex items-center gap-xs text-on-surface-variant">
+              <span class="material-symbols-outlined text-[15px] text-primary" aria-hidden="true">push_pin</span>
+              <span class="text-label-sm" data-design-text-token="label-sm">Usar straps en series top</span>
+            </div>
+            <span class="font-mono text-mono-sm text-primary tabular-nums" data-design-text-token="mono-sm">1RM 135.0 kg</span>
+          </div>
+        </article>
+
+        <!-- Exercise 5 -->
+        <article data-muscle="Hombros" data-name="press militar barra" class="exercise-item bg-surface-container border border-outline-variant rounded-lg p-lg flex flex-col gap-sm">
+          <header class="flex items-start justify-between gap-sm">
+            <div class="flex flex-col gap-xs">
+              <h2 class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Press Militar de Pie</h2>
+              <span class="text-label-sm text-on-surface-variant" data-design-text-token="label-sm">Hombros · Barra olímpica</span>
+            </div>
+            <span class="px-sm py-xs rounded-DEFAULT bg-surface-container-high text-on-surface-variant text-label-sm font-semibold" data-design-text-token="label-sm">Silver</span>
+          </header>
+          <div class="flex items-center justify-between pt-xs border-t border-outline-variant">
+            <div class="flex items-center gap-xs text-on-surface-variant">
+              <span class="material-symbols-outlined text-[15px] text-primary" aria-hidden="true">push_pin</span>
+              <span class="text-label-sm" data-design-text-token="label-sm">Glúteos y abdomen firmes</span>
+            </div>
+            <span class="font-mono text-mono-sm text-primary tabular-nums" data-design-text-token="mono-sm">1RM 64.0 kg</span>
+          </div>
+        </article>
+
+      </section>
+
+    </main>
+
+    <!-- Floating Action Button (Create Custom Exercise) -->
+    <button type="button" onclick="document.getElementById(&#39;custom-exercise-modal&#39;).hidden = false" aria-label="Crear ejercicio personalizado" class="fixed bottom-[84px] right-4 z-30 h-14 px-lg rounded-full bg-primary text-on-primary font-semibold shadow-none border border-primary/40 inline-flex items-center gap-xs hover:opacity-90 active:scale-95 transition-transform duration-tap-feedback">
+      <span class="material-symbols-outlined text-[22px]" aria-hidden="true">add</span>
+      <span class="text-label-lg" data-design-text-token="label-lg">Nuevo ejercicio</span>
+    </button>
+
+    <!-- Custom Exercise Modal -->
+    <div id="custom-exercise-modal" hidden class="fixed inset-0 z-50 bg-surface/90 flex items-end justify-center max-w-md mx-auto">
+      <div class="w-full bg-surface-container-high border-t border-outline rounded-t-xl p-lg flex flex-col gap-lg">
+        <header class="flex items-center justify-between border-b border-outline-variant pb-md">
+          <h2 class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">Crear ejercicio</h2>
+          <button type="button" onclick="document.getElementById(&#39;custom-exercise-modal&#39;).hidden = true" aria-label="Cerrar" class="w-10 h-10 rounded-md bg-surface-container text-on-surface-variant inline-flex items-center justify-center">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">close</span>
+          </button>
+        </header>
+        <div class="flex flex-col gap-md">
+          <label class="flex flex-col gap-xs">
+            <span class="text-label-sm text-on-surface-variant" data-design-text-token="label-sm">Nombre</span>
+            <input type="text" placeholder="Ej. Press Hammer Inclinado" class="w-full min-h-[44px] px-md rounded-md bg-surface-container border border-outline-variant text-on-surface text-body-md">
+          </label>
+          <div class="grid grid-cols-2 gap-sm">
+            <label class="flex flex-col gap-xs">
+              <span class="text-label-sm text-on-surface-variant" data-design-text-token="label-sm">Grupo muscular</span>
+              <select class="w-full min-h-[44px] px-md rounded-md bg-surface-container border border-outline-variant text-on-surface text-body-md">
+                <option>Pecho</option>
+                <option>Espalda</option>
+                <option>Cuádriceps</option>
+                <option>Isquios</option>
+                <option>Glúteos</option>
+                <option>Hombros</option>
+              </select>
+            </label>
+            <label class="flex flex-col gap-xs">
+              <span class="text-label-sm text-on-surface-variant" data-design-text-token="label-sm">Equipo</span>
+              <select class="w-full min-h-[44px] px-md rounded-md bg-surface-container border border-outline-variant text-on-surface text-body-md">
+                <option>Barra olímpica</option>
+                <option>Mancuernas</option>
+                <option>Máquina</option>
+                <option>Polea</option>
+                <option>Peso corporal</option>
+              </select>
+            </label>
+          </div>
+          <label class="flex flex-col gap-xs">
+            <span class="text-label-sm text-on-surface-variant" data-design-text-token="label-sm">Nota fijada (opcional)</span>
+            <input type="text" placeholder="Ej. Asiento en 3, agarre neutro" class="w-full min-h-[44px] px-md rounded-md bg-surface-container border border-outline-variant text-on-surface text-body-md">
+          </label>
+        </div>
+        <footer class="flex items-center gap-sm">
+          <button type="button" onclick="document.getElementById(&#39;custom-exercise-modal&#39;).hidden = true" class="flex-1 min-h-[48px] rounded-md bg-surface-container border border-outline-variant text-on-surface font-semibold text-label-lg">Cancelar</button>
+          <button type="button" onclick="document.getElementById(&#39;custom-exercise-modal&#39;).hidden = true" class="flex-1 min-h-[48px] rounded-md bg-primary text-on-primary font-semibold text-label-lg">Guardar</button>
+        </footer>
+      </div>
+    </div>
+
+    <!-- Fixed 5-Tab Bottom Navigation -->
+    <nav aria-label="Navegación principal" class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-md z-40 h-[68px] bg-surface-container-high border-t border-outline-variant grid grid-cols-5 items-center px-xs">
+      <a href="../rutinas/Rutinas.html" class="flex flex-col items-center justify-center gap-xs py-xs text-on-surface-variant hover:text-on-surface">
+        <span class="material-symbols-outlined text-[22px]" aria-hidden="true">fitness_center</span>
+        <span class="text-label-sm" data-design-text-token="label-sm">Rutinas</span>
+      </a>
+      <a href="../entreno-en-vivo/EntrenoEnVivo.html" class="flex flex-col items-center justify-center gap-xs py-xs text-on-surface-variant hover:text-on-surface">
+        <span class="relative inline-flex">
+          <span class="material-symbols-outlined text-[22px]" aria-hidden="true">play_circle</span>
+          <span data-component-id="badge-dot" data-component-type="badge" data-component-variant="dot" role="status" aria-label="Sesión activa" class="w-2.5 h-2.5 rounded-full bg-success text-success absolute -top-0.5 -right-1 border border-surface-container-high"></span>
+        </span>
+        <span class="text-label-sm" data-design-text-token="label-sm">Entreno</span>
+      </a>
+      <a href="../ejercicios/Ejercicios.html" aria-current="page" class="flex flex-col items-center justify-center gap-xs py-xs text-primary font-semibold">
+        <span class="material-symbols-outlined text-[22px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">list_alt</span>
+        <span class="text-label-sm" data-design-text-token="label-sm">Ejercicios</span>
+      </a>
+      <a href="../historial-progreso/HistorialProgreso.html" class="flex flex-col items-center justify-center gap-xs py-xs text-on-surface-variant hover:text-on-surface">
+        <span class="material-symbols-outlined text-[22px]" aria-hidden="true">insights</span>
+        <span class="text-label-sm" data-design-text-token="label-sm">Historial</span>
+      </a>
+      <a href="../ajustes/Ajustes.html" class="flex flex-col items-center justify-center gap-xs py-xs text-on-surface-variant hover:text-on-surface">
+        <span class="material-symbols-outlined text-[22px]" aria-hidden="true">settings</span>
+        <span class="text-label-sm" data-design-text-token="label-sm">Ajustes</span>
+      </a>
+    </nav>
+
+  </div>
+
+  <script>
+    var currentMuscle = 'Todos';
+    function setMuscleFilter(muscle, btn) {
+      currentMuscle = muscle;
+      var chips = document.querySelectorAll('.muscle-chip');
+      chips.forEach(function(c) {
+        c.className = 'muscle-chip min-h-[36px] px-lg rounded-full bg-surface-container-high text-on-surface-variant border border-outline-variant text-label-sm shrink-0';
+      });
+      btn.className = 'muscle-chip min-h-[36px] px-lg rounded-full bg-primary text-on-primary font-semibold text-label-sm shrink-0';
+      filterExercises();
+    }
+    function filterExercises() {
+      var q = document.getElementById('exercise-search').value.toLowerCase();
+      var items = document.querySelectorAll('.exercise-item');
+      items.forEach(function(el) {
+        var m = el.getAttribute('data-muscle');
+        var n = el.getAttribute('data-name');
+        var matchMuscle = (currentMuscle === 'Todos' || m === currentMuscle);
+        var matchSearch = (!q || n.indexOf(q) !== -1 || m.toLowerCase().indexOf(q) !== -1);
+        el.hidden = !(matchMuscle && matchSearch);
+      });
+    }
+  </script>
+
+
+</body></html>

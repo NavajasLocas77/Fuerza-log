@@ -1,0 +1,265 @@
+<!DOCTYPE html><html lang="es-419"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ajustes y respaldo — FuerzaLog</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'surface': '#0A0D12',
+        'surface-container': '#121720',
+        'surface-container-high': '#1A2230',
+        'on-surface': '#F1F5F9',
+        'on-surface-variant': '#94A3B8',
+        'outline': '#3E484F',
+        'outline-variant': '#273238',
+        'primary': '#38BDF8',
+        'on-primary': '#001E2C',
+        'primary-container': '#00354A',
+        'on-primary-container': '#C4E7FF',
+        'success': '#22C55E',
+        'on-success': '#00210B',
+        'success-container': '#0B331C',
+        'on-success-container': '#86EFAC',
+        'warning': '#F59E0B',
+        'on-warning': '#2A1700',
+        'warning-container': '#3B2606',
+        'on-warning-container': '#FDE68A',
+        'error': '#EF4444',
+        'on-error': '#1A0404',
+        'error-container': '#3F1215',
+        'on-error-container': '#FCA5A5',
+        'superset': '#A78BFA',
+        'on-superset': '#1E103D',
+        'superset-container': '#2A1D4B',
+        'on-superset-container': '#DDD6FE',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        '2xl': '32px',
+        'page-x': '16px',
+      },
+      fontFamily: {
+        'display': ['"Hubot Sans"', 'sans-serif'],
+        'headline': ['"Hubot Sans"', 'sans-serif'],
+        'title': ['"Commissioner"', 'sans-serif'],
+        'body': ['"Commissioner"', 'sans-serif'],
+        'label': ['"Commissioner"', 'sans-serif'],
+        'mono': ['"Chivo Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'headline-md': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'mono-lg': ['22px', { lineHeight: '28px', letterSpacing: '-0.3px', fontWeight: '700' }],
+        'mono-md': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'tap-feedback': '100ms',
+        'sheet-enter': '220ms',
+        'sheet-exit': '150ms',
+      },
+      transitionDelay: {
+        'tap-feedback': '0ms',
+        'sheet-enter': '0ms',
+        'sheet-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'tap-feedback': 'ease-out',
+        'sheet-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'sheet-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Hubot+Sans:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Commissioner:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Chivo+Mono:wght@500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; } [hidden] { display: none !important; }</style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+  <div class="min-h-[884px] bg-surface text-on-surface flex flex-col max-w-md mx-auto relative pb-[84px]" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Compact Top App Bar -->
+    <header class="sticky top-0 z-30 h-14 px-page-x bg-surface border-b border-outline-variant flex items-center justify-between">
+      <div class="flex items-center gap-sm">
+        <span class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">Ajustes y respaldo</span>
+      </div>
+      <a href="../calculadoras/Calculadoras.html" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" aria-label="Abrir calculadoras" class="w-11 h-11 rounded-md bg-surface-container-high text-on-surface border border-outline-variant hover:border-primary hover:text-primary active:scale-95 transition-colors duration-tap-feedback inline-flex items-center justify-center">
+        <span class="material-symbols-outlined text-[22px]" aria-hidden="true">calculate</span>
+      </a>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-1 px-page-x pt-lg flex flex-col gap-xl">
+
+      <!-- Privacy Card -->
+      <section aria-label="Privacidad" class="bg-success-container/30 border border-success/30 rounded-lg p-lg flex items-start gap-md">
+        <span class="material-symbols-outlined text-[24px] text-success shrink-0" aria-hidden="true">verified_user</span>
+        <div class="flex flex-col gap-xs">
+          <h2 class="font-title text-title-md text-on-surface" data-design-text-token="title-md">100% local, sin internet, sin cuenta</h2>
+          <p class="text-body-md text-on-surface-variant text-pretty" data-design-text-token="body-md">
+            Tus rutinas, récords y medidas viven únicamente en tu dispositivo Android. Sin anuncios, sin rastreadores y sin muros de pago.
+          </p>
+        </div>
+      </section>
+
+      <!-- Training Preferences -->
+      <section aria-labelledby="pref-title" class="flex flex-col gap-md">
+        <h2 id="pref-title" class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">Entrenamiento</h2>
+        <div class="bg-surface-container border border-outline-variant rounded-lg divide-y divide-outline-variant">
+
+          <!-- Unit Selector kg/lb -->
+          <div class="p-lg flex items-center justify-between gap-sm">
+            <span class="text-body-md text-on-surface">Unidad de peso</span>
+            <div class="grid grid-cols-2 p-xs rounded-DEFAULT bg-surface-container-high border border-outline-variant">
+              <button type="button" class="px-md py-xs rounded-sm bg-primary text-on-primary font-mono text-mono-sm font-bold">kg</button>
+              <button type="button" class="px-md py-xs rounded-sm text-on-surface-variant font-mono text-mono-sm">lb</button>
+            </div>
+          </div>
+
+          <!-- Default Rest -->
+          <div class="p-lg flex items-center justify-between gap-sm">
+            <span class="text-body-md text-on-surface">Descanso por defecto</span>
+            <div class="flex items-center gap-xs">
+              <input type="number" value="120" aria-label="Descanso por defecto en segundos" class="w-20 h-9 px-sm rounded-DEFAULT bg-surface-container-high border border-outline-variant text-on-surface font-mono text-mono-sm tabular-nums text-center">
+              <span class="text-label-sm text-on-surface-variant">seg</span>
+            </div>
+          </div>
+
+          <!-- Default Barbell -->
+          <div class="p-lg flex items-center justify-between gap-sm">
+            <span class="text-body-md text-on-surface">Barra por defecto</span>
+            <div class="flex items-center gap-xs">
+              <input type="number" value="20" aria-label="Peso de barra por defecto en kg" class="w-20 h-9 px-sm rounded-DEFAULT bg-surface-container-high border border-outline-variant text-on-surface font-mono text-mono-sm tabular-nums text-center">
+              <span class="text-label-sm text-on-surface-variant">kg</span>
+            </div>
+          </div>
+
+          <!-- Toggle: Keep screen on -->
+          <label class="p-lg flex items-center justify-between gap-sm cursor-pointer">
+            <span class="text-body-md text-on-surface">Mantener pantalla encendida</span>
+            <input type="checkbox" checked class="w-5 h-5 rounded-sm bg-surface-container-high border-outline text-primary focus:ring-0">
+          </label>
+
+          <!-- Toggle: Show RPE -->
+          <label class="p-lg flex items-center justify-between gap-sm cursor-pointer">
+            <span class="text-body-md text-on-surface">Mostrar columna RPE</span>
+            <input type="checkbox" checked class="w-5 h-5 rounded-sm bg-surface-container-high border-outline text-primary focus:ring-0">
+          </label>
+        </div>
+      </section>
+
+      <!-- Strength Ranks Profile -->
+      <section aria-labelledby="ranks-title" class="flex flex-col gap-md">
+        <h2 id="ranks-title" class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">Perfil para rangos de fuerza</h2>
+        <div class="bg-surface-container border border-outline-variant rounded-lg p-lg grid grid-cols-2 gap-md">
+          <label class="flex flex-col gap-xs">
+            <span class="text-label-sm text-on-surface-variant">Peso corporal (kg)</span>
+            <input type="number" value="78.4" step="0.1" class="w-full h-11 px-md rounded-md bg-surface-container-high border border-outline-variant text-on-surface font-mono text-mono-md tabular-nums text-center">
+          </label>
+          <label class="flex flex-col gap-xs">
+            <span class="text-label-sm text-on-surface-variant">Sexo</span>
+            <select class="w-full h-11 px-md rounded-md bg-surface-container-high border border-outline-variant text-on-surface text-body-md">
+              <option>Masculino</option>
+              <option>Femenino</option>
+            </select>
+          </label>
+        </div>
+      </section>
+
+      <!-- Real Plate Inventory (Pairs) -->
+      <section aria-labelledby="plates-title" class="flex flex-col gap-md">
+        <div class="flex items-center justify-between">
+          <h2 id="plates-title" class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">Inventario de discos (pares)</h2>
+        </div>
+        <div class="bg-surface-container border border-outline-variant rounded-lg divide-y divide-outline-variant font-mono text-mono-sm tabular-nums">
+          <div class="px-lg py-md flex items-center justify-between"><span class="text-on-surface">25 kg</span><div class="flex items-center gap-md"><button type="button" class="w-8 h-8 rounded-DEFAULT bg-surface-container-high border border-outline-variant">-</button><span class="w-6 text-center">2</span><button type="button" class="w-8 h-8 rounded-DEFAULT bg-surface-container-high border border-outline-variant">+</button></div></div>
+          <div class="px-lg py-md flex items-center justify-between"><span class="text-on-surface">20 kg</span><div class="flex items-center gap-md"><button type="button" class="w-8 h-8 rounded-DEFAULT bg-surface-container-high border border-outline-variant">-</button><span class="w-6 text-center">4</span><button type="button" class="w-8 h-8 rounded-DEFAULT bg-surface-container-high border border-outline-variant">+</button></div></div>
+          <div class="px-lg py-md flex items-center justify-between"><span class="text-on-surface">15 kg</span><div class="flex items-center gap-md"><button type="button" class="w-8 h-8 rounded-DEFAULT bg-surface-container-high border border-outline-variant">-</button><span class="w-6 text-center">2</span><button type="button" class="w-8 h-8 rounded-DEFAULT bg-surface-container-high border border-outline-variant">+</button></div></div>
+          <div class="px-lg py-md flex items-center justify-between"><span class="text-on-surface">10 kg</span><div class="flex items-center gap-md"><button type="button" class="w-8 h-8 rounded-DEFAULT bg-surface-container-high border border-outline-variant">-</button><span class="w-6 text-center">2</span><button type="button" class="w-8 h-8 rounded-DEFAULT bg-surface-container-high border border-outline-variant">+</button></div></div>
+          <div class="px-lg py-md flex items-center justify-between"><span class="text-on-surface">5 kg</span><div class="flex items-center gap-md"><button type="button" class="w-8 h-8 rounded-DEFAULT bg-surface-container-high border border-outline-variant">-</button><span class="w-6 text-center">2</span><button type="button" class="w-8 h-8 rounded-DEFAULT bg-surface-container-high border border-outline-variant">+</button></div></div>
+          <div class="px-lg py-md flex items-center justify-between"><span class="text-on-surface">2.5 kg</span><div class="flex items-center gap-md"><button type="button" class="w-8 h-8 rounded-DEFAULT bg-surface-container-high border border-outline-variant">-</button><span class="w-6 text-center">2</span><button type="button" class="w-8 h-8 rounded-DEFAULT bg-surface-container-high border border-outline-variant">+</button></div></div>
+          <div class="px-lg py-md flex items-center justify-between"><span class="text-on-surface">1.25 kg</span><div class="flex items-center gap-md"><button type="button" class="w-8 h-8 rounded-DEFAULT bg-surface-container-high border border-outline-variant">-</button><span class="w-6 text-center">2</span><button type="button" class="w-8 h-8 rounded-DEFAULT bg-surface-container-high border border-outline-variant">+</button></div></div>
+        </div>
+      </section>
+
+      <!-- Backup & Export -->
+      <section aria-labelledby="backup-title" class="flex flex-col gap-md pb-md">
+        <h2 id="backup-title" class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">Respaldo de datos</h2>
+        <div class="flex flex-col gap-sm">
+          <button type="button" class="w-full min-h-[48px] px-lg rounded-md bg-primary text-on-primary font-semibold text-label-lg inline-flex items-center justify-center gap-sm">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">save</span>
+            <span data-design-text-token="label-lg">Exportar respaldo JSON</span>
+          </button>
+          <div class="grid grid-cols-2 gap-sm">
+            <button type="button" class="min-h-[44px] px-md rounded-md bg-surface-container-high border border-outline-variant text-on-surface font-semibold text-label-sm inline-flex items-center justify-center gap-xs">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">upload_file</span>
+              <span>Importar JSON</span>
+            </button>
+            <button type="button" class="min-h-[44px] px-md rounded-md bg-surface-container-high border border-outline-variant text-on-surface font-semibold text-label-sm inline-flex items-center justify-center gap-xs">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">table_view</span>
+              <span>Exportar CSV</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Fixed 5-Tab Bottom Navigation -->
+    <nav aria-label="Navegación principal" class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-md z-40 h-[68px] bg-surface-container-high border-t border-outline-variant grid grid-cols-5 items-center px-xs">
+      <a href="../rutinas/Rutinas.html" class="flex flex-col items-center justify-center gap-xs py-xs text-on-surface-variant hover:text-on-surface">
+        <span class="material-symbols-outlined text-[22px]" aria-hidden="true">fitness_center</span>
+        <span class="text-label-sm" data-design-text-token="label-sm">Rutinas</span>
+      </a>
+      <a href="../entreno-en-vivo/EntrenoEnVivo.html" class="flex flex-col items-center justify-center gap-xs py-xs text-on-surface-variant hover:text-on-surface">
+        <span class="relative inline-flex">
+          <span class="material-symbols-outlined text-[22px]" aria-hidden="true">play_circle</span>
+          <span data-component-id="badge-dot" data-component-type="badge" data-component-variant="dot" role="status" aria-label="Sesión activa" class="w-2.5 h-2.5 rounded-full bg-success text-success absolute -top-0.5 -right-1 border border-surface-container-high"></span>
+        </span>
+        <span class="text-label-sm" data-design-text-token="label-sm">Entreno</span>
+      </a>
+      <a href="../ejercicios/Ejercicios.html" class="flex flex-col items-center justify-center gap-xs py-xs text-on-surface-variant hover:text-on-surface">
+        <span class="material-symbols-outlined text-[22px]" aria-hidden="true">list_alt</span>
+        <span class="text-label-sm" data-design-text-token="label-sm">Ejercicios</span>
+      </a>
+      <a href="../historial-progreso/HistorialProgreso.html" class="flex flex-col items-center justify-center gap-xs py-xs text-on-surface-variant hover:text-on-surface">
+        <span class="material-symbols-outlined text-[22px]" aria-hidden="true">insights</span>
+        <span class="text-label-sm" data-design-text-token="label-sm">Historial</span>
+      </a>
+      <a href="../ajustes/Ajustes.html" aria-current="page" class="flex flex-col items-center justify-center gap-xs py-xs text-primary font-semibold">
+        <span class="material-symbols-outlined text-[22px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">settings</span>
+        <span class="text-label-sm" data-design-text-token="label-sm">Ajustes</span>
+      </a>
+    </nav>
+
+  </div>
+
+
+</body></html>

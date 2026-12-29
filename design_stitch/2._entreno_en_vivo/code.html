@@ -1,0 +1,376 @@
+<!DOCTYPE html><html lang="es-419"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Entreno en vivo — FuerzaLog</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'surface': '#0A0D12',
+        'surface-container': '#121720',
+        'surface-container-high': '#1A2230',
+        'on-surface': '#F1F5F9',
+        'on-surface-variant': '#94A3B8',
+        'outline': '#3E484F',
+        'outline-variant': '#273238',
+        'primary': '#38BDF8',
+        'on-primary': '#001E2C',
+        'primary-container': '#00354A',
+        'on-primary-container': '#C4E7FF',
+        'success': '#22C55E',
+        'on-success': '#00210B',
+        'success-container': '#0B331C',
+        'on-success-container': '#86EFAC',
+        'warning': '#F59E0B',
+        'on-warning': '#2A1700',
+        'warning-container': '#3B2606',
+        'on-warning-container': '#FDE68A',
+        'error': '#EF4444',
+        'on-error': '#1A0404',
+        'error-container': '#3F1215',
+        'on-error-container': '#FCA5A5',
+        'superset': '#A78BFA',
+        'on-superset': '#1E103D',
+        'superset-container': '#2A1D4B',
+        'on-superset-container': '#DDD6FE',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        '2xl': '32px',
+        'page-x': '16px',
+      },
+      fontFamily: {
+        'display': ['"Hubot Sans"', 'sans-serif'],
+        'headline': ['"Hubot Sans"', 'sans-serif'],
+        'title': ['"Commissioner"', 'sans-serif'],
+        'body': ['"Commissioner"', 'sans-serif'],
+        'label': ['"Commissioner"', 'sans-serif'],
+        'mono': ['"Chivo Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'headline-md': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'mono-lg': ['22px', { lineHeight: '28px', letterSpacing: '-0.3px', fontWeight: '700' }],
+        'mono-md': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'tap-feedback': '100ms',
+        'sheet-enter': '220ms',
+        'sheet-exit': '150ms',
+      },
+      transitionDelay: {
+        'tap-feedback': '0ms',
+        'sheet-enter': '0ms',
+        'sheet-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'tap-feedback': 'ease-out',
+        'sheet-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'sheet-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Hubot+Sans:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Commissioner:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Chivo+Mono:wght@500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; } [hidden] { display: none !important; }</style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+  <div class="min-h-[884px] bg-surface text-on-surface flex flex-col max-w-md mx-auto relative pb-[84px]" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Compact Top App Bar -->
+    <header class="sticky top-0 z-30 h-14 px-page-x bg-surface border-b border-outline-variant flex items-center justify-between">
+      <div class="flex items-center gap-sm">
+        <span class="w-2.5 h-2.5 rounded-full bg-success inline-block" aria-hidden="true"></span>
+        <span class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">Entreno en vivo</span>
+      </div>
+      <a href="../calculadoras/Calculadoras.html" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" aria-label="Abrir calculadoras" class="w-11 h-11 rounded-md bg-surface-container-high text-on-surface border border-outline-variant hover:border-primary hover:text-primary active:scale-95 transition-colors duration-tap-feedback inline-flex items-center justify-center">
+        <span class="material-symbols-outlined text-[22px]" aria-hidden="true">calculate</span>
+      </a>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-1 px-page-x pt-md flex flex-col gap-lg">
+
+      <!-- Floating Active Rest Timer Bar -->
+      <section id="rest-timer-bar" aria-label="Temporizador de descanso" class="bg-surface-container-high border border-primary/40 rounded-lg p-md flex flex-col gap-sm">
+        <div class="flex items-center justify-between gap-sm">
+          <div class="flex items-center gap-sm">
+            <span class="material-symbols-outlined text-[22px] text-primary" aria-hidden="true">timer</span>
+            <span id="timer-display" class="font-mono text-mono-lg text-on-surface tabular-nums" data-design-text-token="mono-lg">01:42</span>
+            <span class="text-label-sm text-on-surface-variant" data-design-text-token="label-sm">Descanso</span>
+          </div>
+          <div class="flex items-center gap-xs shrink-0">
+            <button type="button" onclick="adjustTimer(-15)" class="min-h-10 px-md rounded-DEFAULT bg-surface-container border border-outline-variant text-on-surface font-mono text-mono-sm tabular-nums hover:border-primary">-15s</button>
+            <button type="button" onclick="adjustTimer(30)" class="min-h-10 px-md rounded-DEFAULT bg-surface-container border border-outline-variant text-on-surface font-mono text-mono-sm tabular-nums hover:border-primary">+30s</button>
+            <button type="button" onclick="cancelTimer()" aria-label="Cancelar descanso" class="w-9 h-9 rounded-DEFAULT bg-surface-container border border-outline-variant text-on-surface-variant hover:text-error inline-flex items-center justify-center">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">close</span>
+            </button>
+          </div>
+        </div>
+        <div class="w-full h-1.5 rounded-full bg-surface-container overflow-hidden">
+          <div id="timer-bar" class="h-full bg-primary rounded-full" style="width: 68%;"></div>
+        </div>
+      </section>
+
+      <!-- Quick Session Summary -->
+      <section aria-label="Resumen de sesión" class="grid grid-cols-3 gap-sm">
+        <div class="bg-surface-container border border-outline-variant rounded-md p-md flex flex-col gap-xs">
+          <span class="text-label-sm text-on-surface-variant" data-design-text-token="label-sm">Duración</span>
+          <span class="font-mono text-mono-md text-on-surface tabular-nums" data-design-text-token="mono-md">42:18</span>
+        </div>
+        <div class="bg-surface-container border border-outline-variant rounded-md p-md flex flex-col gap-xs">
+          <span class="text-label-sm text-on-surface-variant" data-design-text-token="label-sm">Volumen</span>
+          <span class="font-mono text-mono-md text-on-surface tabular-nums" data-design-text-token="mono-md">6,840 kg</span>
+        </div>
+        <div class="bg-surface-container border border-outline-variant rounded-md p-md flex flex-col gap-xs">
+          <span class="text-label-sm text-on-surface-variant" data-design-text-token="label-sm">Récords</span>
+          <span class="font-mono text-mono-md text-success tabular-nums" data-design-text-token="mono-md">2 PRs</span>
+        </div>
+      </section>
+
+      <!-- Exercise Card 1: Press de Banca Plano -->
+      <article class="bg-surface-container border border-outline-variant rounded-lg p-lg flex flex-col gap-md">
+        <header class="flex flex-col gap-sm">
+          <div class="flex items-start justify-between gap-sm">
+            <h2 class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Press de Banca Plano</h2>
+            <span class="px-sm py-xs rounded-DEFAULT bg-surface-container-high text-on-surface-variant text-label-sm font-mono" data-design-text-token="label-sm">Barra</span>
+          </div>
+
+          <!-- Editable Pinned Note -->
+          <div class="flex items-center justify-between gap-sm px-md py-xs rounded-DEFAULT bg-surface-container-high border border-outline-variant">
+            <div class="flex items-center gap-xs">
+              <span class="material-symbols-outlined text-[16px] text-primary" aria-hidden="true">push_pin</span>
+              <span class="text-label-sm text-on-surface-variant" data-design-text-token="label-sm">Asiento en 4 · Retracción escapular</span>
+            </div>
+            <span class="material-symbols-outlined text-[15px] text-on-surface-variant" aria-hidden="true">edit</span>
+          </div>
+
+          <!-- Progressive Overload Suggestion Chip -->
+          <div>
+            <button type="button" data-component-id="chip-with-icon" data-component-type="chip" data-component-variant="with-icon" class="min-h-[32px] px-md py-xs rounded-DEFAULT bg-warning-container text-on-warning-container border border-warning/30 inline-flex items-center gap-xs">
+              <span class="material-symbols-outlined text-[16px] text-warning" aria-hidden="true">trending_up</span>
+              <span data-design-text-token="label-sm" class="text-label-sm">Subir a 62.5 kg × 8</span>
+            </button>
+          </div>
+        </header>
+
+        <!-- Clean Sets Table -->
+        <div class="flex flex-col gap-xs">
+          <div class="grid grid-cols-[40px_1fr_68px_54px_46px_44px] items-center gap-xs px-xs text-label-sm text-on-surface-variant">
+            <span>Serie</span>
+            <span>PREV</span>
+            <span class="text-center">kg</span>
+            <span class="text-center">Reps</span>
+            <span class="text-center">RPE</span>
+            <span class="text-center">✓</span>
+          </div>
+
+          <!-- Set 1: Warmup (W) Completed -->
+          <div class="grid grid-cols-[40px_1fr_68px_54px_46px_44px] items-center gap-xs p-xs rounded-md bg-success-container/40 border border-success/20">
+            <button type="button" onclick="cycleSetType(this)" class="w-9 h-9 rounded-DEFAULT bg-warning-container text-on-warning-container font-mono text-mono-sm font-bold flex items-center justify-center">W</button>
+            <span class="font-mono text-mono-sm text-on-surface-variant tabular-nums">40 × 10</span>
+            <input type="text" value="40" class="w-full h-9 px-xs rounded-DEFAULT bg-surface-container-high border border-outline-variant text-on-surface font-mono text-mono-sm tabular-nums text-center">
+            <input type="text" value="10" class="w-full h-9 px-xs rounded-DEFAULT bg-surface-container-high border border-outline-variant text-on-surface font-mono text-mono-sm tabular-nums text-center">
+            <input type="text" value="6" class="w-full h-9 px-xs rounded-DEFAULT bg-surface-container-high border border-outline-variant text-on-surface-variant font-mono text-mono-sm tabular-nums text-center">
+            <button type="button" onclick="toggleSetDone(this)" aria-pressed="true" aria-label="Completar serie" class="w-10 h-9 rounded-DEFAULT bg-success text-on-success inline-flex items-center justify-center">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">check</span>
+            </button>
+          </div>
+
+          <!-- Set 2: Normal (1) Completed + PR -->
+          <div class="grid grid-cols-[40px_1fr_68px_54px_46px_44px] items-center gap-xs p-xs rounded-md bg-success-container/40 border border-success/20">
+            <button type="button" onclick="cycleSetType(this)" class="w-9 h-9 rounded-DEFAULT bg-surface-container-high text-on-surface font-mono text-mono-sm font-bold flex items-center justify-center">1</button>
+            <span class="font-mono text-mono-sm text-on-surface-variant tabular-nums">60 × 8</span>
+            <input type="text" value="62.5" class="w-full h-9 px-xs rounded-DEFAULT bg-surface-container-high border border-outline-variant text-on-surface font-mono text-mono-sm tabular-nums text-center">
+            <input type="text" value="8" class="w-full h-9 px-xs rounded-DEFAULT bg-surface-container-high border border-outline-variant text-on-surface font-mono text-mono-sm tabular-nums text-center">
+            <input type="text" value="8.5" class="w-full h-9 px-xs rounded-DEFAULT bg-surface-container-high border border-outline-variant text-on-surface font-mono text-mono-sm tabular-nums text-center">
+            <button type="button" onclick="toggleSetDone(this)" aria-pressed="true" aria-label="Completar serie" class="w-10 h-9 rounded-DEFAULT bg-success text-on-success inline-flex items-center justify-center">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">check</span>
+            </button>
+          </div>
+
+          <!-- Set 3: Pending (2) -->
+          <div class="grid grid-cols-[40px_1fr_68px_54px_46px_44px] items-center gap-xs p-xs rounded-md bg-surface-container-high/50">
+            <button type="button" onclick="cycleSetType(this)" class="w-9 h-9 rounded-DEFAULT bg-surface-container-high text-on-surface font-mono text-mono-sm font-bold flex items-center justify-center">2</button>
+            <span class="font-mono text-mono-sm text-on-surface-variant tabular-nums">60 × 8</span>
+            <input type="text" value="62.5" class="w-full h-9 px-xs rounded-DEFAULT bg-surface-container-high border border-primary/40 text-on-surface font-mono text-mono-sm tabular-nums text-center">
+            <input type="text" value="8" class="w-full h-9 px-xs rounded-DEFAULT bg-surface-container-high border border-primary/40 text-on-surface font-mono text-mono-sm tabular-nums text-center">
+            <input type="text" value="-" class="w-full h-9 px-xs rounded-DEFAULT bg-surface-container-high border border-outline-variant text-on-surface-variant font-mono text-mono-sm tabular-nums text-center">
+            <button type="button" onclick="toggleSetDone(this)" aria-pressed="false" aria-label="Completar serie" class="w-10 h-9 rounded-DEFAULT bg-surface-container-high border border-outline text-on-surface-variant hover:border-success inline-flex items-center justify-center">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">check</span>
+            </button>
+          </div>
+
+          <!-- Set 4: Failure (F) -->
+          <div class="grid grid-cols-[40px_1fr_68px_54px_46px_44px] items-center gap-xs p-xs rounded-md bg-surface-container-high/50">
+            <button type="button" onclick="cycleSetType(this)" class="w-9 h-9 rounded-DEFAULT bg-error-container text-on-error-container font-mono text-mono-sm font-bold flex items-center justify-center">F</button>
+            <span class="font-mono text-mono-sm text-on-surface-variant tabular-nums">60 × 7</span>
+            <input type="text" value="62.5" class="w-full h-9 px-xs rounded-DEFAULT bg-surface-container-high border border-outline-variant text-on-surface font-mono text-mono-sm tabular-nums text-center">
+            <input type="text" value="7" class="w-full h-9 px-xs rounded-DEFAULT bg-surface-container-high border border-outline-variant text-on-surface font-mono text-mono-sm tabular-nums text-center">
+            <input type="text" value="10" class="w-full h-9 px-xs rounded-DEFAULT bg-surface-container-high border border-outline-variant text-error font-mono text-mono-sm tabular-nums text-center">
+            <button type="button" onclick="toggleSetDone(this)" aria-pressed="false" aria-label="Completar serie" class="w-10 h-9 rounded-DEFAULT bg-surface-container-high border border-outline text-on-surface-variant hover:border-success inline-flex items-center justify-center">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">check</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Quick Action Row -->
+        <div class="grid grid-cols-3 gap-sm pt-xs">
+          <a href="../calculadoras/Calculadoras.html" class="min-h-[40px] rounded-md bg-surface-container-high border border-outline-variant text-on-surface text-label-sm font-semibold inline-flex items-center justify-center gap-xs">
+            <span class="material-symbols-outlined text-[16px] text-primary" aria-hidden="true">album</span>
+            <span data-design-text-token="label-sm">Discos</span>
+          </a>
+          <a href="../calculadoras/Calculadoras.html" class="min-h-[40px] rounded-md bg-surface-container-high border border-outline-variant text-on-surface text-label-sm font-semibold inline-flex items-center justify-center gap-xs">
+            <span class="material-symbols-outlined text-[16px] text-warning" aria-hidden="true">local_fire_department</span>
+            <span data-design-text-token="label-sm">Calentar</span>
+          </a>
+          <button type="button" class="min-h-[40px] rounded-md bg-surface-container-high border border-outline-variant text-primary text-label-sm font-semibold inline-flex items-center justify-center gap-xs">
+            <span data-design-text-token="label-sm">+ Serie</span>
+          </button>
+        </div>
+      </article>
+
+      <!-- Superset Card Group (Purple #A78BFA bar) -->
+      <article class="bg-surface-container border border-superset/40 rounded-lg p-lg flex flex-col gap-md pl-lg relative overflow-hidden">
+        <div class="absolute left-0 top-0 bottom-0 w-1.5 bg-superset" aria-hidden="true"></div>
+        <header class="flex items-center justify-between gap-sm">
+          <div class="flex items-center gap-sm">
+            <span class="px-sm py-xs rounded-DEFAULT bg-superset-container text-on-superset-container text-label-sm font-semibold" data-design-text-token="label-sm">Superserie S1</span>
+            <h2 class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Aperturas en Polea</h2>
+          </div>
+          <span class="text-label-sm text-on-surface-variant" data-design-text-token="label-sm">3 series</span>
+        </header>
+
+        <div class="flex flex-col gap-xs">
+          <div class="grid grid-cols-[40px_1fr_68px_54px_44px] items-center gap-xs p-xs rounded-md bg-surface-container-high/50">
+            <span class="w-9 h-9 rounded-DEFAULT bg-superset-container text-on-superset-container font-mono text-mono-sm font-bold flex items-center justify-center">1</span>
+            <span class="font-mono text-mono-sm text-on-surface-variant tabular-nums">12.5 × 14</span>
+            <input type="text" value="15" class="w-full h-9 px-xs rounded-DEFAULT bg-surface-container-high border border-outline-variant text-on-surface font-mono text-mono-sm tabular-nums text-center">
+            <input type="text" value="12" class="w-full h-9 px-xs rounded-DEFAULT bg-surface-container-high border border-outline-variant text-on-surface font-mono text-mono-sm tabular-nums text-center">
+            <button type="button" onclick="toggleSetDone(this)" aria-pressed="false" aria-label="Completar serie" class="w-10 h-9 rounded-DEFAULT bg-surface-container-high border border-outline text-on-surface-variant inline-flex items-center justify-center">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">check</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="flex items-center justify-between pt-xs border-t border-outline-variant">
+          <h3 class="font-title text-title-md text-on-surface" data-design-text-token="title-md">+ Elevaciones Laterales</h3>
+          <span class="font-mono text-mono-sm text-on-surface-variant tabular-nums" data-design-text-token="mono-sm">10 kg × 15</span>
+        </div>
+      </article>
+
+      <!-- Finish Workout CTA -->
+      <section class="pt-xs pb-md">
+        <a href="../historial-progreso/HistorialProgreso.html" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="w-full min-h-[52px] px-xl py-md rounded-md bg-success text-on-success font-semibold hover:opacity-90 active:scale-[0.98] transition-opacity duration-tap-feedback inline-flex items-center justify-center gap-sm">
+          <span class="material-symbols-outlined text-[22px]" aria-hidden="true">flag</span>
+          <span data-design-text-token="label-lg" class="text-label-lg">Finalizar entreno</span>
+        </a>
+      </section>
+
+    </main>
+
+    <!-- Fixed 5-Tab Bottom Navigation -->
+    <nav aria-label="Navegación principal" class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-md z-40 h-[68px] bg-surface-container-high border-t border-outline-variant grid grid-cols-5 items-center px-xs">
+      <a href="../rutinas/Rutinas.html" class="flex flex-col items-center justify-center gap-xs py-xs text-on-surface-variant hover:text-on-surface">
+        <span class="material-symbols-outlined text-[22px]" aria-hidden="true">fitness_center</span>
+        <span class="text-label-sm" data-design-text-token="label-sm">Rutinas</span>
+      </a>
+      <a href="../entreno-en-vivo/EntrenoEnVivo.html" aria-current="page" class="flex flex-col items-center justify-center gap-xs py-xs text-primary font-semibold">
+        <span class="relative inline-flex">
+          <span class="material-symbols-outlined text-[22px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">play_circle</span>
+          <span data-component-id="badge-dot" data-component-type="badge" data-component-variant="dot" role="status" aria-label="Sesión activa" class="w-2.5 h-2.5 rounded-full bg-success text-success absolute -top-0.5 -right-1 border border-surface-container-high"></span>
+        </span>
+        <span class="text-label-sm" data-design-text-token="label-sm">Entreno</span>
+      </a>
+      <a href="../ejercicios/Ejercicios.html" class="flex flex-col items-center justify-center gap-xs py-xs text-on-surface-variant hover:text-on-surface">
+        <span class="material-symbols-outlined text-[22px]" aria-hidden="true">list_alt</span>
+        <span class="text-label-sm" data-design-text-token="label-sm">Ejercicios</span>
+      </a>
+      <a href="../historial-progreso/HistorialProgreso.html" class="flex flex-col items-center justify-center gap-xs py-xs text-on-surface-variant hover:text-on-surface">
+        <span class="material-symbols-outlined text-[22px]" aria-hidden="true">insights</span>
+        <span class="text-label-sm" data-design-text-token="label-sm">Historial</span>
+      </a>
+      <a href="../ajustes/Ajustes.html" class="flex flex-col items-center justify-center gap-xs py-xs text-on-surface-variant hover:text-on-surface">
+        <span class="material-symbols-outlined text-[22px]" aria-hidden="true">settings</span>
+        <span class="text-label-sm" data-design-text-token="label-sm">Ajustes</span>
+      </a>
+    </nav>
+
+  </div>
+
+  <script>
+    var seconds = 102;
+    function formatTime(s) {
+      var m = Math.floor(s / 60);
+      var rem = s % 60;
+      return (m < 10 ? '0' : '') + m + ':' + (rem < 10 ? '0' : '') + rem;
+    }
+    function adjustTimer(delta) {
+      seconds = Math.max(0, seconds + delta);
+      document.getElementById('timer-display').textContent = formatTime(seconds);
+      document.getElementById('timer-bar').style.width = Math.min(100, Math.round((seconds / 150) * 100)) + '%';
+    }
+    function cancelTimer() {
+      document.getElementById('rest-timer-bar').hidden = true;
+    }
+    function toggleSetDone(btn) {
+      var done = btn.getAttribute('aria-pressed') === 'true';
+      var row = btn.parentElement;
+      if (done) {
+        btn.setAttribute('aria-pressed', 'false');
+        btn.className = 'w-10 h-9 rounded-DEFAULT bg-surface-container-high border border-outline text-on-surface-variant inline-flex items-center justify-center';
+        row.className = 'grid grid-cols-[40px_1fr_68px_54px_46px_44px] items-center gap-xs p-xs rounded-md bg-surface-container-high/50';
+      } else {
+        btn.setAttribute('aria-pressed', 'true');
+        btn.className = 'w-10 h-9 rounded-DEFAULT bg-success text-on-success inline-flex items-center justify-center';
+        row.className = 'grid grid-cols-[40px_1fr_68px_54px_46px_44px] items-center gap-xs p-xs rounded-md bg-success-container/40 border border-success/20';
+      }
+    }
+    var types = ['N', 'W', 'D', 'F'];
+    function cycleSetType(btn) {
+      var cur = btn.textContent.trim();
+      var idx = types.indexOf(cur);
+      var next = types[(idx + 1) % types.length];
+      btn.textContent = next;
+      if (next === 'W') {
+        btn.className = 'w-9 h-9 rounded-DEFAULT bg-warning-container text-on-warning-container font-mono text-mono-sm font-bold flex items-center justify-center';
+      } else if (next === 'F') {
+        btn.className = 'w-9 h-9 rounded-DEFAULT bg-error-container text-on-error-container font-mono text-mono-sm font-bold flex items-center justify-center';
+      } else if (next === 'D') {
+        btn.className = 'w-9 h-9 rounded-DEFAULT bg-primary-container text-on-primary-container font-mono text-mono-sm font-bold flex items-center justify-center';
+      } else {
+        btn.className = 'w-9 h-9 rounded-DEFAULT bg-surface-container-high text-on-surface font-mono text-mono-sm font-bold flex items-center justify-center';
+      }
+    }
+  </script>
+
+
+</body></html>

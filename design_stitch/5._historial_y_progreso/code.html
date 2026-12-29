@@ -1,0 +1,372 @@
+<!DOCTYPE html><html lang="es-419"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Historial y progreso — FuerzaLog</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'surface': '#0A0D12',
+        'surface-container': '#121720',
+        'surface-container-high': '#1A2230',
+        'on-surface': '#F1F5F9',
+        'on-surface-variant': '#94A3B8',
+        'outline': '#3E484F',
+        'outline-variant': '#273238',
+        'primary': '#38BDF8',
+        'on-primary': '#001E2C',
+        'primary-container': '#00354A',
+        'on-primary-container': '#C4E7FF',
+        'success': '#22C55E',
+        'on-success': '#00210B',
+        'success-container': '#0B331C',
+        'on-success-container': '#86EFAC',
+        'warning': '#F59E0B',
+        'on-warning': '#2A1700',
+        'warning-container': '#3B2606',
+        'on-warning-container': '#FDE68A',
+        'error': '#EF4444',
+        'on-error': '#1A0404',
+        'error-container': '#3F1215',
+        'on-error-container': '#FCA5A5',
+        'superset': '#A78BFA',
+        'on-superset': '#1E103D',
+        'superset-container': '#2A1D4B',
+        'on-superset-container': '#DDD6FE',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        '2xl': '32px',
+        'page-x': '16px',
+      },
+      fontFamily: {
+        'display': ['"Hubot Sans"', 'sans-serif'],
+        'headline': ['"Hubot Sans"', 'sans-serif'],
+        'title': ['"Commissioner"', 'sans-serif'],
+        'body': ['"Commissioner"', 'sans-serif'],
+        'label': ['"Commissioner"', 'sans-serif'],
+        'mono': ['"Chivo Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.2px', fontWeight: '700' }],
+        'headline-md': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'mono-lg': ['22px', { lineHeight: '28px', letterSpacing: '-0.3px', fontWeight: '700' }],
+        'mono-md': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'tap-feedback': '100ms',
+        'sheet-enter': '220ms',
+        'sheet-exit': '150ms',
+      },
+      transitionDelay: {
+        'tap-feedback': '0ms',
+        'sheet-enter': '0ms',
+        'sheet-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'tap-feedback': 'ease-out',
+        'sheet-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'sheet-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Hubot+Sans:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Commissioner:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Chivo+Mono:wght@500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; } [hidden] { display: none !important; }</style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+  <div class="min-h-[884px] bg-surface text-on-surface flex flex-col max-w-md mx-auto relative pb-[84px]" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Compact Top App Bar -->
+    <header class="sticky top-0 z-30 h-14 px-page-x bg-surface border-b border-outline-variant flex items-center justify-between">
+      <div class="flex items-center gap-sm">
+        <span class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">Historial y progreso</span>
+      </div>
+      <a href="../calculadoras/Calculadoras.html" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" aria-label="Abrir calculadoras" class="w-11 h-11 rounded-md bg-surface-container-high text-on-surface border border-outline-variant hover:border-primary hover:text-primary active:scale-95 transition-colors duration-tap-feedback inline-flex items-center justify-center">
+        <span class="material-symbols-outlined text-[22px]" aria-hidden="true">calculate</span>
+      </a>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-1 px-page-x pt-lg flex flex-col gap-lg">
+
+      <!-- 3-Tab Segmented Control -->
+      <div data-component-id="tabs-horizontal" data-component-type="tabs" data-component-variant="horizontal">
+        <div role="tablist" aria-label="Historial y progreso" class="grid grid-cols-3 gap-xs p-xs rounded-md bg-surface-container border border-outline-variant">
+          <button role="tab" id="tab-sesiones" aria-selected="true" aria-controls="panel-sesiones" tabindex="0" onclick="switchHistTab(&#39;sesiones&#39;, this)" class="hist-tab min-h-[40px] px-sm py-xs rounded-DEFAULT bg-surface-container-high text-primary font-semibold transition-colors duration-tap-feedback">
+            <span data-design-text-token="label-sm" class="text-label-sm">Sesiones</span>
+          </button>
+          <button role="tab" id="tab-progreso" aria-selected="false" aria-controls="panel-progreso" tabindex="-1" onclick="switchHistTab(&#39;progreso&#39;, this)" class="hist-tab min-h-[40px] px-sm py-xs rounded-DEFAULT text-on-surface-variant hover:text-on-surface font-medium transition-colors duration-tap-feedback">
+            <span data-design-text-token="label-sm" class="text-label-sm">Progreso</span>
+          </button>
+          <button role="tab" id="tab-medidas" aria-selected="false" aria-controls="panel-medidas" tabindex="-1" onclick="switchHistTab(&#39;medidas&#39;, this)" class="hist-tab min-h-[40px] px-sm py-xs rounded-DEFAULT text-on-surface-variant hover:text-on-surface font-medium transition-colors duration-tap-feedback">
+            <span data-design-text-token="label-sm" class="text-label-sm">Medidas</span>
+          </button>
+        </div>
+
+        <!-- PANEL 1: SESIONES -->
+        <div role="tabpanel" id="panel-sesiones" aria-labelledby="tab-sesiones" tabindex="0" class="mt-lg flex flex-col gap-md">
+          <div class="flex items-center justify-between">
+            <span class="text-label-sm text-on-surface-variant" data-design-text-token="label-sm">Historial completo sin límite</span>
+            <span class="font-mono text-mono-sm text-primary tabular-nums" data-design-text-token="mono-sm">142 sesiones</span>
+          </div>
+
+          <!-- Session Card 1 -->
+          <div role="button" tabindex="0" onclick="document.getElementById(&#39;session-detail-modal&#39;).hidden = false" class="bg-surface-container border border-outline-variant hover:border-outline rounded-lg p-lg flex flex-col gap-sm cursor-pointer">
+            <header class="flex items-start justify-between gap-sm">
+              <div>
+                <h2 class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Empuje A — Pecho y Hombro</h2>
+                <span class="text-label-sm text-on-surface-variant" data-design-text-token="label-sm">Sábado, 26 dic · 56 min</span>
+              </div>
+              <span class="px-sm py-xs rounded-DEFAULT bg-success-container text-on-success-container font-mono text-mono-sm font-semibold tabular-nums">2 PRs</span>
+            </header>
+            <div class="flex items-center justify-between pt-xs border-t border-outline-variant text-label-sm">
+              <span class="font-mono text-on-surface tabular-nums">Volumen: 8,420 kg</span>
+              <span class="text-primary inline-flex items-center gap-xs">Ver detalle <span class="material-symbols-outlined text-[16px]" aria-hidden="true">chevron_right</span></span>
+            </div>
+          </div>
+
+          <!-- Session Card 2 -->
+          <div role="button" tabindex="0" onclick="document.getElementById(&#39;session-detail-modal&#39;).hidden = false" class="bg-surface-container border border-outline-variant hover:border-outline rounded-lg p-lg flex flex-col gap-sm cursor-pointer">
+            <header class="flex items-start justify-between gap-sm">
+              <div>
+                <h2 class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Tirón B — Espalda y Bíceps</h2>
+                <span class="text-label-sm text-on-surface-variant" data-design-text-token="label-sm">Jueves, 24 dic · 52 min</span>
+              </div>
+              <span class="px-sm py-xs rounded-DEFAULT bg-success-container text-on-success-container font-mono text-mono-sm font-semibold tabular-nums">1 PR</span>
+            </header>
+            <div class="flex items-center justify-between pt-xs border-t border-outline-variant text-label-sm">
+              <span class="font-mono text-on-surface tabular-nums">Volumen: 7,910 kg</span>
+              <span class="text-primary inline-flex items-center gap-xs">Ver detalle <span class="material-symbols-outlined text-[16px]" aria-hidden="true">chevron_right</span></span>
+            </div>
+          </div>
+
+          <!-- Session Card 3 -->
+          <div role="button" tabindex="0" onclick="document.getElementById(&#39;session-detail-modal&#39;).hidden = false" class="bg-surface-container border border-outline-variant hover:border-outline rounded-lg p-lg flex flex-col gap-sm cursor-pointer">
+            <header class="flex items-start justify-between gap-sm">
+              <div>
+                <h2 class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Pierna — Cuádriceps y Glúteo</h2>
+                <span class="text-label-sm text-on-surface-variant" data-design-text-token="label-sm">Martes, 22 dic · 61 min</span>
+              </div>
+            </header>
+            <div class="flex items-center justify-between pt-xs border-t border-outline-variant text-label-sm">
+              <span class="font-mono text-on-surface tabular-nums">Volumen: 11,240 kg</span>
+              <span class="text-primary inline-flex items-center gap-xs">Ver detalle <span class="material-symbols-outlined text-[16px]" aria-hidden="true">chevron_right</span></span>
+            </div>
+          </div>
+        </div>
+
+        <!-- PANEL 2: PROGRESO -->
+        <div role="tabpanel" id="panel-progreso" aria-labelledby="tab-progreso" tabindex="0" hidden class="mt-lg flex flex-col gap-lg">
+          <!-- Exercise Selector & 1RM Minimalist Line Chart -->
+          <section class="bg-surface-container border border-outline-variant rounded-lg p-lg flex flex-col gap-md">
+            <div class="flex items-center justify-between gap-sm">
+              <select aria-label="Seleccionar ejercicio" class="flex-1 min-h-[40px] px-md rounded-md bg-surface-container-high border border-outline-variant text-on-surface text-label-lg focus:border-primary focus:ring-0">
+                <option>Press de Banca Plano (1RM Est.)</option>
+                <option>Sentadilla Libre (1RM Est.)</option>
+                <option>Peso Muerto Rumano (1RM Est.)</option>
+              </select>
+              <span class="font-mono text-mono-md text-success tabular-nums">+6.5 kg</span>
+            </div>
+
+            <!-- Minimalist SVG Line Chart -->
+            <div class="w-full h-36 bg-surface-container-high/50 rounded-md p-sm flex flex-col justify-between">
+              <svg viewBox="0 0 300 90" class="w-full h-24 overflow-visible" aria-label="Gráfica de progresión de 1RM estimado">
+                <line x1="0" y1="20" x2="300" y2="20" stroke="#273238" stroke-dasharray="4 4"></line>
+                <line x1="0" y1="55" x2="300" y2="55" stroke="#273238" stroke-dasharray="4 4"></line>
+                <polyline fill="none" stroke="#38BDF8" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" points="10,72 60,64 110,66 160,50 210,38 260,26 290,18"></polyline>
+                <circle cx="10" cy="72" r="3.5" fill="#38BDF8"></circle>
+                <circle cx="110" cy="66" r="3.5" fill="#38BDF8"></circle>
+                <circle cx="210" cy="38" r="3.5" fill="#38BDF8"></circle>
+                <circle cx="290" cy="18" r="4.5" fill="#22C55E"></circle>
+              </svg>
+              <div class="flex items-center justify-between font-mono text-mono-sm text-on-surface-variant tabular-nums">
+                <span>Nov (92.0 kg)</span>
+                <span class="text-success font-semibold">Hoy (98.5 kg)</span>
+              </div>
+            </div>
+          </section>
+
+          <!-- Weekly Effective Sets per Muscle Group -->
+          <section class="bg-surface-container border border-outline-variant rounded-lg p-lg flex flex-col gap-md">
+            <h2 class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Series semanales efectivas</h2>
+            <div class="flex flex-col gap-sm">
+              <div class="flex flex-col gap-xs">
+                <div class="flex justify-between text-label-sm"><span class="text-on-surface">Espalda</span><span class="font-mono text-primary tabular-nums">16 series</span></div>
+                <div class="h-2 rounded-full bg-surface-container-high overflow-hidden"><div class="h-full bg-primary rounded-full" style="width: 80%;"></div></div>
+              </div>
+              <div class="flex flex-col gap-xs">
+                <div class="flex justify-between text-label-sm"><span class="text-on-surface">Pecho</span><span class="font-mono text-primary tabular-nums">14 series</span></div>
+                <div class="h-2 rounded-full bg-surface-container-high overflow-hidden"><div class="h-full bg-primary rounded-full" style="width: 70%;"></div></div>
+              </div>
+              <div class="flex flex-col gap-xs">
+                <div class="flex justify-between text-label-sm"><span class="text-on-surface">Cuádriceps</span><span class="font-mono text-primary tabular-nums">12 series</span></div>
+                <div class="h-2 rounded-full bg-surface-container-high overflow-hidden"><div class="h-full bg-primary rounded-full" style="width: 60%;"></div></div>
+              </div>
+              <div class="flex flex-col gap-xs">
+                <div class="flex justify-between text-label-sm"><span class="text-on-surface">Hombros</span><span class="font-mono text-primary tabular-nums">10 series</span></div>
+                <div class="h-2 rounded-full bg-surface-container-high overflow-hidden"><div class="h-full bg-primary rounded-full" style="width: 50%;"></div></div>
+              </div>
+            </div>
+          </section>
+
+          <!-- Strength Ranks List -->
+          <section class="bg-surface-container border border-outline-variant rounded-lg p-lg flex flex-col gap-sm">
+            <h2 class="font-title text-title-md text-on-surface mb-xs" data-design-text-token="title-md">Rangos de fuerza</h2>
+            <div class="flex items-center justify-between py-xs border-b border-outline-variant">
+              <span class="text-body-md text-on-surface">Dominadas Lastradas</span>
+              <span class="px-sm py-xs rounded-DEFAULT bg-superset-container text-on-superset-container text-label-sm font-semibold">Symmetric</span>
+            </div>
+            <div class="flex items-center justify-between py-xs border-b border-outline-variant">
+              <span class="text-body-md text-on-surface">Sentadilla Libre</span>
+              <span class="px-sm py-xs rounded-DEFAULT bg-primary-container text-on-primary-container text-label-sm font-semibold">Platinum</span>
+            </div>
+            <div class="flex items-center justify-between py-xs border-b border-outline-variant">
+              <span class="text-body-md text-on-surface">Press de Banca Plano</span>
+              <span class="px-sm py-xs rounded-DEFAULT bg-warning-container text-on-warning-container text-label-sm font-semibold">Gold</span>
+            </div>
+            <div class="flex items-center justify-between py-xs">
+              <span class="text-body-md text-on-surface">Press Militar de Pie</span>
+              <span class="px-sm py-xs rounded-DEFAULT bg-surface-container-high text-on-surface-variant text-label-sm font-semibold">Silver</span>
+            </div>
+          </section>
+        </div>
+
+        <!-- PANEL 3: MEDIDAS -->
+        <div role="tabpanel" id="panel-medidas" aria-labelledby="tab-medidas" tabindex="0" hidden class="mt-lg flex flex-col gap-lg">
+          <button type="button" class="w-full min-h-[48px] rounded-md bg-primary text-on-primary font-semibold text-label-lg inline-flex items-center justify-center gap-xs">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">add</span>
+            <span data-design-text-token="label-lg">Registrar medida</span>
+          </button>
+
+          <section class="grid grid-cols-2 gap-sm">
+            <div class="bg-surface-container border border-outline-variant rounded-lg p-lg flex flex-col gap-xs">
+              <span class="text-label-sm text-on-surface-variant">Peso corporal</span>
+              <span class="font-mono text-mono-lg text-on-surface tabular-nums">78.4 kg</span>
+              <span class="font-mono text-mono-sm text-success tabular-nums">-0.4 kg (7d)</span>
+            </div>
+            <div class="bg-surface-container border border-outline-variant rounded-lg p-lg flex flex-col gap-xs">
+              <span class="text-label-sm text-on-surface-variant">% Grasa est.</span>
+              <span class="font-mono text-mono-lg text-on-surface tabular-nums">13.8 %</span>
+              <span class="font-mono text-mono-sm text-success tabular-nums">-0.3 % (7d)</span>
+            </div>
+            <div class="bg-surface-container border border-outline-variant rounded-lg p-lg flex flex-col gap-xs">
+              <span class="text-label-sm text-on-surface-variant">Cintura</span>
+              <span class="font-mono text-mono-lg text-on-surface tabular-nums">81.0 cm</span>
+            </div>
+            <div class="bg-surface-container border border-outline-variant rounded-lg p-lg flex flex-col gap-xs">
+              <span class="text-label-sm text-on-surface-variant">Pecho</span>
+              <span class="font-mono text-mono-lg text-on-surface tabular-nums">104.0 cm</span>
+            </div>
+            <div class="bg-surface-container border border-outline-variant rounded-lg p-lg flex flex-col gap-xs">
+              <span class="text-label-sm text-on-surface-variant">Brazo</span>
+              <span class="font-mono text-mono-lg text-on-surface tabular-nums">39.5 cm</span>
+            </div>
+            <div class="bg-surface-container border border-outline-variant rounded-lg p-lg flex flex-col gap-xs">
+              <span class="text-label-sm text-on-surface-variant">Muslo</span>
+              <span class="font-mono text-mono-lg text-on-surface tabular-nums">59.0 cm</span>
+            </div>
+          </section>
+        </div>
+
+      </div>
+    </main>
+
+    <!-- Session Detail Modal -->
+    <div id="session-detail-modal" hidden class="fixed inset-0 z-50 bg-surface/90 flex items-end justify-center max-w-md mx-auto">
+      <div class="w-full max-h-[751px] overflow-y-auto bg-surface-container-high border-t border-outline rounded-t-xl p-lg flex flex-col gap-lg" data-stitch-vh="max-h-[751px]===max-h-[85vh]">
+        <header class="flex items-start justify-between border-b border-outline-variant pb-md">
+          <div>
+            <h2 class="font-headline text-headline-md text-on-surface">Empuje A — Pecho y Hombro</h2>
+            <span class="text-label-sm text-on-surface-variant font-mono">26 dic · 56 min · 8,420 kg · 2 PRs</span>
+          </div>
+          <button type="button" onclick="document.getElementById(&#39;session-detail-modal&#39;).hidden = true" aria-label="Cerrar detalle" class="w-10 h-10 rounded-md bg-surface-container text-on-surface-variant inline-flex items-center justify-center">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">close</span>
+          </button>
+        </header>
+        <div class="flex flex-col gap-md">
+          <div class="bg-surface-container border border-outline-variant rounded-md p-md flex flex-col gap-xs">
+            <div class="flex justify-between"><span class="font-title text-title-md text-on-surface">Press de Banca Plano</span><span class="px-sm py-xs rounded-DEFAULT bg-success-container text-on-success-container font-mono text-mono-sm">PR 1RM</span></div>
+            <p class="font-mono text-mono-sm text-on-surface-variant tabular-nums">40×10 (W) · 62.5×8 · 62.5×8 · 62.5×7 (F)</p>
+          </div>
+          <div class="bg-surface-container border border-outline-variant rounded-md p-md flex flex-col gap-xs">
+            <div class="flex justify-between"><span class="font-title text-title-md text-on-surface">Press Inclinado Mancuernas</span></div>
+            <p class="font-mono text-mono-sm text-on-surface-variant tabular-nums">24×10 · 24×10 · 24×9</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Fixed 5-Tab Bottom Navigation -->
+    <nav aria-label="Navegación principal" class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-md z-40 h-[68px] bg-surface-container-high border-t border-outline-variant grid grid-cols-5 items-center px-xs">
+      <a href="../rutinas/Rutinas.html" class="flex flex-col items-center justify-center gap-xs py-xs text-on-surface-variant hover:text-on-surface">
+        <span class="material-symbols-outlined text-[22px]" aria-hidden="true">fitness_center</span>
+        <span class="text-label-sm" data-design-text-token="label-sm">Rutinas</span>
+      </a>
+      <a href="../entreno-en-vivo/EntrenoEnVivo.html" class="flex flex-col items-center justify-center gap-xs py-xs text-on-surface-variant hover:text-on-surface">
+        <span class="relative inline-flex">
+          <span class="material-symbols-outlined text-[22px]" aria-hidden="true">play_circle</span>
+          <span data-component-id="badge-dot" data-component-type="badge" data-component-variant="dot" role="status" aria-label="Sesión activa" class="w-2.5 h-2.5 rounded-full bg-success text-success absolute -top-0.5 -right-1 border border-surface-container-high"></span>
+        </span>
+        <span class="text-label-sm" data-design-text-token="label-sm">Entreno</span>
+      </a>
+      <a href="../ejercicios/Ejercicios.html" class="flex flex-col items-center justify-center gap-xs py-xs text-on-surface-variant hover:text-on-surface">
+        <span class="material-symbols-outlined text-[22px]" aria-hidden="true">list_alt</span>
+        <span class="text-label-sm" data-design-text-token="label-sm">Ejercicios</span>
+      </a>
+      <a href="../historial-progreso/HistorialProgreso.html" aria-current="page" class="flex flex-col items-center justify-center gap-xs py-xs text-primary font-semibold">
+        <span class="material-symbols-outlined text-[22px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">insights</span>
+        <span class="text-label-sm" data-design-text-token="label-sm">Historial</span>
+      </a>
+      <a href="../ajustes/Ajustes.html" class="flex flex-col items-center justify-center gap-xs py-xs text-on-surface-variant hover:text-on-surface">
+        <span class="material-symbols-outlined text-[22px]" aria-hidden="true">settings</span>
+        <span class="text-label-sm" data-design-text-token="label-sm">Ajustes</span>
+      </a>
+    </nav>
+
+  </div>
+
+  <script>
+    function switchHistTab(id, btn) {
+      document.querySelectorAll('.hist-tab').forEach(function(t) {
+        t.setAttribute('aria-selected', 'false');
+        t.className = 'hist-tab min-h-[40px] px-sm py-xs rounded-DEFAULT text-on-surface-variant hover:text-on-surface font-medium transition-colors duration-tap-feedback';
+      });
+      btn.setAttribute('aria-selected', 'true');
+      btn.className = 'hist-tab min-h-[40px] px-sm py-xs rounded-DEFAULT bg-surface-container-high text-primary font-semibold transition-colors duration-tap-feedback';
+      ['sesiones', 'progreso', 'medidas'].forEach(function(p) {
+        document.getElementById('panel-' + p).hidden = (p !== id);
+      });
+    }
+  </script>
+
+
+</body></html>

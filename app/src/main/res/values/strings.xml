@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">FuerzaLog</string>
+    <string name="rest_timer_channel_name">Temporizador de descanso</string>
+    <string name="rest_timer_channel_desc">Avisa con notificación y vibración cuando termina tu descanso</string>
+</resources>
