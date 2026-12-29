@@ -74,6 +74,7 @@ import androidx.compose.ui.window.DialogProperties
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.personal.fuerzalog.data.local.entity.ExerciseEntity
 import com.personal.fuerzalog.data.local.entity.RoutineWithExercises
+import com.personal.fuerzalog.domain.model.Equipment
 import com.personal.fuerzalog.domain.model.MuscleGroup
 import com.personal.fuerzalog.ui.components.PersonaConfirmDialog
 import com.personal.fuerzalog.ui.components.PersonaCtaButton
@@ -942,12 +943,23 @@ fun ExercisePickerSheet(
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     var query by remember { mutableStateOf("") }
     var selectedMuscle by remember { mutableStateOf<String?>(null) }
+    var selectedEquipment by remember { mutableStateOf<String?>(null) }
 
-    val filtered = remember(exercises, query, selectedMuscle) {
+    fun normalizeText(input: String): String {
+        val norm = java.text.Normalizer.normalize(input, java.text.Normalizer.Form.NFD)
+        return norm.replace(Regex("\\p{InCombiningDiacriticalMarks}+"), "").lowercase().trim()
+    }
+
+    val filtered = remember(exercises, query, selectedMuscle, selectedEquipment) {
+        val tokens = normalizeText(query).split(Regex("\\s+")).filter { it.isNotBlank() }
         exercises.filter { ex ->
-            val matchesQuery = query.isBlank() || ex.name.contains(query.trim(), ignoreCase = true)
             val matchesMuscle = selectedMuscle == null || ex.muscleGroup == selectedMuscle
-            matchesQuery && matchesMuscle
+            val matchesEquipment = selectedEquipment == null || ex.equipment == selectedEquipment
+            val searchable = normalizeText(
+                "${ex.name} ${muscleGroupLabel(ex.muscleGroup)} ${ex.equipment}"
+            )
+            val matchesQuery = tokens.isEmpty() || tokens.all { searchable.contains(it) }
+            matchesMuscle && matchesEquipment && matchesQuery
         }
     }
 
@@ -1015,6 +1027,38 @@ fun ExercisePickerSheet(
                         colors = FilterChipDefaults.filterChipColors(
                             selectedContainerColor = palette.primary.copy(alpha = 0.22f),
                             selectedLabelColor = palette.primary
+                        )
+                    )
+                }
+            }
+            // Filtro combinado de equipamiento
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .horizontalScroll(rememberScrollState()),
+                horizontalArrangement = Arrangement.spacedBy(6.dp)
+            ) {
+                FilterChip(
+                    selected = selectedEquipment == null,
+                    onClick = { selectedEquipment = null },
+                    shape = RoundedCornerShape(4.dp),
+                    label = { Text("Todo equipo", fontSize = 12.sp) },
+                    colors = FilterChipDefaults.filterChipColors(
+                        selectedContainerColor = palette.secondaryGold.copy(alpha = 0.24f),
+                        selectedLabelColor = palette.secondaryGold
+                    )
+                )
+                Equipment.entries.forEach { eq ->
+                    FilterChip(
+                        selected = selectedEquipment == eq.name,
+                        onClick = {
+                            selectedEquipment = if (selectedEquipment == eq.name) null else eq.name
+                        },
+                        shape = RoundedCornerShape(4.dp),
+                        label = { Text(eq.displayName, fontSize = 12.sp) },
+                        colors = FilterChipDefaults.filterChipColors(
+                            selectedContainerColor = palette.secondaryGold.copy(alpha = 0.24f),
+                            selectedLabelColor = palette.secondaryGold
                         )
                     )
                 }

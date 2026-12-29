@@ -1,5 +1,7 @@
 package com.personal.fuerzalog.ui.components
 
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -28,6 +30,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -377,7 +380,33 @@ fun PersonaWorkoutSummaryOverlay(
                         .padding(vertical = 26.dp, horizontal = 16.dp),
                     contentAlignment = Alignment.Center
                 ) {
-                    Canvas(modifier = Modifier.size(160.dp)) {
+                    val starScale = remember { Animatable(0.25f) }
+                    val starRot = remember { Animatable(-24f) }
+                    LaunchedEffect(summary.routineName) {
+                        starScale.animateTo(
+                            targetValue = 1.15f,
+                            animationSpec = tween(220, easing = PersonaExpoOut)
+                        )
+                        starScale.animateTo(
+                            targetValue = 1.0f,
+                            animationSpec = tween(160, easing = PersonaExpoOut)
+                        )
+                    }
+                    LaunchedEffect(summary.routineName) {
+                        starRot.animateTo(
+                            targetValue = 0f,
+                            animationSpec = tween(360, easing = PersonaExpoOut)
+                        )
+                    }
+                    Canvas(
+                        modifier = Modifier
+                            .size(168.dp)
+                            .graphicsLayer {
+                                scaleX = starScale.value
+                                scaleY = starScale.value
+                                rotationZ = starRot.value
+                            }
+                    ) {
                         val center = Offset(size.width / 2f, size.height / 2f)
                         val outerR = size.minDimension * 0.48f
                         val innerR = outerR * 0.46f

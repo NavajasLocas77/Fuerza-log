@@ -61,7 +61,7 @@ fun CalculatorsScreen(
 ) {
     val palette = LocalPersonaPalette.current
     var selectedTab by remember { mutableIntStateOf(0) }
-    val tabs = listOf("Discos", "Calentamiento", "1RM y %")
+    val tabs = listOf("Discos", "Calentar", "1RM y %")
 
     Column(
         modifier = modifier

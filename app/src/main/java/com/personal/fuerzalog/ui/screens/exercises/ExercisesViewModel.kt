@@ -93,14 +93,18 @@ class ExercisesViewModel(
             )
         }
 
-        val trimmedQuery = query.trim().lowercase()
+        fun normalize(s: String): String {
+            val n = java.text.Normalizer.normalize(s, java.text.Normalizer.Form.NFD)
+            return n.replace(Regex("\\p{InCombiningDiacriticalMarks}+"), "").lowercase().trim()
+        }
+
+        val queryTokens = normalize(query).split(Regex("\\s+")).filter { it.isNotBlank() }
         val filtered = allItems.filter { item ->
             val matchesMuscle = muscleFilter == null || item.entity.muscleGroup.equals(muscleFilter.name, ignoreCase = true)
-            val matchesQuery = trimmedQuery.isEmpty() ||
-                item.entity.name.lowercase().contains(trimmedQuery) ||
-                item.entity.pinnedNote.lowercase().contains(trimmedQuery) ||
-                muscleDisplayName(item.entity.muscleGroup).lowercase().contains(trimmedQuery) ||
-                equipmentDisplayName(item.entity.equipment).lowercase().contains(trimmedQuery)
+            val searchable = normalize(
+                "${item.entity.name} ${item.entity.pinnedNote} ${muscleDisplayName(item.entity.muscleGroup)} ${equipmentDisplayName(item.entity.equipment)}"
+            )
+            val matchesQuery = queryTokens.isEmpty() || queryTokens.all { searchable.contains(it) }
             matchesMuscle && matchesQuery
         }.sortedWith(
             compareByDescending<ExerciseUiItem> { it.entity.isCustom }
