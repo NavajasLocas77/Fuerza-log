@@ -4,6 +4,7 @@ import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -32,6 +33,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
+import com.personal.fuerzalog.R
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
@@ -223,19 +227,48 @@ fun PersonaConfirmDialog(
     val palette = LocalPersonaPalette.current
 
     Dialog(onDismissRequest = onDismiss) {
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .atlusCardEnter(
-                    shadowColor = palette.primary,
-                    shadowOffsetX = 6.dp,
-                    shadowOffsetY = 6.dp,
-                    cornerRadius = 2.dp,
-                    triggerKey = title
-                )
-                .background(palette.card, RoundedCornerShape(2.dp))
-                .border(2.5.dp, Color.White, RoundedCornerShape(2.dp))
+        Column(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalAlignment = Alignment.CenterHorizontally
         ) {
+            // Mascota seria apoyada justo ENCIMA del marco blanco del modal ("¿estás descartando en serio?")
+            val mascotPop = remember(title) { Animatable(0f) }
+            LaunchedEffect(title) {
+                mascotPop.animateTo(1f, tween(220, easing = PersonaExpoOut))
+            }
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(end = 18.dp),
+                contentAlignment = Alignment.BottomEnd
+            ) {
+                Image(
+                    painter = painterResource(id = R.drawable.mascot_judge),
+                    contentDescription = "Mascota seria",
+                    contentScale = ContentScale.Fit,
+                    modifier = Modifier
+                        .size(96.dp)
+                        .atlusImpactShake(triggerCount = 1)
+                        .graphicsLayer {
+                            translationY = (1f - mascotPop.value) * 32f + 10f
+                            alpha = (mascotPop.value * 3f).coerceIn(0f, 1f)
+                        }
+                )
+            }
+
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .atlusCardEnter(
+                        shadowColor = palette.primary,
+                        shadowOffsetX = 6.dp,
+                        shadowOffsetY = 6.dp,
+                        cornerRadius = 2.dp,
+                        triggerKey = title
+                    )
+                    .background(palette.card, RoundedCornerShape(2.dp))
+                    .border(2.5.dp, Color.White, RoundedCornerShape(2.dp))
+            ) {
             // Triángulo geométrico vacío decorativo en la esquina superior derecha
             Canvas(
                 modifier = Modifier
@@ -321,6 +354,7 @@ fun PersonaConfirmDialog(
                     )
                 }
             }
+        }
         }
     }
 }

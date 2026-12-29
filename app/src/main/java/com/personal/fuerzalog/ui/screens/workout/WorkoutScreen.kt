@@ -4,6 +4,10 @@ import android.app.Activity
 import android.os.SystemClock
 import android.view.WindowManager
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Image
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
+import com.personal.fuerzalog.R
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -220,12 +224,13 @@ fun WorkoutScreen(
         modifier = modifier.fillMaxSize(),
         containerColor = palette.background
     ) { innerPadding ->
-        Column(
+        Box(
             modifier = Modifier
                 .fillMaxSize()
                 .background(palette.background)
                 .padding(innerPadding)
         ) {
+            Column(modifier = Modifier.fillMaxSize()) {
             if (showTimerBanner) {
                 RestTimerBanner(
                     exerciseName = state.restTimer.exerciseName,
@@ -432,6 +437,66 @@ fun WorkoutScreen(
                         )
                     }
                 }
+            }
+        }
+
+            // Mascota asomada en el borde derecho motivándote (tocable para frases!)
+            val cheerQuotes = remember {
+                listOf(
+                    "¡Una más!",
+                    "¡Con todo!",
+                    "¡Se siente el poder!",
+                    "¡Hoy cae PR!",
+                    "¡Buen ritmo!"
+                )
+            }
+            var showMascotQuote by remember { mutableStateOf(false) }
+            var quoteIdx by remember { mutableStateOf(0) }
+            var mascotBounce by remember { mutableStateOf(0) }
+
+            LaunchedEffect(showMascotQuote, quoteIdx) {
+                if (showMascotQuote) {
+                    delay(2400L)
+                    showMascotQuote = false
+                }
+            }
+
+            Column(
+                modifier = Modifier
+                    .align(Alignment.CenterEnd)
+                    .padding(bottom = 48.dp),
+                horizontalAlignment = Alignment.End
+            ) {
+                if (showMascotQuote) {
+                    Box(
+                        modifier = Modifier
+                            .padding(end = 6.dp, bottom = 2.dp)
+                            .graphicsLayer { rotationZ = -3f }
+                            .background(Color.White, RoundedCornerShape(3.dp))
+                            .border(1.5.dp, Color.Black, RoundedCornerShape(3.dp))
+                            .padding(horizontal = 8.dp, vertical = 4.dp)
+                    ) {
+                        Text(
+                            text = cheerQuotes[quoteIdx % cheerQuotes.size].uppercase(),
+                            color = Color.Black,
+                            fontSize = 10.sp,
+                            fontWeight = FontWeight.Black
+                        )
+                    }
+                }
+                Image(
+                    painter = painterResource(id = R.drawable.mascot_peek),
+                    contentDescription = "Mascota animando",
+                    contentScale = ContentScale.Fit,
+                    modifier = Modifier
+                        .size(78.dp)
+                        .atlusImpactShake(triggerCount = mascotBounce)
+                        .clickable {
+                            mascotBounce++
+                            quoteIdx++
+                            showMascotQuote = true
+                        }
+                )
             }
         }
     }
