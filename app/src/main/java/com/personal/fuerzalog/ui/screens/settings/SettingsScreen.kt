@@ -67,7 +67,9 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.personal.fuerzalog.domain.model.AlarmSoundMode
 import com.personal.fuerzalog.domain.model.AppThemeMode
+import com.personal.fuerzalog.platform.AlarmSoundPlayer
 import com.personal.fuerzalog.domain.model.UserSex
 import com.personal.fuerzalog.domain.model.WeightUnit
 import com.personal.fuerzalog.ui.components.P3ReloadPreviewCard
@@ -237,7 +239,120 @@ fun SettingsScreen(
                         modifier = Modifier.weight(1f)
                     )
                 }
-                P3ReloadPreviewCard()
+                if (settings.themeMode == AppThemeMode.P3_CYAN) {
+                    P3ReloadPreviewCard()
+                }
+            }
+
+            // 2b. SONIDO DE ALARMA Y PERFIL DE ENTRENO
+            SectionCard(title = "Alarma de descanso") {
+                val audioPickerLauncher = rememberLauncherForActivityResult(
+                    contract = ActivityResultContracts.OpenDocument()
+                ) { uri ->
+                    if (uri != null) {
+                        runCatching {
+                            context.contentResolver.takePersistableUriPermission(
+                                uri,
+                                android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION
+                            )
+                        }
+                        viewModel.updateAlarmSound(AlarmSoundMode.CUSTOM_URI, uri.toString())
+                    }
+                }
+
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    AlarmSoundMode.entries.forEach { mode ->
+                        val selected = settings.alarmSoundMode == mode
+                        Surface(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clip(RoundedCornerShape(4.dp))
+                                .clickable {
+                                    if (mode == AlarmSoundMode.CUSTOM_URI) {
+                                        audioPickerLauncher.launch(arrayOf("audio/*"))
+                                    } else {
+                                        viewModel.updateAlarmSound(mode)
+                                    }
+                                },
+                            shape = RoundedCornerShape(4.dp),
+                            color = if (selected) palette.primary else palette.elevated,
+                            border = BorderStroke(1.dp, if (selected) palette.secondaryGold else palette.border)
+                        ) {
+                            Row(
+                                modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Text(
+                                    text = mode.displayName.uppercase(),
+                                    color = if (selected) palette.onPrimary else palette.textPrimary,
+                                    fontSize = 12.sp,
+                                    fontWeight = if (selected) FontWeight.Black else FontWeight.Bold
+                                )
+                                if (selected) {
+                                    Text(
+                                        text = "ACTIVA",
+                                        color = if (selected) palette.onPrimary else palette.secondaryGold,
+                                        fontSize = 10.sp,
+                                        fontWeight = FontWeight.Black
+                                    )
+                                }
+                            }
+                        }
+                    }
+
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        Button(
+                            onClick = {
+                                AlarmSoundPlayer.play(
+                                    context = context,
+                                    mode = settings.alarmSoundMode,
+                                    customUriString = settings.customAlarmUri
+                                )
+                            },
+                            shape = RoundedCornerShape(4.dp),
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = palette.secondaryGold,
+                                contentColor = Color.Black
+                            ),
+                            modifier = Modifier.weight(1f)
+                        ) {
+                            Text("PROBAR ALARMA", fontWeight = FontWeight.Black, fontSize = 11.sp)
+                        }
+                        Button(
+                            onClick = { AlarmSoundPlayer.stop() },
+                            shape = RoundedCornerShape(4.dp),
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = palette.elevated,
+                                contentColor = palette.textPrimary
+                            ),
+                            modifier = Modifier.weight(0.6f)
+                        ) {
+                            Text("DETENER", fontWeight = FontWeight.Bold, fontSize = 11.sp)
+                        }
+                    }
+
+                    HorizontalDivider(color = palette.border)
+                    Text(
+                        text = "Perfil: ${settings.difficultyLevel.displayName} · ${settings.trainingGoal.displayName} · ${settings.trainingDaysPerWeek} días/sem",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = palette.textSecondary
+                    )
+                    Button(
+                        onClick = { viewModel.reopenOnboarding() },
+                        shape = RoundedCornerShape(4.dp),
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = palette.elevated,
+                            contentColor = palette.textPrimary
+                        ),
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Text("REABRIR GUÍA INICIAL / GENERAR RUTINAS", fontWeight = FontWeight.Black, fontSize = 11.sp)
+                    }
+                }
             }
 
             // 3. Ajustes generales / Entrenamiento

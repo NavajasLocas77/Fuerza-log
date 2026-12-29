@@ -3,70 +3,66 @@ package com.personal.fuerzalog.platform
 import android.Manifest
 import android.app.NotificationChannel
 import android.app.NotificationManager
+import android.app.PendingIntent
 import android.content.Context
+import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Build
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
+import com.personal.fuerzalog.MainActivity
+import com.personal.fuerzalog.R
 
-/**
- * Gestiona el canal y las notificaciones locales de fin de descanso.
- * No requiere red ni lanza excepciones si faltan permisos en Android 13+.
- */
 object NotificationHelper {
-
-    const val CHANNEL_ID = "rest_timer_channel"
+    // Canal visual silencioso: el sonido y vibración los gestiona AlarmSoundPlayer
+    // para que el usuario pueda cambiar de alarma al instante en Android 8+.
+    const val CHANNEL_ID = "rest_timer_silent_channel"
     const val NOTIFICATION_ID = 1001
 
-    private const val CHANNEL_NAME = "Temporizador de descanso"
-    private const val CHANNEL_DESCRIPTION = "Avisa cuando termina el descanso entre series."
-
-    /**
-     * Crea el canal de notificación con prioridad alta y vibración (API 26+).
-     */
     fun ensureChannel(context: Context) {
         val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as? NotificationManager
             ?: return
-
-        val existing = manager.getNotificationChannel(CHANNEL_ID)
-        if (existing != null) return
+        if (manager.getNotificationChannel(CHANNEL_ID) != null) return
 
         val channel = NotificationChannel(
             CHANNEL_ID,
-            CHANNEL_NAME,
+            context.getString(R.string.rest_timer_channel_name),
             NotificationManager.IMPORTANCE_HIGH
         ).apply {
-            description = CHANNEL_DESCRIPTION
-            enableVibration(true)
-            vibrationPattern = longArrayOf(0L, 250L, 120L, 250L)
+            description = context.getString(R.string.rest_timer_channel_desc)
+            setSound(null, null)
+            enableVibration(false)
+            lockscreenVisibility = android.app.Notification.VISIBILITY_PUBLIC
         }
         manager.createNotificationChannel(channel)
     }
 
-    /**
-     * Muestra la notificación avisando que terminó el descanso.
-     * Comprueba el permiso `POST_NOTIFICATIONS` en Android 13+ antes de publicar.
-     */
     fun showRestFinishedNotification(context: Context, exerciseName: String) {
         ensureChannel(context)
 
-        if (!canPostNotifications(context)) return
-
-        val contentText = if (exerciseName.isNotBlank()) {
-            "Siguiente serie de $exerciseName"
-        } else {
-            "Ya puedes comenzar tu siguiente serie"
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            val granted = ContextCompat.checkSelfPermission(
+                context,
+                Manifest.permission.POST_NOTIFICATIONS
+            ) == PackageManager.PERMISSION_GRANTED
+            if (!granted) return
         }
 
-        val launchIntent = context.packageManager.getLaunchIntentForPackage(context.packageName)
-        val pendingIntent = launchIntent?.let {
-            android.app.PendingIntent.getActivity(
-                context,
-                NOTIFICATION_ID,
-                it,
-                android.app.PendingIntent.FLAG_UPDATE_CURRENT or android.app.PendingIntent.FLAG_IMMUTABLE
-            )
+        val launchIntent = Intent(context, MainActivity::class.java).apply {
+            flags = Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP
+        }
+        val pendingIntent = PendingIntent.getActivity(
+            context,
+            0,
+            launchIntent,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
+
+        val contentText = if (exerciseName.isNotBlank()) {
+            "Siguiente serie: $exerciseName"
+        } else {
+            "¡Tu descanso terminó! Es hora de tu siguiente serie."
         }
 
         val notification = NotificationCompat.Builder(context, CHANNEL_ID)
@@ -75,33 +71,20 @@ object NotificationHelper {
             .setContentText(contentText)
             .setPriority(NotificationCompat.PRIORITY_HIGH)
             .setCategory(NotificationCompat.CATEGORY_ALARM)
+            .setSilent(true)
             .setAutoCancel(true)
             .setContentIntent(pendingIntent)
             .build()
 
-        try {
+        runCatching {
             NotificationManagerCompat.from(context).notify(NOTIFICATION_ID, notification)
-        } catch (_: SecurityException) {
-            // El usuario revocó el permiso de notificaciones en tiempo de ejecución.
         }
     }
 
-    /**
-     * Cancela la notificación activa del temporizador de descanso si existe.
-     */
     fun cancelRestNotification(context: Context) {
-        try {
+        runCatching {
             NotificationManagerCompat.from(context).cancel(NOTIFICATION_ID)
-        } catch (_: SecurityException) {
-            // Ignorado de forma segura si el sistema deniega el acceso.
         }
-    }
-
-    private fun canPostNotifications(context: Context): Boolean {
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return true
-        return ContextCompat.checkSelfPermission(
-            context,
-            Manifest.permission.POST_NOTIFICATIONS
-        ) == PackageManager.PERMISSION_GRANTED
+        AlarmSoundPlayer.stop()
     }
 }

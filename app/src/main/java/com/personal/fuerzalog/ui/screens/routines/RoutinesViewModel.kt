@@ -9,6 +9,7 @@ import com.personal.fuerzalog.data.local.entity.RoutineEntity
 import com.personal.fuerzalog.data.local.entity.RoutineExerciseEntity
 import com.personal.fuerzalog.data.local.entity.RoutineWithExercises
 import com.personal.fuerzalog.data.repository.GymRepository
+import com.personal.fuerzalog.domain.recommendation.ExerciseRecommender
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -42,6 +43,7 @@ data class RoutinesUiState(
     val routines: List<RoutineWithExercises> = emptyList(),
     val allExercises: List<ExerciseEntity> = emptyList(),
     val folders: List<String> = emptyList(),
+    val streakDays: Int = 0,
     val editor: RoutineEditorState? = null,
     val deleteCandidate: RoutineWithExercises? = null
 )
@@ -57,17 +59,20 @@ class RoutinesViewModel(
     val uiState: StateFlow<RoutinesUiState> = combine(
         repository.observeRoutinesWithExercises(),
         repository.observeExercises(),
+        repository.observeCompletedSessions(),
         editorFlow,
         deleteCandidateFlow
-    ) { routines, exercises, editor, deleteCandidate ->
+    ) { routines, exercises, sessions, editor, deleteCandidate ->
         val folders = routines
             .map { it.routine.folder.ifBlank { "General" } }
             .distinct()
             .sorted()
+        val streak = ExerciseRecommender.calculateStreakDays(sessions)
         RoutinesUiState(
             routines = routines,
             allExercises = exercises,
             folders = folders,
+            streakDays = streak,
             editor = editor,
             deleteCandidate = deleteCandidate
         )

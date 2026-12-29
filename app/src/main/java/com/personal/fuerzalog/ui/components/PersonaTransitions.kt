@@ -94,8 +94,21 @@ fun PersonaUpdateDialog(
                 fontWeight = FontWeight.Black
             )
 
+            val cleanNotes = updateInfo.notes
+                .lines()
+                .map { it.trim() }
+                .filter { line ->
+                    line.isNotBlank() &&
+                        !line.contains("Full Changelog", ignoreCase = true) &&
+                        !line.startsWith("https://github.com/")
+                }
+                .joinToString("\n") { line ->
+                    line.replace("**", "").replace("`", "")
+                }
+                .ifBlank { "Mejoras de diseño, ejercicios y estabilidad en FuerzaLog." }
+
             Text(
-                text = updateInfo.notes.take(400),
+                text = cleanNotes.take(400),
                 color = palette.textSecondary,
                 fontSize = 13.sp,
                 lineHeight = 18.sp

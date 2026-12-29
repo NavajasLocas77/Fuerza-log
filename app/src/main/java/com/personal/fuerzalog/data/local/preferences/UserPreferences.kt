@@ -10,8 +10,12 @@ import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
+import com.personal.fuerzalog.domain.model.AlarmSoundMode
 import com.personal.fuerzalog.domain.model.AppThemeMode
+import com.personal.fuerzalog.domain.model.DifficultyLevel
+import com.personal.fuerzalog.domain.model.EquipmentAccess
 import com.personal.fuerzalog.domain.model.PlateInventoryItem
+import com.personal.fuerzalog.domain.model.TrainingGoal
 import com.personal.fuerzalog.domain.model.UserSettingsData
 import com.personal.fuerzalog.domain.model.UserSex
 import com.personal.fuerzalog.domain.model.WeightUnit
@@ -55,6 +59,28 @@ class UserPreferences(private val context: Context) {
         val themeMode = runCatching { AppThemeMode.valueOf(themeModeName) }
             .getOrDefault(AppThemeMode.P5_CRIMSON)
 
+        val difficulty = runCatching {
+            DifficultyLevel.valueOf(prefs[KEY_DIFFICULTY] ?: DifficultyLevel.INTERMEDIATE.name)
+        }.getOrDefault(DifficultyLevel.INTERMEDIATE)
+
+        val goal = runCatching {
+            TrainingGoal.valueOf(prefs[KEY_GOAL] ?: TrainingGoal.HYPERTROPHY.name)
+        }.getOrDefault(TrainingGoal.HYPERTROPHY)
+
+        val equipRaw = prefs[KEY_EQUIPMENT_ACCESS]
+        val equipSet = if (equipRaw.isNullOrBlank()) {
+            setOf(EquipmentAccess.FULL_GYM)
+        } else {
+            equipRaw.split(",")
+                .mapNotNull { runCatching { EquipmentAccess.valueOf(it.trim()) }.getOrNull() }
+                .toSet()
+                .ifEmpty { setOf(EquipmentAccess.FULL_GYM) }
+        }
+
+        val alarmMode = runCatching {
+            AlarmSoundMode.valueOf(prefs[KEY_ALARM_MODE] ?: AlarmSoundMode.DEFAULT_FUERZALOG.name)
+        }.getOrDefault(AlarmSoundMode.DEFAULT_FUERZALOG)
+
         val plateJson = prefs[KEY_PLATE_INVENTORY]
         val plateInventory = if (plateJson.isNullOrBlank()) {
             defaultPlateInventory()
@@ -74,7 +100,14 @@ class UserPreferences(private val context: Context) {
             bodyWeightKg = prefs[KEY_BODY_WEIGHT_KG] ?: 75.0,
             userSex = sex,
             plateInventory = plateInventory,
-            themeMode = themeMode
+            themeMode = themeMode,
+            onboardingCompleted = prefs[KEY_ONBOARDING_COMPLETED] ?: false,
+            difficultyLevel = difficulty,
+            trainingGoal = goal,
+            equipmentAccess = equipSet,
+            trainingDaysPerWeek = (prefs[KEY_TRAINING_DAYS] ?: 4).coerceIn(2, 6),
+            alarmSoundMode = alarmMode,
+            customAlarmUri = prefs[KEY_CUSTOM_ALARM_URI]?.takeIf { it.isNotBlank() }
         )
     }
 
@@ -135,6 +168,43 @@ class UserPreferences(private val context: Context) {
         }
     }
 
+    suspend fun updateTrainingProfile(
+        difficulty: DifficultyLevel,
+        goal: TrainingGoal,
+        equipmentAccess: Set<EquipmentAccess>,
+        daysPerWeek: Int,
+        markOnboardingDone: Boolean = true
+    ) {
+        context.dataStore.edit { prefs ->
+            prefs[KEY_DIFFICULTY] = difficulty.name
+            prefs[KEY_GOAL] = goal.name
+            prefs[KEY_EQUIPMENT_ACCESS] = equipmentAccess
+                .ifEmpty { setOf(EquipmentAccess.FULL_GYM) }
+                .joinToString(",") { it.name }
+            prefs[KEY_TRAINING_DAYS] = daysPerWeek.coerceIn(2, 6)
+            if (markOnboardingDone) {
+                prefs[KEY_ONBOARDING_COMPLETED] = true
+            }
+        }
+    }
+
+    suspend fun setOnboardingCompleted(completed: Boolean) {
+        context.dataStore.edit { prefs ->
+            prefs[KEY_ONBOARDING_COMPLETED] = completed
+        }
+    }
+
+    suspend fun updateAlarmSound(mode: AlarmSoundMode, customUri: String? = null) {
+        context.dataStore.edit { prefs ->
+            prefs[KEY_ALARM_MODE] = mode.name
+            if (customUri != null) {
+                prefs[KEY_CUSTOM_ALARM_URI] = customUri
+            } else if (mode != AlarmSoundMode.CUSTOM_URI) {
+                // Conserva el último URI guardado por si vuelve a seleccionarlo
+            }
+        }
+    }
+
     suspend fun updatePlateInventory(items: List<PlateInventoryItem>) {
         val dtos = items.map { PlateInventoryDto(weightKg = it.weightKg, pairs = it.pairs) }
         val encoded = json.encodeToString(dtos)
@@ -167,6 +237,13 @@ class UserPreferences(private val context: Context) {
         private val KEY_USER_SEX = stringPreferencesKey("user_sex")
         private val KEY_THEME_MODE = stringPreferencesKey("theme_mode")
         private val KEY_PLATE_INVENTORY = stringPreferencesKey("plate_inventory_json")
+        private val KEY_ONBOARDING_COMPLETED = booleanPreferencesKey("onboarding_completed")
+        private val KEY_DIFFICULTY = stringPreferencesKey("difficulty_level")
+        private val KEY_GOAL = stringPreferencesKey("training_goal")
+        private val KEY_EQUIPMENT_ACCESS = stringPreferencesKey("equipment_access")
+        private val KEY_TRAINING_DAYS = intPreferencesKey("training_days_per_week")
+        private val KEY_ALARM_MODE = stringPreferencesKey("alarm_sound_mode")
+        private val KEY_CUSTOM_ALARM_URI = stringPreferencesKey("custom_alarm_uri")
 
         private val KEY_TIMER_IS_RUNNING = booleanPreferencesKey("timer_is_running")
         private val KEY_TIMER_END_ELAPSED_MS = longPreferencesKey("timer_end_elapsed_ms")

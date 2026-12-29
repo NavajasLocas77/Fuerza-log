@@ -1131,8 +1131,8 @@ private fun LiveExerciseCard(
             }
             Surface(
                 shape = RoundedCornerShape(4.dp),
-                color = palette.elevated,
-                border = BorderStroke(1.dp, palette.primary.copy(alpha = 0.65f)),
+                color = palette.primary,
+                border = BorderStroke(1.dp, Color.Black),
                 modifier = Modifier
                     .weight(1f)
                     .clickable(onClick = onAddSet)
@@ -1145,13 +1145,13 @@ private fun LiveExerciseCard(
                     Icon(
                         Icons.Rounded.Add,
                         contentDescription = null,
-                        tint = palette.primary,
-                        modifier = Modifier.size(14.dp)
+                        tint = palette.onPrimary,
+                        modifier = Modifier.size(15.dp)
                     )
-                    Spacer(modifier = Modifier.width(2.dp))
+                    Spacer(modifier = Modifier.width(3.dp))
                     Text(
                         text = "SERIE",
-                        color = palette.textPrimary,
+                        color = palette.onPrimary,
                         fontSize = 11.sp,
                         fontWeight = FontWeight.Black,
                         maxLines = 1

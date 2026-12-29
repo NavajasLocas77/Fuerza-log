@@ -15,8 +15,12 @@ import com.personal.fuerzalog.data.local.entity.WorkoutSetEntity
 import com.personal.fuerzalog.data.local.entity.WorkoutWithSets
 import com.personal.fuerzalog.data.local.preferences.RestTimerPrefData
 import com.personal.fuerzalog.data.local.preferences.UserPreferences
+import com.personal.fuerzalog.domain.model.AlarmSoundMode
 import com.personal.fuerzalog.domain.model.AppThemeMode
+import com.personal.fuerzalog.domain.model.DifficultyLevel
+import com.personal.fuerzalog.domain.model.EquipmentAccess
 import com.personal.fuerzalog.domain.model.PlateInventoryItem
+import com.personal.fuerzalog.domain.model.TrainingGoal
 import com.personal.fuerzalog.domain.model.UserSettingsData
 import com.personal.fuerzalog.domain.model.UserSex
 import com.personal.fuerzalog.domain.model.WeightUnit
@@ -151,6 +155,16 @@ class GymRepository(
     suspend fun updateBodyWeightKg(weightKg: Double) = preferences.updateBodyWeightKg(weightKg)
     suspend fun updateUserSex(sex: UserSex) = preferences.updateUserSex(sex)
     suspend fun updateThemeMode(mode: AppThemeMode) = preferences.updateThemeMode(mode)
+    suspend fun updateTrainingProfile(
+        difficulty: DifficultyLevel,
+        goal: TrainingGoal,
+        equipmentAccess: Set<EquipmentAccess>,
+        daysPerWeek: Int,
+        markOnboardingDone: Boolean = true
+    ) = preferences.updateTrainingProfile(difficulty, goal, equipmentAccess, daysPerWeek, markOnboardingDone)
+    suspend fun setOnboardingCompleted(completed: Boolean) = preferences.setOnboardingCompleted(completed)
+    suspend fun updateAlarmSound(mode: AlarmSoundMode, customUri: String? = null) =
+        preferences.updateAlarmSound(mode, customUri)
     suspend fun updatePlateInventory(items: List<PlateInventoryItem>) = preferences.updatePlateInventory(items)
     suspend fun saveRestTimerState(
         isRunning: Boolean,

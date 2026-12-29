@@ -67,6 +67,7 @@ import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.personal.fuerzalog.domain.model.UserSettingsData
+import com.personal.fuerzalog.domain.recommendation.ExerciseRecommender
 import com.personal.fuerzalog.platform.AppUpdater
 import com.personal.fuerzalog.platform.UpdateInfo
 import com.personal.fuerzalog.ui.components.PersonaHeaderBadge
@@ -77,6 +78,7 @@ import com.personal.fuerzalog.ui.screens.exercises.ExercisesScreen
 import com.personal.fuerzalog.ui.screens.exercises.ExercisesViewModel
 import com.personal.fuerzalog.ui.screens.history.HistoryScreen
 import com.personal.fuerzalog.ui.screens.history.HistoryViewModel
+import com.personal.fuerzalog.ui.screens.onboarding.OnboardingScreen
 import com.personal.fuerzalog.ui.screens.routines.RoutinesScreen
 import com.personal.fuerzalog.ui.screens.routines.RoutinesViewModel
 import com.personal.fuerzalog.ui.screens.settings.SettingsScreen
@@ -338,6 +340,46 @@ private fun FuerzaLogRoot(
 
         // Barrido diagonal de 3 cuchillas estilo Atlus (Path reutilizado, 0 GC)
         AtlusDiagonalWipeOverlay(controller = wipeController)
+
+        // Onboarding rápido al abrir por primera vez (o al reabrir desde Ajustes)
+        if (!settings.onboardingCompleted) {
+            OnboardingScreen(
+                initialSettings = settings,
+                onSkip = {
+                    scope.launch {
+                        repository.setOnboardingCompleted(true)
+                    }
+                },
+                onFinish = { difficulty, goal, equipment, days, generateRoutines ->
+                    scope.launch {
+                        repository.updateTrainingProfile(
+                            difficulty = difficulty,
+                            goal = goal,
+                            equipmentAccess = equipment,
+                            daysPerWeek = days,
+                            markOnboardingDone = true
+                        )
+                        if (generateRoutines) {
+                            val exercises = repository.getExercises()
+                            val updatedSettings = settings.copy(
+                                difficultyLevel = difficulty,
+                                trainingGoal = goal,
+                                equipmentAccess = equipment,
+                                trainingDaysPerWeek = days,
+                                onboardingCompleted = true
+                            )
+                            val plans = ExerciseRecommender.generateSuggestedRoutines(
+                                exercises = exercises,
+                                settings = updatedSettings
+                            )
+                            plans.forEach { plan ->
+                                repository.saveRoutine(plan.routine, plan.items)
+                            }
+                        }
+                    }
+                }
+            )
+        }
 
         // Modal de actualización disponible (GitHub Releases)
         val update = availableUpdate

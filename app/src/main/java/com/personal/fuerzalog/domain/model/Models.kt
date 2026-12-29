@@ -172,7 +172,14 @@ data class UserSettingsData(
     val bodyWeightKg: Double = 75.0,
     val userSex: UserSex = UserSex.MALE,
     val plateInventory: List<PlateInventoryItem> = defaultPlateInventory(),
-    val themeMode: AppThemeMode = AppThemeMode.P5_CRIMSON
+    val themeMode: AppThemeMode = AppThemeMode.P5_CRIMSON,
+    val onboardingCompleted: Boolean = false,
+    val difficultyLevel: DifficultyLevel = DifficultyLevel.INTERMEDIATE,
+    val trainingGoal: TrainingGoal = TrainingGoal.HYPERTROPHY,
+    val equipmentAccess: Set<EquipmentAccess> = setOf(EquipmentAccess.FULL_GYM),
+    val trainingDaysPerWeek: Int = 4,
+    val alarmSoundMode: AlarmSoundMode = AlarmSoundMode.DEFAULT_FUERZALOG,
+    val customAlarmUri: String? = null
 )
 
 /**

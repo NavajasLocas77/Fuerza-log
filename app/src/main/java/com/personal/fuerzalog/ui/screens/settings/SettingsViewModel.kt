@@ -6,6 +6,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import com.personal.fuerzalog.data.repository.GymRepository
+import com.personal.fuerzalog.domain.model.AlarmSoundMode
 import com.personal.fuerzalog.domain.model.AppThemeMode
 import com.personal.fuerzalog.domain.model.PlateInventoryItem
 import com.personal.fuerzalog.domain.model.UserSettingsData
@@ -43,6 +44,18 @@ class SettingsViewModel(
     fun updateThemeMode(mode: AppThemeMode) {
         viewModelScope.launch {
             repo.updateThemeMode(mode)
+        }
+    }
+
+    fun updateAlarmSound(mode: AlarmSoundMode, customUri: String? = null) {
+        viewModelScope.launch {
+            repo.updateAlarmSound(mode, customUri)
+        }
+    }
+
+    fun reopenOnboarding() {
+        viewModelScope.launch {
+            repo.setOnboardingCompleted(false)
         }
     }
 

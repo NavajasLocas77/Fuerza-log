@@ -162,7 +162,7 @@ fun RoutinesScreen(
             }
 
             item(key = "date_streak_widget") {
-                PersonaDateStreakWidget(streakDays = state.routines.size.coerceAtMost(99))
+                PersonaDateStreakWidget(streakDays = state.streakDays)
             }
 
             item(key = "empty_workout_cta") {
