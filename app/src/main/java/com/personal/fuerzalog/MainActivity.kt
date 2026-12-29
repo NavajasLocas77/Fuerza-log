@@ -9,9 +9,9 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.animation.core.Spring
+import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -46,7 +46,6 @@ import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -58,7 +57,9 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -69,7 +70,6 @@ import com.personal.fuerzalog.domain.model.UserSettingsData
 import com.personal.fuerzalog.platform.AppUpdater
 import com.personal.fuerzalog.platform.UpdateInfo
 import com.personal.fuerzalog.ui.components.PersonaHeaderBadge
-import com.personal.fuerzalog.ui.components.PersonaSlashTransitionOverlay
 import com.personal.fuerzalog.ui.components.PersonaUpdateDialog
 import com.personal.fuerzalog.ui.components.subtleHalftoneHeader
 import com.personal.fuerzalog.ui.screens.calculators.CalculatorsScreen
@@ -84,8 +84,14 @@ import com.personal.fuerzalog.ui.screens.settings.SettingsViewModel
 import com.personal.fuerzalog.ui.screens.workout.WorkoutScreen
 import com.personal.fuerzalog.ui.screens.workout.WorkoutViewModel
 import com.personal.fuerzalog.ui.theme.AccentGreen
+import com.personal.fuerzalog.ui.theme.AtlusDiagonalWipeOverlay
 import com.personal.fuerzalog.ui.theme.FuerzaLogTheme
+import com.personal.fuerzalog.ui.theme.LocalFuerzaMotion
 import com.personal.fuerzalog.ui.theme.LocalPersonaPalette
+import com.personal.fuerzalog.ui.theme.atlusPress
+import com.personal.fuerzalog.ui.theme.rememberAtlusWipeController
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import java.io.File
 
@@ -129,8 +135,10 @@ private fun FuerzaLogRoot(
     settings: UserSettingsData
 ) {
     val palette = LocalPersonaPalette.current
+    val tokens = LocalFuerzaMotion.current
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
+    val wipeController = rememberAtlusWipeController()
 
     val notificationPermissionLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.RequestPermission(),
@@ -178,18 +186,26 @@ private fun FuerzaLogRoot(
     val historyVm: HistoryViewModel = viewModel(factory = HistoryViewModel.factory(repository))
     val settingsVm: SettingsViewModel = viewModel(factory = SettingsViewModel.factory(repository))
 
-    val workoutState by workoutVm.uiState.collectAsStateWithLifecycle()
-    val hasActiveWorkout = workoutState.isActive
+    // Evita recomponer la raíz completa en cada edición de peso/reps/timer
+    val hasActiveWorkoutFlow = remember(workoutVm) {
+        workoutVm.uiState.map { it.isActive }.distinctUntilChanged()
+    }
+    val hasActiveWorkout by hasActiveWorkoutFlow.collectAsStateWithLifecycle(initialValue = false)
 
-    // Navegación con transición de corte diagonal real estilo Persona
     var currentDestination by rememberSaveable { mutableStateOf(AppDestination.ROUTINES) }
-    var pendingDestination by remember { mutableStateOf<AppDestination?>(null) }
-    var slashTrigger by remember { mutableIntStateOf(0) }
 
-    fun navigateWithSlash(target: AppDestination) {
-        if (target == currentDestination && pendingDestination == null) return
-        pendingDestination = target
-        slashTrigger++
+    fun navigateWithWipe(target: AppDestination) {
+        if (target == currentDestination) return
+        if (wipeController.isRunning) {
+            currentDestination = target
+            return
+        }
+        scope.launch {
+            wipeController.trigger(
+                tokens = tokens,
+                onMidpoint = { currentDestination = target }
+            )
+        }
     }
 
     val bottomTabs = listOf(
@@ -224,15 +240,18 @@ private fun FuerzaLogRoot(
                         },
                         actions = {
                             val calcSelected = currentDestination == AppDestination.CALCULATORS
-                            IconButton(
-                                onClick = {
-                                    navigateWithSlash(
-                                        if (calcSelected) AppDestination.ROUTINES else AppDestination.CALCULATORS
-                                    )
-                                },
+                            Box(
                                 modifier = Modifier
-                                    .padding(end = 8.dp)
+                                    .padding(end = 10.dp)
                                     .size(40.dp)
+                                    .atlusPress(
+                                        haptic = true,
+                                        onClick = {
+                                            navigateWithWipe(
+                                                if (calcSelected) AppDestination.ROUTINES else AppDestination.CALCULATORS
+                                            )
+                                        }
+                                    )
                                     .background(
                                         color = if (calcSelected) palette.primary else palette.elevated,
                                         shape = RoundedCornerShape(4.dp)
@@ -241,7 +260,8 @@ private fun FuerzaLogRoot(
                                         width = 1.dp,
                                         color = if (calcSelected) palette.primary else palette.border,
                                         shape = RoundedCornerShape(4.dp)
-                                    )
+                                    ),
+                                contentAlignment = Alignment.Center
                             ) {
                                 Icon(
                                     imageVector = Icons.Default.Calculate,
@@ -268,7 +288,7 @@ private fun FuerzaLogRoot(
                     tabs = bottomTabs,
                     selectedTab = currentDestination,
                     hasActiveWorkout = hasActiveWorkout,
-                    onSelect = { navigateWithSlash(it) }
+                    onSelect = { navigateWithWipe(it) }
                 )
             }
         ) { innerPadding ->
@@ -282,18 +302,18 @@ private fun FuerzaLogRoot(
                         viewModel = routinesVm,
                         onStartEmptyWorkout = {
                             workoutVm.startEmptyWorkout()
-                            navigateWithSlash(AppDestination.WORKOUT)
+                            navigateWithWipe(AppDestination.WORKOUT)
                         },
                         onStartRoutine = { routine ->
                             workoutVm.startFromRoutine(routine)
-                            navigateWithSlash(AppDestination.WORKOUT)
+                            navigateWithWipe(AppDestination.WORKOUT)
                         }
                     )
 
                     AppDestination.WORKOUT -> WorkoutScreen(
                         viewModel = workoutVm,
                         onWorkoutFinished = {
-                            navigateWithSlash(AppDestination.HISTORY)
+                            navigateWithWipe(AppDestination.HISTORY)
                         }
                     )
 
@@ -316,16 +336,8 @@ private fun FuerzaLogRoot(
             }
         }
 
-        // Cuchillas diagonales estilo Persona que ocultan limpiamente el cambio de pantalla
-        PersonaSlashTransitionOverlay(
-            triggerCount = slashTrigger,
-            onMidpoint = {
-                pendingDestination?.let {
-                    currentDestination = it
-                    pendingDestination = null
-                }
-            }
-        )
+        // Barrido diagonal de 3 cuchillas estilo Atlus (Path reutilizado, 0 GC)
+        AtlusDiagonalWipeOverlay(controller = wipeController)
 
         // Modal de actualización disponible (GitHub Releases)
         val update = availableUpdate
@@ -379,6 +391,9 @@ private fun PersonaBottomBar(
     onSelect: (AppDestination) -> Unit
 ) {
     val palette = LocalPersonaPalette.current
+    val tokens = LocalFuerzaMotion.current
+    val haptics = LocalHapticFeedback.current
+
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -401,21 +416,26 @@ private fun PersonaBottomBar(
         ) {
             tabs.forEach { destination ->
                 val selected = selectedTab == destination
+
                 val tilt by animateFloatAsState(
-                    targetValue = if (selected) -3.5f else 0f,
-                    animationSpec = spring(
-                        dampingRatio = Spring.DampingRatioMediumBouncy,
-                        stiffness = 1400f
-                    ),
+                    targetValue = if (selected && !tokens.reduceMotion) tokens.tiltRestDeg else 0f,
+                    animationSpec = if (tokens.reduceMotion) tween(0) else tokens.floatSpring,
                     label = "tab_tilt"
                 )
                 val popScale by animateFloatAsState(
-                    targetValue = if (selected) 1.06f else 1f,
-                    animationSpec = spring(
-                        dampingRatio = Spring.DampingRatioMediumBouncy,
-                        stiffness = 1600f
-                    ),
+                    targetValue = if (selected && !tokens.reduceMotion) 1.06f else 1f,
+                    animationSpec = if (tokens.reduceMotion) tween(0) else tokens.pressSpring,
                     label = "tab_scale"
+                )
+                val bgColor by animateColorAsState(
+                    targetValue = if (selected) palette.primary else Color.Transparent,
+                    animationSpec = if (tokens.reduceMotion) tween(0) else tween(70),
+                    label = "tab_bg"
+                )
+                val fgColor by animateColorAsState(
+                    targetValue = if (selected) palette.onPrimary else palette.textSecondary,
+                    animationSpec = if (tokens.reduceMotion) tween(0) else tween(70),
+                    label = "tab_fg"
                 )
 
                 Box(
@@ -428,11 +448,11 @@ private fun PersonaBottomBar(
                             scaleX = popScale
                             scaleY = popScale
                         }
-                        .background(
-                            color = if (selected) palette.primary else Color.Transparent,
-                            shape = RoundedCornerShape(3.dp)
-                        )
-                        .clickable { onSelect(destination) },
+                        .background(color = bgColor, shape = RoundedCornerShape(3.dp))
+                        .clickable {
+                            haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                            onSelect(destination)
+                        },
                     contentAlignment = Alignment.Center
                 ) {
                     Column(
@@ -443,7 +463,7 @@ private fun PersonaBottomBar(
                             Icon(
                                 imageVector = destination.icon,
                                 contentDescription = destination.label,
-                                tint = if (selected) palette.onPrimary else palette.textSecondary,
+                                tint = fgColor,
                                 modifier = Modifier.size(21.dp)
                             )
                             if (destination == AppDestination.WORKOUT && hasActiveWorkout) {
@@ -458,7 +478,7 @@ private fun PersonaBottomBar(
                         }
                         Text(
                             text = destination.label.uppercase(),
-                            color = if (selected) palette.onPrimary else palette.textSecondary,
+                            color = fgColor,
                             fontSize = 10.sp,
                             fontWeight = if (selected) FontWeight.Black else FontWeight.Bold,
                             letterSpacing = 0.4.sp,

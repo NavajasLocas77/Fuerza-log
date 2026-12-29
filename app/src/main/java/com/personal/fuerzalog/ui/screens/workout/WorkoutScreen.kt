@@ -23,6 +23,13 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.runtime.key
+import androidx.compose.ui.graphics.TransformOrigin
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
+import com.personal.fuerzalog.ui.theme.atlusFlashFrame
+import com.personal.fuerzalog.ui.theme.atlusImpactShake
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
@@ -784,7 +791,7 @@ private fun RestTimerBanner(
                     }
                 }
             }
-            // Barra de progreso angular (esquinas rectas)
+            // Barra de progreso angular 100% GPU (scaleX sin relayout cada 250ms)
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -793,8 +800,12 @@ private fun RestTimerBanner(
             ) {
                 Box(
                     modifier = Modifier
-                        .fillMaxWidth(progress.coerceIn(0f, 1f))
+                        .fillMaxWidth()
                         .height(4.dp)
+                        .graphicsLayer {
+                            transformOrigin = TransformOrigin(0f, 0.5f)
+                            scaleX = progress.coerceIn(0f, 1f)
+                        }
                         .background(palette.primary)
                 )
             }
@@ -1023,18 +1034,20 @@ private fun LiveExerciseCard(
         Spacer(modifier = Modifier.height(6.dp))
 
         item.sets.forEachIndexed { setIndex, setUi ->
-            if (setIndex > 0) Spacer(modifier = Modifier.height(6.dp))
-            SetRow(
-                set = setUi,
-                unit = unit,
-                showRpe = showRpe,
-                onCycleType = { onCycleSetType(setIndex) },
-                onWeightChange = { onWeightChange(setIndex, it) },
-                onRepsChange = { onRepsChange(setIndex, it) },
-                onRpeChange = { onRpeChange(setIndex, it) },
-                onToggleComplete = { onToggleComplete(setIndex) },
-                onRemove = { onRemoveSet(setIndex) }
-            )
+            key(setUi.id) {
+                if (setIndex > 0) Spacer(modifier = Modifier.height(6.dp))
+                SetRow(
+                    set = setUi,
+                    unit = unit,
+                    showRpe = showRpe,
+                    onCycleType = { onCycleSetType(setIndex) },
+                    onWeightChange = { onWeightChange(setIndex, it) },
+                    onRepsChange = { onRepsChange(setIndex, it) },
+                    onRpeChange = { onRpeChange(setIndex, it) },
+                    onToggleComplete = { onToggleComplete(setIndex) },
+                    onRemove = { onRemoveSet(setIndex) }
+                )
+            }
         }
 
         Spacer(modifier = Modifier.height(10.dp))
@@ -1150,6 +1163,19 @@ private fun SetRow(
     onRemove: () -> Unit
 ) {
     val palette = LocalPersonaPalette.current
+    val haptics = LocalHapticFeedback.current
+    var impactCount by remember(set.id) { mutableStateOf(0) }
+    var lastCompleted by remember(set.id) { mutableStateOf(set.isCompleted) }
+
+    LaunchedEffect(set.isCompleted, set.isPr) {
+        if (set.isCompleted && !lastCompleted) {
+            impactCount++
+            haptics.performHapticFeedback(
+                if (set.isPr) HapticFeedbackType.LongPress else HapticFeedbackType.TextHandleMove
+            )
+        }
+        lastCompleted = set.isCompleted
+    }
 
     val rowBg = when {
         set.isCompleted && set.isPr -> palette.secondaryGold.copy(alpha = 0.14f)
@@ -1178,6 +1204,12 @@ private fun SetRow(
     Row(
         modifier = Modifier
             .fillMaxWidth()
+            .atlusImpactShake(triggerCount = impactCount)
+            .atlusFlashFrame(
+                triggerCount = impactCount,
+                flashColor = if (set.isPr) palette.secondaryGold else palette.success,
+                peakAlpha = if (set.isPr) 0.55f else 0.35f
+            )
             .clip(RoundedCornerShape(4.dp))
             .background(rowBg)
             .border(1.dp, rowBorderColor, RoundedCornerShape(4.dp))

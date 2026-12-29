@@ -81,6 +81,9 @@ import com.personal.fuerzalog.ui.components.SectionCard
 import com.personal.fuerzalog.ui.components.hardShadow
 import com.personal.fuerzalog.ui.components.subtleHalftoneHeader
 import com.personal.fuerzalog.ui.theme.LocalPersonaPalette
+import com.personal.fuerzalog.ui.theme.atlusCardEnter
+import com.personal.fuerzalog.ui.theme.atlusStaggerItem
+import com.personal.fuerzalog.ui.theme.rememberAtlusStagger
 import com.personal.fuerzalog.ui.theme.supersetColor
 
 @Composable
@@ -91,6 +94,7 @@ fun RoutinesScreen(
     modifier: Modifier = Modifier
 ) {
     val palette = LocalPersonaPalette.current
+    val stagger = rememberAtlusStagger(screenKey = "routines")
     val state by viewModel.uiState.collectAsStateWithLifecycle()
 
     val groupedRoutines = remember(state.routines) {
@@ -293,6 +297,15 @@ fun RoutinesScreen(
                         RoutineCard(
                             item = routineWithExercises,
                             featuredShadow = index == 0,
+                            modifier = if (index == 0) {
+                                Modifier
+                            } else {
+                                Modifier.atlusStaggerItem(
+                                    index = index,
+                                    itemKey = routineWithExercises.routine.id,
+                                    stagger = stagger
+                                )
+                            },
                             onStart = { onStartRoutine(routineWithExercises) },
                             onEdit = { viewModel.openEditRoutineEditor(routineWithExercises) },
                             onDuplicate = { viewModel.duplicateRoutine(routineWithExercises) },
@@ -373,7 +386,8 @@ private fun RoutineCard(
     onStart: () -> Unit,
     onEdit: () -> Unit,
     onDuplicate: () -> Unit,
-    onDelete: () -> Unit
+    onDelete: () -> Unit,
+    modifier: Modifier = Modifier
 ) {
     val palette = LocalPersonaPalette.current
     val exerciseCount = item.exercises.size
@@ -388,14 +402,15 @@ private fun RoutineCard(
     }
 
     val shadowModifier = if (featuredShadow) {
-        Modifier.hardShadow(
-            color = palette.primary,
-            offsetX = 4.dp,
-            offsetY = 4.dp,
-            cornerRadius = 4.dp
+        modifier.atlusCardEnter(
+            shadowColor = palette.primary,
+            shadowOffsetX = 4.dp,
+            shadowOffsetY = 4.dp,
+            cornerRadius = 4.dp,
+            triggerKey = item.routine.id
         )
     } else {
-        Modifier
+        modifier
     }
 
     Surface(

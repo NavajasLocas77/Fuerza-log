@@ -1,19 +1,14 @@
 package com.personal.fuerzalog.ui.components
 
-import android.content.Context
-import android.os.PowerManager
-import android.provider.Settings
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.core.CubicBezierEasing
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
+import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.Spring
-import androidx.compose.animation.core.animateDpAsState
-import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.scaleIn
 import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -38,6 +33,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -50,29 +46,26 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PointMode
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.personal.fuerzalog.ui.theme.AtlusExpoIn
+import com.personal.fuerzalog.ui.theme.AtlusExpoOut
+import com.personal.fuerzalog.ui.theme.LocalFuerzaMotion
 import com.personal.fuerzalog.ui.theme.LocalPersonaPalette
+import com.personal.fuerzalog.ui.theme.atlusFlashFrame
+import com.personal.fuerzalog.ui.theme.atlusImpactShake
+import com.personal.fuerzalog.ui.theme.atlusTiltEnter
+import kotlinx.coroutines.launch
 
-/**
- * Curvas y tiempos característicos estilo Persona (rápidos, secos y de bajo consumo).
- */
-val PersonaExpoOut = CubicBezierEasing(0.16f, 1.0f, 0.3f, 1.0f)
-val PersonaExpoIn = CubicBezierEasing(0.7f, 0.0f, 0.84f, 0.0f)
-
-fun Context.shouldReduceMotion(): Boolean {
-    val animatorScale = runCatching {
-        Settings.Global.getFloat(contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f)
-    }.getOrDefault(1f)
-    val powerSave = runCatching {
-        (getSystemService(Context.POWER_SERVICE) as? PowerManager)?.isPowerSaveMode == true
-    }.getOrDefault(false)
-    return animatorScale == 0f || powerSave
-}
+/** Alias retrocompatibles con curvas Atlus */
+val PersonaExpoOut = AtlusExpoOut
+val PersonaExpoIn = AtlusExpoIn
 
 /**
  * Sombra sólida sin difuminar (hard offset shadow) estilo Persona 5 / 3.
@@ -93,7 +86,7 @@ fun Modifier.hardShadow(
 }
 
 /**
- * Patrón halftone (semitono de cómic) al 4% de opacidad precalculado una sola vez con drawWithCache.
+ * Patrón halftone (semitono de cómic) al 4.5% de opacidad precalculado una sola vez con drawWithCache.
  */
 fun Modifier.subtleHalftoneHeader(
     dotColor: Color = Color.White,
@@ -127,7 +120,7 @@ fun Modifier.subtleHalftoneHeader(
 }
 
 /**
- * Encabezado angular de pantalla estilo Persona (inclinación -4° + sombra dura).
+ * Encabezado angular de pantalla estilo Persona con micro-inclinación dinámica (P5: -5° -> -3° / P3: -2° -> 0°).
  */
 @Composable
 fun PersonaHeaderBadge(
@@ -139,7 +132,7 @@ fun PersonaHeaderBadge(
     val palette = LocalPersonaPalette.current
     Box(
         modifier = modifier
-            .graphicsLayer { rotationZ = -3f }
+            .atlusTiltEnter(triggerKey = text)
             .hardShadow(color = Color.Black, offsetX = 3.dp, offsetY = 3.dp, cornerRadius = 2.dp)
             .background(palette.primary, RoundedCornerShape(2.dp))
             .padding(horizontal = 12.dp, vertical = 4.dp)
@@ -167,7 +160,9 @@ fun PersonaHeaderBadge(
 }
 
 /**
- * Botón principal CTA estilo Persona: corte angular sutil + sombra sólida que se cierra al presionar.
+ * Botón principal CTA estilo Persona 100% GPU:
+ * - Cero recomposiciones por frame (shadow + shift leídos en draw/graphicsLayer).
+ * - Háptica táctil al presionar.
  */
 @Composable
 fun PersonaCtaButton(
@@ -182,44 +177,57 @@ fun PersonaCtaButton(
     height: Dp = 50.dp
 ) {
     val palette = LocalPersonaPalette.current
+    val tokens = LocalFuerzaMotion.current
+    val haptics = LocalHapticFeedback.current
+    val density = LocalDensity.current
+
     val bg = containerColor ?: palette.primary
     val fg = contentColor ?: palette.onPrimary
     val sh = shadowColor ?: palette.secondaryGold
 
     val interactionSource = remember { MutableInteractionSource() }
     val pressed by interactionSource.collectIsPressedAsState()
-    val context = LocalContext.current
-    val reduceMotion = remember { context.shouldReduceMotion() }
+    val maxShadowPx = remember(density) { with(density) { 4.dp.toPx() } }
 
-    val shadowOffset by animateDpAsState(
-        targetValue = if (pressed) 0.dp else 4.dp,
-        animationSpec = if (reduceMotion) tween(0) else spring(
-            dampingRatio = 0.75f,
-            stiffness = 2200f
-        ),
-        label = "cta_shadow"
-    )
-    val pressShift by animateFloatAsState(
-        targetValue = if (pressed) 3f else 0f,
-        animationSpec = if (reduceMotion) tween(0) else tween(60),
-        label = "cta_shift"
-    )
+    val pressFraction = remember { Animatable(0f) }
+
+    LaunchedEffect(pressed, tokens.reduceMotion) {
+        if (pressed) {
+            haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+        }
+        if (tokens.reduceMotion) {
+            pressFraction.snapTo(0f)
+            return@LaunchedEffect
+        }
+        val target = if (pressed) 1f else 0f
+        launch { pressFraction.animateTo(target, tokens.pressSpring) }
+    }
 
     Box(
         modifier = modifier
             .fillMaxWidth()
             .height(height)
             .graphicsLayer {
+                val p = pressFraction.value
                 rotationZ = skewDegrees
-                translationX = pressShift
-                translationY = pressShift
+                translationX = p * (maxShadowPx * 0.75f)
+                translationY = p * (maxShadowPx * 0.75f)
+                val s = 1f - p * (1f - tokens.pressScale)
+                scaleX = s
+                scaleY = s
             }
-            .hardShadow(
-                color = sh,
-                offsetX = shadowOffset,
-                offsetY = shadowOffset,
-                cornerRadius = 4.dp
-            )
+            .drawBehind {
+                val rem = (1f - pressFraction.value).coerceIn(0f, 1f)
+                if (rem > 0.02f) {
+                    val off = maxShadowPx * rem
+                    drawRoundRect(
+                        color = sh,
+                        topLeft = Offset(off, off),
+                        size = size,
+                        cornerRadius = CornerRadius(4.dp.toPx(), 4.dp.toPx())
+                    )
+                }
+            }
             .background(bg, RoundedCornerShape(4.dp))
             .border(1.5.dp, Color.Black, RoundedCornerShape(4.dp))
             .clickable(
@@ -256,7 +264,8 @@ fun PersonaCtaButton(
 }
 
 /**
- * Sello / banner estilo "All-Out Attack" para celebrar un NUEVO PR sin tapar el registro.
+ * Sello / banner estilo "All-Out Attack" para celebrar un NUEVO PR:
+ * entrada agresiva + micro-shake + destello de 1-2 frames + háptica + salida por corte lateral.
  */
 @Composable
 fun PersonaPrBanner(
@@ -268,33 +277,50 @@ fun PersonaPrBanner(
     modifier: Modifier = Modifier
 ) {
     val palette = LocalPersonaPalette.current
-    val context = LocalContext.current
-    val reduceMotion = remember { context.shouldReduceMotion() }
+    val tokens = LocalFuerzaMotion.current
+    val haptics = LocalHapticFeedback.current
+    val impactTrigger = if (visible) 1 else 0
+
+    LaunchedEffect(visible) {
+        if (visible) {
+            haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+        }
+    }
 
     AnimatedVisibility(
         visible = visible,
-        enter = if (reduceMotion) {
-            fadeIn(tween(80))
+        enter = if (tokens.reduceMotion) {
+            EnterTransition.None
         } else {
             slideInHorizontally(
-                animationSpec = tween(200, easing = PersonaExpoOut),
-                initialOffsetX = { -it / 2 }
-            ) + scaleIn(
-                initialScale = 1.15f,
                 animationSpec = spring(
-                    dampingRatio = Spring.DampingRatioMediumBouncy,
-                    stiffness = 1200f
-                )
-            ) + fadeIn(tween(90))
+                    dampingRatio = tokens.dampingRatio,
+                    stiffness = Spring.StiffnessHigh
+                ),
+                initialOffsetX = { -it }
+            )
         },
-        exit = fadeOut(tween(140)),
+        exit = if (tokens.reduceMotion) {
+            ExitTransition.None
+        } else {
+            slideOutHorizontally(
+                animationSpec = tween(tokens.exitDurationMs, easing = AtlusExpoIn),
+                targetOffsetX = { it }
+            )
+        },
         modifier = modifier
     ) {
         Box(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(horizontal = 2.dp, vertical = 4.dp)
-                .graphicsLayer { rotationZ = -1.5f }
+                .atlusImpactShake(triggerCount = impactTrigger)
+                .atlusFlashFrame(
+                    triggerCount = impactTrigger,
+                    flashColor = Color.White,
+                    peakAlpha = 0.78f
+                )
+                .graphicsLayer { rotationZ = if (tokens.reduceMotion) 0f else -1.5f }
                 .hardShadow(color = palette.primary, offsetX = 4.dp, offsetY = 4.dp, cornerRadius = 4.dp)
                 .background(palette.secondaryGold, RoundedCornerShape(4.dp))
                 .border(2.dp, Color.Black, RoundedCornerShape(4.dp))

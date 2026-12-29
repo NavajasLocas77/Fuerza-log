@@ -137,7 +137,15 @@ fun FuerzaLogTheme(
     content: @Composable () -> Unit
 ) {
     val palette = if (themeMode == AppThemeMode.P3_CYAN) P3CyanPalette else P5CrimsonPalette
-    CompositionLocalProvider(LocalPersonaPalette provides palette) {
+    val reduceMotion = rememberReduceMotion()
+    val motion = androidx.compose.runtime.remember(themeMode, reduceMotion) {
+        val base = if (themeMode == AppThemeMode.P3_CYAN) P3CyanMotion else P5CrimsonMotion
+        base.copy(reduceMotion = reduceMotion)
+    }
+    CompositionLocalProvider(
+        LocalPersonaPalette provides palette,
+        LocalFuerzaMotion provides motion
+    ) {
         MaterialTheme(
             colorScheme = palette.toColorScheme(),
             shapes = PersonaShapes,

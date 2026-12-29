@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
@@ -70,6 +71,8 @@ import com.personal.fuerzalog.domain.model.WeightUnit
 import com.personal.fuerzalog.ui.components.PersonaRankBadge
 import com.personal.fuerzalog.ui.components.hardShadow
 import com.personal.fuerzalog.ui.theme.LocalPersonaPalette
+import com.personal.fuerzalog.ui.theme.atlusStaggerItem
+import com.personal.fuerzalog.ui.theme.rememberAtlusStagger
 import java.util.Locale
 import kotlin.math.abs
 
@@ -266,6 +269,7 @@ fun ExercisesScreen(
                 }
 
                 else -> {
+                    val stagger = rememberAtlusStagger(screenKey = "exercises_${state.selectedMuscle?.name ?: "all"}")
                     LazyColumn(
                         contentPadding = PaddingValues(
                             start = 16.dp,
@@ -276,13 +280,18 @@ fun ExercisesScreen(
                         verticalArrangement = Arrangement.spacedBy(10.dp),
                         modifier = Modifier.fillMaxSize()
                     ) {
-                        items(
+                        itemsIndexed(
                             items = state.items,
-                            key = { it.id }
-                        ) { item ->
+                            key = { _, item -> item.id }
+                        ) { index, item ->
                             ExerciseCard(
                                 item = item,
                                 unit = state.settings.unit,
+                                modifier = Modifier.atlusStaggerItem(
+                                    index = index,
+                                    itemKey = item.id,
+                                    stagger = stagger
+                                ),
                                 onEdit = { editingExercise = item.entity },
                                 onDelete = if (item.entity.isCustom) {
                                     { deletingExercise = item.entity }
@@ -393,12 +402,13 @@ private fun ExerciseCard(
     item: ExerciseUiItem,
     unit: WeightUnit,
     onEdit: () -> Unit,
-    onDelete: (() -> Unit)?
+    onDelete: (() -> Unit)?,
+    modifier: Modifier = Modifier
 ) {
     val palette = LocalPersonaPalette.current
     val entity = item.entity
     Card(
-        modifier = Modifier
+        modifier = modifier
             .fillMaxWidth()
             .clickable(onClick = onEdit),
         shape = RoundedCornerShape(4.dp),
