@@ -372,7 +372,7 @@ private fun RoutineCard(
 ) {
     val palette = LocalPersonaPalette.current
     val exerciseCount = item.exercises.size
-    val totalSets = remember(item.exercises) { item.exercises.sumOf { it.routineExercise.targetSets } }
+    val totalSets = remember(item.exercises) { item.exercises.sumOf { it.item.targetSets } }
     val previewNames = remember(item.exercises) {
         if (item.exercises.isEmpty()) {
             "Sin ejercicios todavía"

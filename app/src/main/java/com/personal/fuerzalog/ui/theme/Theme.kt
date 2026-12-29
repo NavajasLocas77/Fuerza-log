@@ -29,6 +29,7 @@ val AccentPurple = Color(0xFFA78BFA)
 
 val TextPrimary = Color(0xFFFFFFFF)
 val TextSecondary = Color(0xFFB0B0B0)
+val TextMuted = Color(0xFF7A7A7A)
 
 val SupersetColors = listOf(
     AccentPurple,
