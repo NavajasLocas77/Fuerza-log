@@ -6,77 +6,97 @@ import android.content.Context
 import android.content.Intent
 import android.os.Build
 import android.os.SystemClock
+import androidx.core.content.ContextCompat
+import com.personal.fuerzalog.MainActivity
 
 /**
- * Programa y cancela alarmas locales para el temporizador de descanso
- * utilizando `AlarmManager` y tiempo monotónico (`elapsedRealtime`).
+ * Programa y cancela el temporizador de descanso con DOBLE garantía:
+ * 1) `RestTimerService` (Foreground Service con cuenta regresiva viva en barra de notificaciones).
+ * 2) `AlarmManager.setAlarmClock` / `setExactAndAllowWhileIdle` como respaldo ante Doze Mode.
  */
 object RestTimerScheduler {
 
     private const val REQUEST_CODE = 2001
 
-    /**
-     * Programa una alarma para dentro de `durationSeconds` segundos.
-     *
-     * Intenta usar `setExactAndAllowWhileIdle` y, si no cuenta con el permiso
-     * `SCHEDULE_EXACT_ALARM` en Android 12+, hace fallback automático a `setAndAllowWhileIdle`.
-     *
-     * @return Instante monotónico (`elapsedRealtime`) en ms en el que finalizará el descanso.
-     */
     fun schedule(
         context: Context,
         durationSeconds: Int,
         exerciseName: String
     ): Long {
-        val safeDurationMs = durationSeconds.coerceAtLeast(1) * 1000L
+        val safeSeconds = durationSeconds.coerceAtLeast(1)
+        val safeDurationMs = safeSeconds * 1000L
         val triggerAtElapsedMs = SystemClock.elapsedRealtime() + safeDurationMs
-
-        val alarmManager = context.getSystemService(Context.ALARM_SERVICE) as? AlarmManager
-            ?: return triggerAtElapsedMs
+        val triggerAtWallMs = System.currentTimeMillis() + safeDurationMs
 
         NotificationHelper.ensureChannel(context)
+        NotificationHelper.cancelRestNotification(context)
+
+        // 1. Iniciar Foreground Service con notificación de cuenta regresiva en vivo
+        runCatching {
+            val serviceIntent = Intent(context, RestTimerService::class.java).apply {
+                action = RestTimerService.ACTION_START
+                putExtra(RestTimerService.EXTRA_DURATION_SECONDS, safeSeconds)
+                putExtra(RestTimerService.EXTRA_EXERCISE_NAME, exerciseName)
+            }
+            ContextCompat.startForegroundService(context, serviceIntent)
+        }
+
+        // 2. Respaldo con AlarmManager.setAlarmClock (máxima prioridad contra Doze)
+        val alarmManager = context.getSystemService(Context.ALARM_SERVICE) as? AlarmManager
+            ?: return triggerAtElapsedMs
         val pendingIntent = buildPendingIntent(context, exerciseName)
+        val showIntent = PendingIntent.getActivity(
+            context,
+            2004,
+            Intent(context, MainActivity::class.java),
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
 
         try {
-            val canScheduleExact = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-                alarmManager.canScheduleExactAlarms()
-            } else {
-                true
-            }
-
-            if (canScheduleExact) {
-                alarmManager.setExactAndAllowWhileIdle(
-                    AlarmManager.ELAPSED_REALTIME_WAKEUP,
-                    triggerAtElapsedMs,
-                    pendingIntent
-                )
-            } else {
+            val clockInfo = AlarmManager.AlarmClockInfo(triggerAtWallMs, showIntent)
+            alarmManager.setAlarmClock(clockInfo, pendingIntent)
+        } catch (_: SecurityException) {
+            try {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && alarmManager.canScheduleExactAlarms()) {
+                    alarmManager.setExactAndAllowWhileIdle(
+                        AlarmManager.ELAPSED_REALTIME_WAKEUP,
+                        triggerAtElapsedMs,
+                        pendingIntent
+                    )
+                } else {
+                    alarmManager.setAndAllowWhileIdle(
+                        AlarmManager.ELAPSED_REALTIME_WAKEUP,
+                        triggerAtElapsedMs,
+                        pendingIntent
+                    )
+                }
+            } catch (_: SecurityException) {
                 alarmManager.setAndAllowWhileIdle(
                     AlarmManager.ELAPSED_REALTIME_WAKEUP,
                     triggerAtElapsedMs,
                     pendingIntent
                 )
             }
-        } catch (_: SecurityException) {
-            // Fallback seguro si el sistema restringe alarmas exactas.
-            alarmManager.setAndAllowWhileIdle(
-                AlarmManager.ELAPSED_REALTIME_WAKEUP,
-                triggerAtElapsedMs,
-                pendingIntent
-            )
         }
 
         return triggerAtElapsedMs
     }
 
-    /**
-     * Cancela la alarma pendiente del temporizador de descanso y su notificación.
-     */
-    fun cancel(context: Context) {
+    fun cancelAlarmOnly(context: Context) {
         val alarmManager = context.getSystemService(Context.ALARM_SERVICE) as? AlarmManager
         val pendingIntent = buildPendingIntent(context, exerciseName = "")
         alarmManager?.cancel(pendingIntent)
         pendingIntent.cancel()
+    }
+
+    fun cancel(context: Context) {
+        cancelAlarmOnly(context)
+        runCatching {
+            val stopIntent = Intent(context, RestTimerService::class.java).apply {
+                action = RestTimerService.ACTION_STOP
+            }
+            context.startService(stopIntent)
+        }
         NotificationHelper.cancelRestNotification(context)
     }
 

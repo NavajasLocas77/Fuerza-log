@@ -409,25 +409,59 @@ fun SettingsScreen(
                         inactiveTrackColor = palette.elevated
                     )
                 )
-                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    listOf(60, 90, 120, 180).forEach { sec ->
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    listOf(45, 60, 90, 120, 180).forEach { sec ->
                         val selected = settings.defaultRestSeconds == sec
                         Surface(
                             modifier = Modifier
+                                .weight(1f)
                                 .clip(RoundedCornerShape(4.dp))
                                 .clickable { viewModel.updateDefaultRestSeconds(sec) },
                             shape = RoundedCornerShape(4.dp),
                             color = if (selected) palette.primary else palette.elevated,
                             border = BorderStroke(1.dp, if (selected) palette.primary else palette.border)
                         ) {
-                            Text(
-                                text = "${sec}S",
-                                style = MaterialTheme.typography.labelMedium,
-                                fontWeight = if (selected) FontWeight.Black else FontWeight.SemiBold,
-                                color = if (selected) palette.onPrimary else palette.textSecondary,
-                                modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
-                            )
+                            Box(contentAlignment = Alignment.Center) {
+                                Text(
+                                    text = "${sec}S",
+                                    style = MaterialTheme.typography.labelMedium,
+                                    fontWeight = if (selected) FontWeight.Black else FontWeight.SemiBold,
+                                    color = if (selected) palette.onPrimary else palette.textSecondary,
+                                    modifier = Modifier.padding(horizontal = 4.dp, vertical = 8.dp),
+                                    maxLines = 1
+                                )
+                            }
                         }
+                    }
+                }
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    Button(
+                        onClick = { viewModel.updateDefaultRestSeconds((settings.defaultRestSeconds - 15).coerceAtLeast(30)) },
+                        shape = RoundedCornerShape(4.dp),
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = palette.elevated,
+                            contentColor = palette.textPrimary
+                        ),
+                        modifier = Modifier.weight(1f)
+                    ) {
+                        Text("-15 SEG", fontWeight = FontWeight.Black, fontSize = 11.sp)
+                    }
+                    Button(
+                        onClick = { viewModel.updateDefaultRestSeconds((settings.defaultRestSeconds + 15).coerceAtMost(300)) },
+                        shape = RoundedCornerShape(4.dp),
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = palette.elevated,
+                            contentColor = palette.textPrimary
+                        ),
+                        modifier = Modifier.weight(1f)
+                    ) {
+                        Text("+15 SEG", fontWeight = FontWeight.Black, fontSize = 11.sp)
                     }
                 }
 

@@ -78,6 +78,8 @@ import com.personal.fuerzalog.ui.screens.exercises.ExercisesScreen
 import com.personal.fuerzalog.ui.screens.exercises.ExercisesViewModel
 import com.personal.fuerzalog.ui.screens.history.HistoryScreen
 import com.personal.fuerzalog.ui.screens.history.HistoryViewModel
+import com.personal.fuerzalog.ui.screens.intro.IntroAction
+import com.personal.fuerzalog.ui.screens.intro.PersonaIntroScreen
 import com.personal.fuerzalog.ui.screens.onboarding.OnboardingScreen
 import com.personal.fuerzalog.ui.screens.routines.RoutinesScreen
 import com.personal.fuerzalog.ui.screens.routines.RoutinesViewModel
@@ -195,6 +197,7 @@ private fun FuerzaLogRoot(
     val hasActiveWorkout by hasActiveWorkoutFlow.collectAsStateWithLifecycle(initialValue = false)
 
     var currentDestination by rememberSaveable { mutableStateOf(AppDestination.ROUTINES) }
+    var showIntroMenu by rememberSaveable { mutableStateOf(true) }
 
     fun navigateWithWipe(target: AppDestination) {
         if (target == currentDestination) return
@@ -338,7 +341,35 @@ private fun FuerzaLogRoot(
             }
         }
 
-        // Barrido diagonal de 3 cuchillas estilo Atlus (Path reutilizado, 0 GC)
+        // Intro animada estilo menú principal de Persona al abrir la app
+        if (settings.onboardingCompleted && showIntroMenu) {
+            val routinesState by routinesVm.uiState.collectAsStateWithLifecycle()
+            PersonaIntroScreen(
+                streakDays = routinesState.streakDays,
+                onSelectAction = { action ->
+                    val target = when (action) {
+                        IntroAction.ROUTINES -> AppDestination.ROUTINES
+                        IntroAction.QUICK_WORKOUT -> {
+                            workoutVm.startEmptyWorkout()
+                            AppDestination.WORKOUT
+                        }
+                        IntroAction.EXERCISES -> AppDestination.EXERCISES
+                        IntroAction.HISTORY -> AppDestination.HISTORY
+                    }
+                    scope.launch {
+                        wipeController.trigger(
+                            tokens = tokens,
+                            onMidpoint = {
+                                showIntroMenu = false
+                                currentDestination = target
+                            }
+                        )
+                    }
+                }
+            )
+        }
+
+        // Barrido diagonal de 3 cuchillas estilo Atlus (siempre encima de la intro y pantallas)
         AtlusDiagonalWipeOverlay(controller = wipeController)
 
         // Onboarding rápido al abrir por primera vez (o al reabrir desde Ajustes)
