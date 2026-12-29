@@ -1,0 +1,145 @@
+<!DOCTYPE html><html lang="es-419"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Modal de confirmación P5 — FuerzaLog</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'surface': '#000000',
+        'surface-container': '#121212',
+        'surface-container-high': '#1C1A1C',
+        'on-surface': '#FFFFFF',
+        'on-surface-variant': '#B0B0B0',
+        'outline': '#2B282B',
+        'outline-variant': '#2B282B',
+        'primary': '#E30220',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#3A0009',
+        'on-primary-container': '#FFD9DD',
+        'primary-dense': '#C0001A',
+        'secondary': '#FFD700',
+        'on-secondary': '#000000',
+        'secondary-container': '#332B00',
+        'on-secondary-container': '#FFE866',
+        'success': '#22C55E',
+        'on-success': '#00210B',
+        'success-container': '#0B331C',
+        'on-success-container': '#86EFAC',
+        'warning': '#F59E0B',
+        'on-warning': '#2A1700',
+        'warning-container': '#3B2606',
+        'on-warning-container': '#FDE68A',
+        'error': '#EF4444',
+        'on-error': '#1A0404',
+        'error-container': '#3F1215',
+        'on-error-container': '#FCA5A5',
+        'superset': '#A78BFA',
+        'on-superset': '#1E103D',
+        'superset-container': '#2A1D4B',
+        'on-superset-container': '#DDD6FE',
+        'p3-surface': '#031927',
+        'p3-container': '#00284F',
+        'p3-outline': '#0073B1',
+        'p3-cyan': '#00E4FF',
+        'p3-gold': '#FFCC00',
+      },
+      borderRadius: {
+        'sm': '2px',
+        'DEFAULT': '4px',
+        'md': '6px',
+        'lg': '8px',
+        'xl': '12px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        '2xl': '32px',
+        'page-x': '16px',
+      },
+      fontFamily: {
+        'display': ['"Anton"', 'sans-serif'],
+        'headline': ['"Anton"', 'sans-serif'],
+        'title': ['"Barlow Condensed"', 'sans-serif'],
+        'body': ['"Barlow Condensed"', 'sans-serif'],
+        'label': ['"Barlow Condensed"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '40px', letterSpacing: '0.5px', fontWeight: '400' }],
+        'display-lg-mobile': ['28px', { lineHeight: '32px', letterSpacing: '0.5px', fontWeight: '400' }],
+        'headline-lg': ['22px', { lineHeight: '26px', letterSpacing: '0.5px', fontWeight: '400' }],
+        'headline-md': ['20px', { lineHeight: '24px', letterSpacing: '0.2px', fontWeight: '800' }],
+        'title-md': ['17px', { lineHeight: '22px', letterSpacing: '0.1px', fontWeight: '700' }],
+        'body-md': ['15px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-lg': ['14px', { lineHeight: '18px', letterSpacing: '0.3px', fontWeight: '700' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.4px', fontWeight: '700' }],
+        'mono-lg': ['24px', { lineHeight: '28px', letterSpacing: '-0.3px', fontWeight: '700' }],
+        'mono-md': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '700' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '700' }],
+      },
+      transitionDuration: {
+        'tap-feedback': '80ms',
+        'sheet-enter': '180ms',
+        'sheet-exit': '120ms',
+      },
+      transitionDelay: {
+        'tap-feedback': '0ms',
+        'sheet-enter': '0ms',
+        'sheet-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'tap-feedback': 'ease-out',
+        'sheet-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'sheet-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Anton&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@600;700&amp;display=swap" rel="stylesheet">
+  <style>
+    .p5-shadow-red { box-shadow: 6px 6px 0px #E30220; }
+    .p5-shadow-gold { box-shadow: 4px 4px 0px #FFD700; }
+    .p5-shadow-black { box-shadow: 4px 4px 0px #000000; }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased p-lg flex items-center justify-center">
+  <!-- Persona 5 "Guard? YES / No" Confirmation Dialog -->
+  <div role="dialog" aria-modal="true" aria-labelledby="p5-confirm-title" class="w-full max-w-[358px] relative bg-surface-container border-4 border-on-surface p-xl p5-shadow-red flex flex-col gap-lg overflow-hidden">
+    <!-- Empty Geometric Triangle in Top-Right Corner -->
+    <svg viewBox="0 0 48 48" class="w-10 h-10 absolute top-2 right-2 pointer-events-none" aria-hidden="true">
+      <polygon points="8,4 44,4 44,40" fill="none" stroke="#E30220" stroke-width="3"></polygon>
+    </svg>
+
+    <header class="flex flex-col gap-xs pr-xl">
+      <span class="px-sm py-0.5 bg-primary text-on-primary font-mono text-mono-sm font-bold uppercase -skew-x-[4deg] self-start" data-design-text-token="mono-sm">CONFIRMAR ACCIÓN</span>
+      <h2 id="p5-confirm-title" class="font-display text-display-lg-mobile uppercase tracking-wide text-on-surface mt-xs" data-design-text-token="display-lg-mobile">¿ELIMINAR RUTINA?</h2>
+      <p class="text-body-md text-on-surface-variant text-pretty" data-design-text-token="body-md">
+        Se borrará &#34;Empuje A — Pecho y Hombro&#34; de tu dispositivo. Esta acción no se puede deshacer.
+      </p>
+    </header>
+
+    <footer class="flex flex-col gap-sm pt-xs">
+      <button type="button" class="w-full min-h-12 px-lg rounded-sm bg-primary text-on-primary border-2 border-on-surface -skew-x-[4deg] p5-shadow-gold font-display text-headline-lg uppercase tracking-wider hover:bg-primary-dense active:translate-x-[2px] active:translate-y-[2px] transition-all">
+        <span class="inline-block skew-x-[4deg]" data-design-text-token="headline-lg">SÍ, ELIMINAR</span>
+      </button>
+      <button type="button" class="w-full min-h-12 px-lg rounded-sm bg-on-surface text-surface border-2 border-surface -skew-x-[4deg] p5-shadow-black font-display text-headline-lg uppercase tracking-wider hover:bg-secondary active:translate-x-[2px] active:translate-y-[2px] transition-all">
+        <span class="inline-block skew-x-[4deg]" data-design-text-token="headline-lg">NO, CANCELAR</span>
+      </button>
+    </footer>
+  </div>
+
+
+</body></html>

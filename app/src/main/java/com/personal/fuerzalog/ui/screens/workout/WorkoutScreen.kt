@@ -87,9 +87,14 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.personal.fuerzalog.domain.model.WeightUnit
 import com.personal.fuerzalog.domain.progression.StrengthCalculations
+import com.personal.fuerzalog.ui.components.BrokenPrItem
+import com.personal.fuerzalog.ui.components.CompletedWorkoutSummary
+import com.personal.fuerzalog.ui.components.DimmedLeadingZeroText
+import com.personal.fuerzalog.ui.components.PersonaConfirmDialog
 import com.personal.fuerzalog.ui.components.PersonaCtaButton
 import com.personal.fuerzalog.ui.components.PersonaHeaderBadge
 import com.personal.fuerzalog.ui.components.PersonaPrBanner
+import com.personal.fuerzalog.ui.components.PersonaWorkoutSummaryOverlay
 import com.personal.fuerzalog.ui.components.PlateCalculatorBottomSheet
 import com.personal.fuerzalog.ui.components.SectionCard
 import com.personal.fuerzalog.ui.components.SetTypeBadge
@@ -182,8 +187,21 @@ fun WorkoutScreen(
 
     var showExercisePicker by remember { mutableStateOf(false) }
     var showDiscardDialog by remember { mutableStateOf(false) }
+    var completedSummary by remember { mutableStateOf<CompletedWorkoutSummary?>(null) }
     var plateSheetExerciseIdx by remember { mutableStateOf<Int?>(null) }
     var warmupSheetExerciseIdx by remember { mutableStateOf<Int?>(null) }
+
+    val summaryToShow = completedSummary
+    if (summaryToShow != null) {
+        PersonaWorkoutSummaryOverlay(
+            summary = summaryToShow,
+            onDone = {
+                completedSummary = null
+                onWorkoutFinished()
+            }
+        )
+        return
+    }
 
     if (!state.isActive) {
         EmptyWorkoutState(
@@ -385,7 +403,26 @@ fun WorkoutScreen(
                     Box(modifier = Modifier.padding(top = 6.dp, bottom = 6.dp)) {
                         PersonaCtaButton(
                             text = "FINALIZAR ENTRENO",
-                            onClick = { viewModel.finishWorkout(context, onWorkoutFinished) },
+                            onClick = {
+                                val prList = state.exercises.flatMap { ex ->
+                                    ex.sets.filter { it.isCompleted && it.isPr }.map { set ->
+                                        val est1Rm = StrengthCalculations.estimate1RmEpley(set.weightKg, set.reps)
+                                        BrokenPrItem(
+                                            exerciseName = ex.exercise.name,
+                                            detail = "${formatWeight(set.weightKg, state.settings.unit)} × ${set.reps} · 1RM ${formatNumberClean(state.settings.unit.kgToDisplay(est1Rm))}"
+                                        )
+                                    }
+                                }
+                                val snapshot = CompletedWorkoutSummary(
+                                    routineName = state.routineName,
+                                    durationSeconds = elapsedSeconds,
+                                    completedSets = state.completedSetsCount,
+                                    totalVolumeLabel = formatWeight(state.totalVolumeKg, state.settings.unit),
+                                    prItems = prList
+                                )
+                                completedSummary = snapshot
+                                viewModel.finishWorkout(context) {}
+                            },
                             icon = Icons.Rounded.Flag,
                             containerColor = palette.primary,
                             contentColor = palette.onPrimary,
@@ -454,40 +491,17 @@ fun WorkoutScreen(
     }
 
     if (showDiscardDialog) {
-        AlertDialog(
-            onDismissRequest = { showDiscardDialog = false },
-            containerColor = palette.card,
-            titleContentColor = palette.textPrimary,
-            textContentColor = palette.textSecondary,
-            shape = RoundedCornerShape(4.dp),
-            title = {
-                Text(
-                    text = "DESCARTAR ENTRENO",
-                    fontWeight = FontWeight.Black,
-                    letterSpacing = 0.5.sp
-                )
+        PersonaConfirmDialog(
+            tag = "CONFIRMAR ACCIÓN",
+            title = "¿DESCARTAR ENTRENO?",
+            message = "Las series registradas en esta sesión que no se hayan guardado se perderán.",
+            confirmLabel = "SÍ, DESCARTAR",
+            cancelLabel = "SEGUIR ENTRENANDO",
+            onConfirm = {
+                showDiscardDialog = false
+                viewModel.discardWorkout(context)
             },
-            text = { Text("¿Seguro que deseas descartar esta sesión? Las series no guardadas se perderán.") },
-            confirmButton = {
-                Button(
-                    onClick = {
-                        showDiscardDialog = false
-                        viewModel.discardWorkout(context)
-                    },
-                    shape = RoundedCornerShape(4.dp),
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = palette.error,
-                        contentColor = Color.White
-                    )
-                ) {
-                    Text("DESCARTAR", fontWeight = FontWeight.Black)
-                }
-            },
-            dismissButton = {
-                TextButton(onClick = { showDiscardDialog = false }) {
-                    Text("SEGUIR ENTRENANDO", color = palette.textSecondary, fontWeight = FontWeight.Bold)
-                }
-            }
+            onDismiss = { showDiscardDialog = false }
         )
     }
 }
@@ -712,12 +726,10 @@ private fun RestTimerBanner(
                             verticalAlignment = Alignment.Bottom,
                             horizontalArrangement = Arrangement.spacedBy(6.dp)
                         ) {
-                            Text(
-                                text = formatDuration(remainingSeconds),
+                            DimmedLeadingZeroText(
+                                numberText = formatDuration(remainingSeconds),
                                 color = palette.textPrimary,
-                                fontSize = 26.sp,
-                                fontWeight = FontWeight.Black,
-                                fontFamily = FontFamily.Monospace
+                                fontSize = 26.sp
                             )
                             Text(
                                 text = "DESCANSO",

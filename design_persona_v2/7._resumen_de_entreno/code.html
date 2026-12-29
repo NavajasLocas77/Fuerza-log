@@ -1,0 +1,242 @@
+<!DOCTYPE html><html lang="es-419"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Resumen de entreno — FuerzaLog</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'surface': '#000000',
+        'surface-container': '#121212',
+        'surface-container-high': '#1C1A1C',
+        'on-surface': '#FFFFFF',
+        'on-surface-variant': '#B0B0B0',
+        'outline': '#2B282B',
+        'outline-variant': '#2B282B',
+        'primary': '#E30220',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#3A0009',
+        'on-primary-container': '#FFD9DD',
+        'primary-dense': '#C0001A',
+        'secondary': '#FFD700',
+        'on-secondary': '#000000',
+        'secondary-container': '#332B00',
+        'on-secondary-container': '#FFE866',
+        'success': '#22C55E',
+        'on-success': '#00210B',
+        'success-container': '#0B331C',
+        'on-success-container': '#86EFAC',
+        'warning': '#F59E0B',
+        'on-warning': '#2A1700',
+        'warning-container': '#3B2606',
+        'on-warning-container': '#FDE68A',
+        'error': '#EF4444',
+        'on-error': '#1A0404',
+        'error-container': '#3F1215',
+        'on-error-container': '#FCA5A5',
+        'superset': '#A78BFA',
+        'on-superset': '#1E103D',
+        'superset-container': '#2A1D4B',
+        'on-superset-container': '#DDD6FE',
+        'p3-surface': '#031927',
+        'p3-container': '#00284F',
+        'p3-outline': '#0073B1',
+        'p3-cyan': '#00E4FF',
+        'p3-gold': '#FFCC00',
+      },
+      borderRadius: {
+        'sm': '2px',
+        'DEFAULT': '4px',
+        'md': '6px',
+        'lg': '8px',
+        'xl': '12px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        '2xl': '32px',
+        'page-x': '16px',
+      },
+      fontFamily: {
+        'display': ['"Anton"', 'sans-serif'],
+        'headline': ['"Anton"', 'sans-serif'],
+        'title': ['"Barlow Condensed"', 'sans-serif'],
+        'body': ['"Barlow Condensed"', 'sans-serif'],
+        'label': ['"Barlow Condensed"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '40px', letterSpacing: '0.5px', fontWeight: '400' }],
+        'display-lg-mobile': ['28px', { lineHeight: '32px', letterSpacing: '0.5px', fontWeight: '400' }],
+        'headline-lg': ['22px', { lineHeight: '26px', letterSpacing: '0.5px', fontWeight: '400' }],
+        'headline-md': ['20px', { lineHeight: '24px', letterSpacing: '0.2px', fontWeight: '800' }],
+        'title-md': ['17px', { lineHeight: '22px', letterSpacing: '0.1px', fontWeight: '700' }],
+        'body-md': ['15px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-lg': ['14px', { lineHeight: '18px', letterSpacing: '0.3px', fontWeight: '700' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.4px', fontWeight: '700' }],
+        'mono-lg': ['24px', { lineHeight: '28px', letterSpacing: '-0.3px', fontWeight: '700' }],
+        'mono-md': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '700' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '700' }],
+      },
+      transitionDuration: {
+        'tap-feedback': '80ms',
+        'sheet-enter': '180ms',
+        'sheet-exit': '120ms',
+      },
+      transitionDelay: {
+        'tap-feedback': '0ms',
+        'sheet-enter': '0ms',
+        'sheet-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'tap-feedback': 'ease-out',
+        'sheet-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'sheet-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Anton&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+    .p5-halftone { background-image: radial-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 1px); background-size: 6px 6px; }
+    .p5-shadow-red { box-shadow: 4px 4px 0px #E30220; }
+    .p5-shadow-black { box-shadow: 4px 4px 0px #000000; }
+    .p5-shadow-gold { box-shadow: 4px 4px 0px #FFD700; }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+  <div class="min-h-[884px] bg-surface text-on-surface flex flex-col max-w-md mx-auto relative overflow-hidden pb-[96px]" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Aggressive P5 Diagonal Red Slash Background -->
+    <div class="absolute top-0 left-0 right-0 h-72 pointer-events-none overflow-hidden z-0" aria-hidden="true">
+      <div class="w-[140%] h-44 bg-primary -rotate-6 -translate-x-8 -translate-y-12 border-b-4 border-on-surface"></div>
+    </div>
+
+    <!-- Compact Top App Bar (56px) -->
+    <header class="sticky top-0 z-30 h-14 px-page-x bg-surface-container-high/95 p5-halftone border-b-2 border-primary flex items-center justify-between">
+      <div class="flex items-center gap-sm">
+        <span class="font-display text-headline-lg uppercase tracking-wider text-on-primary bg-primary px-md py-xs -skew-x-[4deg] inline-block border border-on-surface/25" style="box-shadow: 3px 3px 0px #000000;" data-design-text-token="headline-lg">RESULTADOS</span>
+      </div>
+      <a href="../calculadoras/Calculadoras.html" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" aria-label="Abrir calculadoras" class="w-11 h-11 rounded-sm bg-surface-container text-on-surface border-2 border-outline hover:border-primary hover:bg-primary hover:text-on-primary -skew-x-[4deg] transition-colors duration-tap-feedback inline-flex items-center justify-center">
+        <span class="material-symbols-outlined text-[22px] skew-x-[4deg]" aria-hidden="true">calculate</span>
+      </a>
+    </header>
+
+    <!-- Main Content -->
+    <main class="relative z-10 flex-1 px-page-x pt-lg flex flex-col gap-xl">
+
+      <!-- P5 Results Hero: Concentric/Radial Geometric Star Burst behind Total Volume -->
+      <section aria-label="Volumen total levantado" class="relative bg-surface-container border-2 border-on-surface rounded-sm p-xl flex flex-col items-center justify-center text-center overflow-hidden p5-shadow-red">
+        <!-- Concentric / Radial Geometric Star Burst SVG -->
+        <svg viewBox="0 0 240 240" class="w-56 h-56 absolute inset-0 m-auto opacity-30 pointer-events-none" aria-hidden="true">
+          <polygon points="120,8 144,82 222,62 164,118 228,172 148,162 120,232 92,162 12,172 76,118 18,62 96,82" fill="none" stroke="#E30220" stroke-width="3"></polygon>
+          <polygon points="120,28 138,88 198,74 152,118 202,160 140,152 120,210 100,152 38,160 88,118 42,74 102,88" fill="none" stroke="#FFD700" stroke-width="2"></polygon>
+          <polygon points="120,52 132,96 174,88 142,118 176,148 134,142 120,184 106,142 64,148 98,118 66,88 108,96" fill="#E30220" fill-opacity="0.22"></polygon>
+        </svg>
+
+        <span class="relative z-10 px-md py-xs bg-on-surface text-surface font-display text-label-lg uppercase tracking-wider -skew-x-[4deg] mb-sm" data-design-text-token="label-lg">ENTRENO COMPLETADO</span>
+        <span class="relative z-10 text-label-sm uppercase text-on-surface-variant tracking-widest" data-design-text-token="label-sm">Volumen total</span>
+        <div class="relative z-10 font-mono text-display-lg text-secondary tabular-nums tracking-tight mt-xs" data-design-text-token="display-lg">
+          <span class="opacity-75">0</span>8,420 kg
+        </div>
+        <span class="relative z-10 font-title text-title-md uppercase text-on-surface mt-xs" data-design-text-token="title-md">Empuje A — Pecho y Hombro</span>
+      </section>
+
+      <!-- Angular Metrics Row (Horizontal Tabular Numbers with Dimmed Leading Zeros) -->
+      <section aria-label="Métricas de la sesión" class="grid grid-cols-3 gap-sm">
+        <div class="bg-surface-container border-2 border-outline rounded-sm p-md flex flex-col gap-xs p5-shadow-black">
+          <span class="text-label-sm uppercase text-on-surface-variant" data-design-text-token="label-sm">Duración</span>
+          <span class="font-mono text-mono-lg text-on-surface tabular-nums" data-design-text-token="mono-lg"><span class="opacity-75">0</span>56m</span>
+        </div>
+        <div class="bg-surface-container border-2 border-outline rounded-sm p-md flex flex-col gap-xs p5-shadow-black">
+          <span class="text-label-sm uppercase text-on-surface-variant" data-design-text-token="label-sm">Series</span>
+          <span class="font-mono text-mono-lg text-success tabular-nums" data-design-text-token="mono-lg"><span class="opacity-75">0</span>18</span>
+        </div>
+        <div class="bg-surface-container border-2 border-secondary rounded-sm p-md flex flex-col gap-xs p5-shadow-black">
+          <span class="text-label-sm uppercase text-secondary" data-design-text-token="label-sm">PRs</span>
+          <span class="font-mono text-mono-lg text-secondary tabular-nums" data-design-text-token="mono-lg"><span class="opacity-75">0</span>2</span>
+        </div>
+      </section>
+
+      <!-- Broken Records List -->
+      <section aria-labelledby="prs-title" class="bg-surface-container border-2 border-outline rounded-sm p-lg flex flex-col gap-md">
+        <div class="flex items-center justify-between border-b border-outline pb-sm">
+          <h2 id="prs-title" class="font-display text-headline-lg uppercase tracking-wider text-on-surface" data-design-text-token="headline-lg">RÉCORDS ROTOS</h2>
+          <span class="px-sm py-0.5 bg-secondary text-on-secondary font-mono text-mono-sm font-bold -skew-x-[4deg]" data-design-text-token="mono-sm">ALL-OUT PR</span>
+        </div>
+
+        <div class="flex flex-col gap-sm">
+          <div class="bg-surface-container-high border border-secondary/60 rounded-sm p-md flex items-center justify-between gap-sm">
+            <div class="flex flex-col gap-xs">
+              <span class="font-title text-title-md uppercase text-on-surface" data-design-text-token="title-md">Press de Banca Plano</span>
+              <span class="font-mono text-mono-sm text-secondary tabular-nums" data-design-text-token="mono-sm">62.5 kg × 8 · 1RM 77.5 kg</span>
+            </div>
+            <span class="material-symbols-outlined text-[24px] text-secondary shrink-0" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">emoji_events</span>
+          </div>
+
+          <div class="bg-surface-container-high border border-secondary/60 rounded-sm p-md flex items-center justify-between gap-sm">
+            <div class="flex flex-col gap-xs">
+              <span class="font-title text-title-md uppercase text-on-surface" data-design-text-token="title-md">Aperturas en Polea</span>
+              <span class="font-mono text-mono-sm text-secondary tabular-nums" data-design-text-token="mono-sm">15.0 kg × 12 · Volumen PR</span>
+            </div>
+            <span class="material-symbols-outlined text-[24px] text-secondary shrink-0" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">emoji_events</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Primary CTA: LISTO -->
+      <section class="pt-xs pb-md">
+        <a href="../rutinas/Rutinas.html" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="w-full min-h-[52px] px-xl py-md rounded-sm bg-primary text-on-primary border-2 border-on-surface/25 -skew-x-[3deg] p5-shadow-gold hover:bg-primary-dense active:translate-x-[2px] active:translate-y-[2px] transition-all duration-tap-feedback inline-flex items-center justify-center gap-sm">
+          <span class="material-symbols-outlined text-[22px] skew-x-[3deg]" aria-hidden="true">check_circle</span>
+          <span data-design-text-token="headline-lg" class="font-display text-headline-lg uppercase tracking-wider skew-x-[3deg]">LISTO</span>
+        </a>
+      </section>
+
+    </main>
+
+    <!-- Fixed 5-Tab Bottom Navigation (64px) -->
+    <nav aria-label="Navegación principal" class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-md z-40 h-16 bg-surface-container-high border-t-2 border-outline grid grid-cols-5 items-center px-xs">
+      <a href="../rutinas/Rutinas.html" class="flex flex-col items-center justify-center gap-xs py-xs text-on-surface-variant hover:text-on-surface">
+        <span class="material-symbols-outlined text-[22px]" aria-hidden="true">fitness_center</span>
+        <span class="text-label-sm uppercase" data-design-text-token="label-sm">Rutinas</span>
+      </a>
+      <a href="../entreno-en-vivo/EntrenoEnVivo.html" aria-current="page" class="flex flex-col items-center justify-center gap-xs py-1 mx-0.5 bg-primary text-on-primary -skew-x-[3deg] border border-on-surface/25 font-bold relative" style="box-shadow: 2px 2px 0px #000000;">
+        <span class="relative inline-flex skew-x-[3deg]">
+          <span class="material-symbols-outlined text-[22px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">play_circle</span>
+          <span data-component-id="badge-dot" data-component-type="badge" data-component-variant="dot" role="status" aria-label="Sesión activa" class="w-2.5 h-2.5 rounded-full bg-success text-success absolute -top-0.5 -right-1 border border-surface"></span>
+        </span>
+        <span class="text-label-sm uppercase skew-x-[3deg]" data-design-text-token="label-sm">Entreno</span>
+      </a>
+      <a href="../ejercicios/Ejercicios.html" class="flex flex-col items-center justify-center gap-xs py-xs text-on-surface-variant hover:text-on-surface">
+        <span class="material-symbols-outlined text-[22px]" aria-hidden="true">list_alt</span>
+        <span class="text-label-sm uppercase" data-design-text-token="label-sm">Ejercicios</span>
+      </a>
+      <a href="../historial-progreso/HistorialProgreso.html" class="flex flex-col items-center justify-center gap-xs py-xs text-on-surface-variant hover:text-on-surface">
+        <span class="material-symbols-outlined text-[22px]" aria-hidden="true">insights</span>
+        <span class="text-label-sm uppercase" data-design-text-token="label-sm">Historial</span>
+      </a>
+      <a href="../ajustes/Ajustes.html" class="flex flex-col items-center justify-center gap-xs py-xs text-on-surface-variant hover:text-on-surface">
+        <span class="material-symbols-outlined text-[22px]" aria-hidden="true">settings</span>
+        <span class="text-label-sm uppercase" data-design-text-token="label-sm">Ajustes</span>
+      </a>
+    </nav>
+
+  </div>
+
+
+</body></html>

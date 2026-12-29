@@ -70,6 +70,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.personal.fuerzalog.domain.model.AppThemeMode
 import com.personal.fuerzalog.domain.model.UserSex
 import com.personal.fuerzalog.domain.model.WeightUnit
+import com.personal.fuerzalog.ui.components.P3ReloadPreviewCard
 import com.personal.fuerzalog.ui.components.PersonaCtaButton
 import com.personal.fuerzalog.ui.components.hardShadow
 import com.personal.fuerzalog.ui.theme.LocalPersonaPalette
@@ -236,6 +237,7 @@ fun SettingsScreen(
                         modifier = Modifier.weight(1f)
                     )
                 }
+                P3ReloadPreviewCard()
             }
 
             // 3. Ajustes generales / Entrenamiento

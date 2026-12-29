@@ -75,7 +75,9 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.personal.fuerzalog.data.local.entity.ExerciseEntity
 import com.personal.fuerzalog.data.local.entity.RoutineWithExercises
 import com.personal.fuerzalog.domain.model.MuscleGroup
+import com.personal.fuerzalog.ui.components.PersonaConfirmDialog
 import com.personal.fuerzalog.ui.components.PersonaCtaButton
+import com.personal.fuerzalog.ui.components.PersonaDateStreakWidget
 import com.personal.fuerzalog.ui.components.PersonaHeaderBadge
 import com.personal.fuerzalog.ui.components.SectionCard
 import com.personal.fuerzalog.ui.components.hardShadow
@@ -157,6 +159,10 @@ fun RoutinesScreen(
                         letterSpacing = 0.8.sp
                     )
                 }
+            }
+
+            item(key = "date_streak_widget") {
+                PersonaDateStreakWidget(streakDays = state.routines.size.coerceAtMost(99))
             }
 
             item(key = "empty_workout_cta") {
@@ -339,42 +345,14 @@ fun RoutinesScreen(
 
     val deleteTarget = state.deleteCandidate
     if (deleteTarget != null) {
-        AlertDialog(
-            onDismissRequest = viewModel::dismissDeleteDialog,
-            containerColor = palette.card,
-            titleContentColor = palette.textPrimary,
-            textContentColor = palette.textSecondary,
-            shape = RoundedCornerShape(4.dp),
-            title = {
-                Text(
-                    text = "ELIMINAR RUTINA",
-                    fontWeight = FontWeight.Black,
-                    letterSpacing = 0.5.sp
-                )
-            },
-            text = {
-                Text(
-                    "¿Seguro que deseas eliminar \"${deleteTarget.routine.name}\"?\n\n" +
-                        "Tu historial de entrenamientos pasados NO se borrará."
-                )
-            },
-            confirmButton = {
-                Button(
-                    onClick = viewModel::confirmDeleteRoutine,
-                    shape = RoundedCornerShape(4.dp),
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = palette.error,
-                        contentColor = Color.White
-                    )
-                ) {
-                    Text("ELIMINAR", fontWeight = FontWeight.Black)
-                }
-            },
-            dismissButton = {
-                TextButton(onClick = viewModel::dismissDeleteDialog) {
-                    Text("CANCELAR", color = palette.textSecondary, fontWeight = FontWeight.Bold)
-                }
-            }
+        PersonaConfirmDialog(
+            tag = "CONFIRMAR ACCIÓN",
+            title = "¿ELIMINAR RUTINA?",
+            message = "Se borrará \"${deleteTarget.routine.name}\" de tu dispositivo. Tu historial de entrenamientos pasados NO se borrará.",
+            confirmLabel = "SÍ, ELIMINAR",
+            cancelLabel = "NO, CANCELAR",
+            onConfirm = viewModel::confirmDeleteRoutine,
+            onDismiss = viewModel::dismissDeleteDialog
         )
     }
 }

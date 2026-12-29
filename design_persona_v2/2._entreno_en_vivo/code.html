@@ -1,0 +1,447 @@
+<!DOCTYPE html><html lang="es-419"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Entreno en vivo — FuerzaLog</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'surface': '#000000',
+        'surface-container': '#121212',
+        'surface-container-high': '#1C1A1C',
+        'on-surface': '#FFFFFF',
+        'on-surface-variant': '#B0B0B0',
+        'outline': '#2B282B',
+        'outline-variant': '#2B282B',
+        'primary': '#E30220',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#3A0009',
+        'on-primary-container': '#FFD9DD',
+        'primary-dense': '#C0001A',
+        'secondary': '#FFD700',
+        'on-secondary': '#000000',
+        'secondary-container': '#332B00',
+        'on-secondary-container': '#FFE866',
+        'success': '#22C55E',
+        'on-success': '#00210B',
+        'success-container': '#0B331C',
+        'on-success-container': '#86EFAC',
+        'warning': '#F59E0B',
+        'on-warning': '#2A1700',
+        'warning-container': '#3B2606',
+        'on-warning-container': '#FDE68A',
+        'error': '#EF4444',
+        'on-error': '#1A0404',
+        'error-container': '#3F1215',
+        'on-error-container': '#FCA5A5',
+        'superset': '#A78BFA',
+        'on-superset': '#1E103D',
+        'superset-container': '#2A1D4B',
+        'on-superset-container': '#DDD6FE',
+        'p3-surface': '#031927',
+        'p3-container': '#00284F',
+        'p3-outline': '#0073B1',
+        'p3-cyan': '#00E4FF',
+        'p3-gold': '#FFCC00',
+      },
+      borderRadius: {
+        'sm': '2px',
+        'DEFAULT': '4px',
+        'md': '6px',
+        'lg': '8px',
+        'xl': '12px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        '2xl': '32px',
+        'page-x': '16px',
+      },
+      fontFamily: {
+        'display': ['"Anton"', 'sans-serif'],
+        'headline': ['"Anton"', 'sans-serif'],
+        'title': ['"Barlow Condensed"', 'sans-serif'],
+        'body': ['"Barlow Condensed"', 'sans-serif'],
+        'label': ['"Barlow Condensed"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '40px', letterSpacing: '0.5px', fontWeight: '400' }],
+        'display-lg-mobile': ['28px', { lineHeight: '32px', letterSpacing: '0.5px', fontWeight: '400' }],
+        'headline-lg': ['22px', { lineHeight: '26px', letterSpacing: '0.5px', fontWeight: '400' }],
+        'headline-md': ['20px', { lineHeight: '24px', letterSpacing: '0.2px', fontWeight: '800' }],
+        'title-md': ['17px', { lineHeight: '22px', letterSpacing: '0.1px', fontWeight: '700' }],
+        'body-md': ['15px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-lg': ['14px', { lineHeight: '18px', letterSpacing: '0.3px', fontWeight: '700' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.4px', fontWeight: '700' }],
+        'mono-lg': ['24px', { lineHeight: '28px', letterSpacing: '-0.3px', fontWeight: '700' }],
+        'mono-md': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '700' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '700' }],
+      },
+      transitionDuration: {
+        'tap-feedback': '80ms',
+        'sheet-enter': '180ms',
+        'sheet-exit': '120ms',
+      },
+      transitionDelay: {
+        'tap-feedback': '0ms',
+        'sheet-enter': '0ms',
+        'sheet-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'tap-feedback': 'ease-out',
+        'sheet-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'sheet-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Anton&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+    .p5-halftone { background-image: radial-gradient(rgba(255, 255, 255, 0.045) 1px, transparent 1px); background-size: 6px 6px; }
+    .p5-shadow-red { box-shadow: 4px 4px 0px #E30220; }
+    .p5-shadow-black { box-shadow: 4px 4px 0px #000000; }
+    .p5-shadow-gold { box-shadow: 4px 4px 0px #FFD700; }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+  <div class="min-h-[884px] bg-surface text-on-surface flex flex-col max-w-md mx-auto relative pb-[96px]" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Compact Top App Bar (56px) -->
+    <header class="sticky top-0 z-30 h-14 px-page-x bg-surface-container-high p5-halftone border-b-2 border-primary flex items-center justify-between">
+      <div class="flex items-center gap-sm">
+        <span class="font-display text-headline-lg uppercase tracking-wider text-on-primary bg-primary px-md py-xs -skew-x-[4deg] inline-flex items-center gap-xs border border-on-surface/20" style="box-shadow: 3px 3px 0px #000000;" data-design-text-token="headline-lg">
+          <span class="w-2 h-2 rounded-full bg-secondary inline-block skew-x-[4deg]" aria-hidden="true"></span>
+          <span>ENTRENO</span>
+        </span>
+      </div>
+      <div class="flex items-center gap-xs">
+        <button type="button" onclick="openDiscardModal()" aria-label="Descartar entreno" class="w-11 h-11 rounded-sm bg-surface-container text-on-surface-variant border-2 border-outline hover:border-error hover:text-error -skew-x-[4deg] transition-colors duration-tap-feedback inline-flex items-center justify-center">
+          <span class="material-symbols-outlined text-[20px] skew-x-[4deg]" aria-hidden="true">delete_forever</span>
+        </button>
+        <a href="../calculadoras/Calculadoras.html" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" aria-label="Abrir calculadoras" class="w-11 h-11 rounded-sm bg-surface-container text-on-surface border-2 border-outline hover:border-primary hover:bg-primary hover:text-on-primary -skew-x-[4deg] transition-colors duration-tap-feedback inline-flex items-center justify-center">
+          <span class="material-symbols-outlined text-[22px] skew-x-[4deg]" aria-hidden="true">calculate</span>
+        </a>
+      </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-1 px-page-x pt-md flex flex-col gap-lg">
+
+      <!-- Floating Active Rest Timer Bar -->
+      <section id="rest-timer-bar" aria-label="Temporizador de descanso" class="bg-surface-container-high border-2 border-primary rounded-sm p-md flex flex-col gap-sm p5-shadow-black">
+        <div class="flex items-center justify-between gap-sm">
+          <div class="flex items-center gap-sm">
+            <span class="material-symbols-outlined text-[24px] text-primary" aria-hidden="true">timer</span>
+            <span id="timer-display" class="font-mono text-display-lg-mobile text-on-surface tabular-nums leading-none" data-design-text-token="mono-lg"><span class="opacity-70">0</span>1:42</span>
+            <span class="text-label-sm uppercase text-on-surface-variant" data-design-text-token="label-sm">Descanso</span>
+          </div>
+          <div class="flex items-center gap-xs shrink-0">
+            <button type="button" onclick="adjustTimer(-15)" class="min-h-10 px-md rounded-sm bg-surface-container border border-outline text-on-surface font-mono text-mono-sm tabular-nums hover:border-primary">-15s</button>
+            <button type="button" onclick="adjustTimer(30)" class="min-h-10 px-md rounded-sm bg-surface-container border border-outline text-on-surface font-mono text-mono-sm tabular-nums hover:border-primary">+30s</button>
+            <button type="button" onclick="cancelTimer()" aria-label="Cancelar descanso" class="w-10 h-10 rounded-sm bg-surface-container border border-outline text-on-surface-variant hover:text-error hover:border-error inline-flex items-center justify-center">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">close</span>
+            </button>
+          </div>
+        </div>
+        <!-- Diagonal Progress Bar -->
+        <div class="w-full h-2.5 bg-surface-container border border-outline overflow-hidden -skew-x-[12deg]">
+          <div id="timer-bar" class="h-full bg-primary" style="width: 68%;"></div>
+        </div>
+      </section>
+
+      <!-- Minimalist All-Out Attack PR Banner -->
+      <section aria-label="Nuevo récord personal" class="bg-secondary text-on-secondary border-2 border-surface p5-halftone px-md py-sm -skew-x-[4deg] p5-shadow-red flex items-center justify-between gap-sm">
+        <div class="flex items-center gap-sm skew-x-[4deg]">
+          <span class="px-sm py-0.5 bg-surface text-secondary font-display text-title-md uppercase tracking-wider">¡NUEVO PR!</span>
+          <span class="font-title text-body-md font-extrabold uppercase">Press de Banca · 62.5 kg × 8</span>
+        </div>
+        <span class="font-mono text-mono-sm font-bold tabular-nums bg-primary text-on-primary px-sm py-0.5 skew-x-[4deg]" data-design-text-token="mono-sm">1RM 77.5</span>
+      </section>
+
+      <!-- Quick Session Summary (Strict Horizontal Tabular) -->
+      <section aria-label="Resumen de sesión" class="grid grid-cols-3 gap-sm">
+        <div class="bg-surface-container border border-outline rounded-sm p-md flex flex-col gap-xs">
+          <span class="text-label-sm uppercase text-on-surface-variant" data-design-text-token="label-sm">Duración</span>
+          <span class="font-mono text-mono-md text-on-surface tabular-nums" data-design-text-token="mono-md">42:18</span>
+        </div>
+        <div class="bg-surface-container border border-outline rounded-sm p-md flex flex-col gap-xs">
+          <span class="text-label-sm uppercase text-on-surface-variant" data-design-text-token="label-sm">Volumen</span>
+          <span class="font-mono text-mono-md text-on-surface tabular-nums" data-design-text-token="mono-md"><span class="opacity-70">0</span>6,840 kg</span>
+        </div>
+        <div class="bg-surface-container border border-outline rounded-sm p-md flex flex-col gap-xs">
+          <span class="text-label-sm uppercase text-on-surface-variant" data-design-text-token="label-sm">Récords</span>
+          <span class="font-mono text-mono-md text-secondary tabular-nums" data-design-text-token="mono-md"><span class="opacity-70">0</span>2 PRs</span>
+        </div>
+      </section>
+
+      <!-- Exercise Card 1: Press de Banca Plano -->
+      <article class="bg-surface-container border-2 border-outline rounded-sm p-lg flex flex-col gap-md">
+        <header class="flex flex-col gap-sm">
+          <div class="flex items-start justify-between gap-sm">
+            <h2 class="font-title text-headline-md uppercase tracking-wide text-on-surface" data-design-text-token="headline-md">Press de Banca Plano</h2>
+            <span class="px-sm py-0.5 rounded-sm bg-surface-container-high border border-outline text-on-surface-variant text-label-sm font-mono" data-design-text-token="label-sm">Barra</span>
+          </div>
+
+          <!-- Editable Pinned Note -->
+          <div class="flex items-center justify-between gap-sm px-md py-xs rounded-sm bg-surface-container-high border border-outline">
+            <div class="flex items-center gap-xs">
+              <span class="material-symbols-outlined text-[16px] text-primary" aria-hidden="true">push_pin</span>
+              <span class="text-label-sm text-on-surface-variant" data-design-text-token="label-sm">Asiento en 4 · Retracción escapular</span>
+            </div>
+            <span class="material-symbols-outlined text-[15px] text-on-surface-variant" aria-hidden="true">edit</span>
+          </div>
+
+          <!-- Gold Progressive Overload Suggestion Chip -->
+          <div>
+            <button type="button" data-component-id="chip-with-icon" data-component-type="chip" data-component-variant="with-icon" class="min-h-[32px] px-md py-xs rounded-sm bg-secondary text-on-secondary font-bold inline-flex items-center gap-xs">
+              <span class="material-symbols-outlined text-[16px]" aria-hidden="true">trending_up</span>
+              <span data-design-text-token="label-sm" class="text-label-sm uppercase">Subir a 62.5 kg × 8</span>
+            </button>
+          </div>
+        </header>
+
+        <!-- Clean Sets Table (100% Horizontal, Straight, Tabular) -->
+        <div class="flex flex-col gap-xs">
+          <div class="grid grid-cols-[38px_1fr_64px_50px_44px_42px] items-center gap-xs px-xs text-label-sm uppercase text-on-surface-variant">
+            <span>Serie</span>
+            <span>PREV</span>
+            <span class="text-center">kg</span>
+            <span class="text-center">Reps</span>
+            <span class="text-center">RPE</span>
+            <span class="text-center">✓</span>
+          </div>
+
+          <!-- Set 1: Warmup (W) Completed -->
+          <div class="grid grid-cols-[38px_1fr_64px_50px_44px_42px] items-center gap-xs p-xs rounded-sm bg-success-container/40 border border-success/40">
+            <button type="button" onclick="cycleSetType(this)" class="w-9 h-9 rounded-sm bg-warning text-on-warning font-mono text-mono-sm font-bold flex items-center justify-center">W</button>
+            <span class="font-mono text-mono-sm text-on-surface-variant tabular-nums">40 × 10</span>
+            <input type="text" value="40" class="w-full h-9 px-xs rounded-sm bg-surface-container-high border border-outline text-on-surface font-mono text-mono-sm tabular-nums text-center">
+            <input type="text" value="10" class="w-full h-9 px-xs rounded-sm bg-surface-container-high border border-outline text-on-surface font-mono text-mono-sm tabular-nums text-center">
+            <input type="text" value="6" class="w-full h-9 px-xs rounded-sm bg-surface-container-high border border-outline text-on-surface-variant font-mono text-mono-sm tabular-nums text-center">
+            <button type="button" onclick="toggleSetDone(this)" aria-pressed="true" aria-label="Completar serie" class="w-10 h-9 rounded-sm bg-success text-on-success inline-flex items-center justify-center">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">check</span>
+            </button>
+          </div>
+
+          <!-- Set 2: Normal (1) Completed + Gold PR Inversion -->
+          <div class="grid grid-cols-[38px_1fr_64px_50px_44px_42px] items-center gap-xs p-xs rounded-sm bg-secondary-container/40 border border-secondary/60">
+            <button type="button" onclick="cycleSetType(this)" class="w-9 h-9 rounded-sm bg-surface-container-high text-on-surface border border-outline font-mono text-mono-sm font-bold flex items-center justify-center">1</button>
+            <span class="font-mono text-mono-sm text-on-surface-variant tabular-nums">60 × 8</span>
+            <input type="text" value="62.5" class="w-full h-9 px-xs rounded-sm bg-surface-container-high border border-secondary/60 text-on-surface font-mono text-mono-sm tabular-nums text-center">
+            <input type="text" value="8" class="w-full h-9 px-xs rounded-sm bg-surface-container-high border border-secondary/60 text-on-surface font-mono text-mono-sm tabular-nums text-center">
+            <input type="text" value="8.5" class="w-full h-9 px-xs rounded-sm bg-surface-container-high border border-outline text-on-surface font-mono text-mono-sm tabular-nums text-center">
+            <button type="button" onclick="toggleSetDone(this, true)" aria-pressed="true" aria-label="Completar serie PR" class="w-10 h-9 rounded-sm bg-secondary text-on-secondary inline-flex items-center justify-center">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">emoji_events</span>
+            </button>
+          </div>
+
+          <!-- Set 3: Active Row (P5 Selection Menu red wedge + border) -->
+          <div class="grid grid-cols-[38px_1fr_64px_50px_44px_42px] items-center gap-xs p-xs pl-3 rounded-sm bg-surface-container-high border-2 border-primary relative overflow-hidden p5-shadow-black">
+            <div class="absolute left-0 top-0 bottom-0 w-1.5 bg-primary" aria-hidden="true"></div>
+            <button type="button" onclick="cycleSetType(this)" class="w-9 h-9 rounded-sm bg-primary text-on-primary font-mono text-mono-sm font-bold flex items-center justify-center">2</button>
+            <span class="font-mono text-mono-sm text-on-surface tabular-nums">60 × 8</span>
+            <input type="text" value="62.5" class="w-full h-9 px-xs rounded-sm bg-surface-container border-2 border-primary text-on-surface font-mono text-mono-sm tabular-nums text-center">
+            <input type="text" value="8" class="w-full h-9 px-xs rounded-sm bg-surface-container border-2 border-primary text-on-surface font-mono text-mono-sm tabular-nums text-center">
+            <input type="text" value="-" class="w-full h-9 px-xs rounded-sm bg-surface-container border border-outline text-on-surface-variant font-mono text-mono-sm tabular-nums text-center">
+            <button type="button" onclick="toggleSetDone(this)" aria-pressed="false" aria-label="Completar serie" class="w-10 h-9 rounded-sm bg-surface-container border-2 border-primary text-on-surface hover:bg-success hover:text-on-success hover:border-success inline-flex items-center justify-center">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">check</span>
+            </button>
+          </div>
+
+          <!-- Set 4: Failure (F) -->
+          <div class="grid grid-cols-[38px_1fr_64px_50px_44px_42px] items-center gap-xs p-xs rounded-sm bg-surface-container-high/60 border border-outline">
+            <button type="button" onclick="cycleSetType(this)" class="w-9 h-9 rounded-sm bg-error text-on-error font-mono text-mono-sm font-bold flex items-center justify-center">F</button>
+            <span class="font-mono text-mono-sm text-on-surface-variant tabular-nums">60 × 7</span>
+            <input type="text" value="62.5" class="w-full h-9 px-xs rounded-sm bg-surface-container border border-outline text-on-surface font-mono text-mono-sm tabular-nums text-center">
+            <input type="text" value="7" class="w-full h-9 px-xs rounded-sm bg-surface-container border border-outline text-on-surface font-mono text-mono-sm tabular-nums text-center">
+            <input type="text" value="10" class="w-full h-9 px-xs rounded-sm bg-surface-container border border-outline text-error font-mono text-mono-sm tabular-nums text-center">
+            <button type="button" onclick="toggleSetDone(this)" aria-pressed="false" aria-label="Completar serie" class="w-10 h-9 rounded-sm bg-surface-container border border-outline text-on-surface-variant hover:border-success inline-flex items-center justify-center">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">check</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Quick Action Row -->
+        <div class="grid grid-cols-3 gap-sm pt-xs">
+          <a href="../calculadoras/Calculadoras.html" class="min-h-10 rounded-sm bg-surface-container-high border border-outline text-on-surface text-label-sm uppercase font-bold inline-flex items-center justify-center gap-xs hover:border-primary">
+            <span class="material-symbols-outlined text-[16px] text-primary" aria-hidden="true">album</span>
+            <span data-design-text-token="label-sm">Discos</span>
+          </a>
+          <a href="../calculadoras/Calculadoras.html" class="min-h-10 rounded-sm bg-surface-container-high border border-outline text-on-surface text-label-sm uppercase font-bold inline-flex items-center justify-center gap-xs hover:border-warning">
+            <span class="material-symbols-outlined text-[16px] text-warning" aria-hidden="true">local_fire_department</span>
+            <span data-design-text-token="label-sm">Calentar</span>
+          </a>
+          <button type="button" class="min-h-10 rounded-sm bg-surface-container-high border border-primary/60 text-on-surface text-label-sm uppercase font-bold inline-flex items-center justify-center gap-xs hover:bg-primary hover:text-on-primary">
+            <span data-design-text-token="label-sm">+ Serie</span>
+          </button>
+        </div>
+      </article>
+
+      <!-- Superset Card Group (Angular Purple #A78BFA bar) -->
+      <article class="bg-surface-container border-2 border-superset/60 rounded-sm p-lg flex flex-col gap-md pl-lg relative overflow-hidden">
+        <div class="absolute left-0 top-0 bottom-0 w-2 bg-superset" aria-hidden="true"></div>
+        <header class="flex items-center justify-between gap-sm">
+          <div class="flex items-center gap-sm">
+            <span class="px-sm py-0.5 rounded-sm bg-superset text-on-superset text-label-sm uppercase font-bold -skew-x-[4deg]" data-design-text-token="label-sm">Superserie S1</span>
+            <h2 class="font-title text-title-md uppercase text-on-surface" data-design-text-token="title-md">Aperturas en Polea</h2>
+          </div>
+          <span class="text-label-sm font-mono text-on-surface-variant tabular-nums" data-design-text-token="label-sm">3 series</span>
+        </header>
+
+        <div class="flex flex-col gap-xs">
+          <div class="grid grid-cols-[38px_1fr_64px_50px_42px] items-center gap-xs p-xs rounded-sm bg-surface-container-high/60 border border-outline">
+            <span class="w-9 h-9 rounded-sm bg-superset text-on-superset font-mono text-mono-sm font-bold flex items-center justify-center">1</span>
+            <span class="font-mono text-mono-sm text-on-surface-variant tabular-nums">12.5 × 14</span>
+            <input type="text" value="15" class="w-full h-9 px-xs rounded-sm bg-surface-container border border-outline text-on-surface font-mono text-mono-sm tabular-nums text-center">
+            <input type="text" value="12" class="w-full h-9 px-xs rounded-sm bg-surface-container border border-outline text-on-surface font-mono text-mono-sm tabular-nums text-center">
+            <button type="button" onclick="toggleSetDone(this)" aria-pressed="false" aria-label="Completar serie" class="w-10 h-9 rounded-sm bg-surface-container border border-outline text-on-surface-variant inline-flex items-center justify-center">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">check</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="flex items-center justify-between pt-xs border-t border-outline">
+          <h3 class="font-title text-title-md uppercase text-on-surface" data-design-text-token="title-md">+ Elevaciones Laterales</h3>
+          <span class="font-mono text-mono-sm text-on-surface-variant tabular-nums" data-design-text-token="mono-sm">10 kg × 15</span>
+        </div>
+      </article>
+
+      <!-- Finish Workout CTA -->
+      <section class="pt-xs pb-md">
+        <a href="../resumen-entreno/ResumenEntreno.html" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="w-full min-h-[52px] px-xl py-md rounded-sm bg-primary text-on-primary border-2 border-on-surface/25 -skew-x-[3deg] p5-shadow-gold hover:bg-primary-dense active:translate-x-[2px] active:translate-y-[2px] transition-all duration-tap-feedback inline-flex items-center justify-center gap-sm">
+          <span class="material-symbols-outlined text-[22px] skew-x-[3deg]" aria-hidden="true">flag</span>
+          <span data-design-text-token="headline-lg" class="font-display text-headline-lg uppercase tracking-wider skew-x-[3deg]">FINALIZAR ENTRENO</span>
+        </a>
+      </section>
+
+    </main>
+
+    <!-- P5 Guard? YES / No Discard Workout Modal -->
+    <div id="discard-modal" hidden class="fixed inset-0 z-50 bg-surface/90 flex items-center justify-center px-page-x max-w-md mx-auto">
+      <div class="w-full relative">
+        <div class="absolute inset-0 translate-x-2 translate-y-2 bg-primary border-2 border-on-surface/30" aria-hidden="true"></div>
+        <div class="relative bg-surface border-[3px] border-on-surface p-xl flex flex-col gap-lg p5-halftone overflow-hidden">
+          <div class="absolute -top-3 -right-3 w-8 h-8 bg-primary rotate-45 border border-on-surface" aria-hidden="true"></div>
+          <div class="flex flex-col gap-xs">
+            <span class="font-mono text-mono-sm uppercase text-primary tracking-widest">ADVERTENCIA</span>
+            <h2 class="font-display text-headline-lg uppercase tracking-wider text-on-surface leading-tight">¿DESCARTAR ENTRENO?</h2>
+            <p class="font-title text-body-md font-bold text-on-surface-variant">Se perderán las series registradas en esta sesión activa.</p>
+          </div>
+          <div class="grid grid-cols-2 gap-md pt-xs">
+            <a href="../rutinas/Rutinas.html" class="min-h-12 bg-primary text-on-primary border-2 border-on-surface -skew-x-[4deg] p5-shadow-black font-display text-title-md uppercase tracking-wider inline-flex items-center justify-center hover:bg-primary-dense">
+              <span class="skew-x-[4deg]">SÍ, DESCARTAR</span>
+            </a>
+            <button type="button" onclick="closeDiscardModal()" class="min-h-12 bg-surface-container-high text-on-surface border-2 border-on-surface -skew-x-[4deg] p5-shadow-black font-display text-title-md uppercase tracking-wider inline-flex items-center justify-center hover:bg-on-surface hover:text-surface">
+              <span class="skew-x-[4deg]">NO, CONTINUAR</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Fixed 5-Tab Bottom Navigation (64px) -->
+    <nav aria-label="Navegación principal" class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-md z-40 h-16 bg-surface-container-high border-t-2 border-outline grid grid-cols-5 items-center px-xs">
+      <a href="../rutinas/Rutinas.html" class="flex flex-col items-center justify-center gap-xs py-xs text-on-surface-variant hover:text-on-surface">
+        <span class="material-symbols-outlined text-[22px]" aria-hidden="true">fitness_center</span>
+        <span class="text-label-sm uppercase" data-design-text-token="label-sm">Rutinas</span>
+      </a>
+      <a href="../entreno-en-vivo/EntrenoEnVivo.html" aria-current="page" class="flex flex-col items-center justify-center gap-xs py-1.5 mx-0.5 bg-primary text-on-primary -skew-x-[3deg] border border-on-surface/25 font-bold relative" style="box-shadow: 2px 2px 0px #000000;">
+        <span class="relative inline-flex skew-x-[3deg]">
+          <span class="material-symbols-outlined text-[22px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">play_circle</span>
+          <span data-component-id="badge-dot" data-component-type="badge" data-component-variant="dot" role="status" aria-label="Sesión activa" class="w-2.5 h-2.5 rounded-full bg-success text-success absolute -top-0.5 -right-1 border border-surface"></span>
+        </span>
+        <span class="text-label-sm uppercase skew-x-[3deg]" data-design-text-token="label-sm">Entreno</span>
+      </a>
+      <a href="../ejercicios/Ejercicios.html" class="flex flex-col items-center justify-center gap-xs py-xs text-on-surface-variant hover:text-on-surface">
+        <span class="material-symbols-outlined text-[22px]" aria-hidden="true">list_alt</span>
+        <span class="text-label-sm uppercase" data-design-text-token="label-sm">Ejercicios</span>
+      </a>
+      <a href="../historial-progreso/HistorialProgreso.html" class="flex flex-col items-center justify-center gap-xs py-xs text-on-surface-variant hover:text-on-surface">
+        <span class="material-symbols-outlined text-[22px]" aria-hidden="true">insights</span>
+        <span class="text-label-sm uppercase" data-design-text-token="label-sm">Historial</span>
+      </a>
+      <a href="../ajustes/Ajustes.html" class="flex flex-col items-center justify-center gap-xs py-xs text-on-surface-variant hover:text-on-surface">
+        <span class="material-symbols-outlined text-[22px]" aria-hidden="true">settings</span>
+        <span class="text-label-sm uppercase" data-design-text-token="label-sm">Ajustes</span>
+      </a>
+    </nav>
+
+  </div>
+
+  <script>
+    var seconds = 102;
+    function formatTimeHtml(s) {
+      var m = Math.floor(s / 60);
+      var rem = s % 60;
+      var mStr = m < 10 ? '<span class="opacity-45">0</span>' + m : '' + m;
+      var rStr = rem < 10 ? '0' + rem : '' + rem;
+      return mStr + ':' + rStr;
+    }
+    function adjustTimer(delta) {
+      seconds = Math.max(0, seconds + delta);
+      document.getElementById('timer-display').innerHTML = formatTimeHtml(seconds);
+      document.getElementById('timer-bar').style.width = Math.min(100, Math.round((seconds / 150) * 100)) + '%';
+    }
+    function cancelTimer() {
+      document.getElementById('rest-timer-bar').hidden = true;
+    }
+    function openDiscardModal() {
+      document.getElementById('discard-modal').hidden = false;
+    }
+    function closeDiscardModal() {
+      document.getElementById('discard-modal').hidden = true;
+    }
+    function toggleSetDone(btn, isPr) {
+      var done = btn.getAttribute('aria-pressed') === 'true';
+      var row = btn.parentElement;
+      if (done) {
+        btn.setAttribute('aria-pressed', 'false');
+        btn.className = 'w-10 h-9 rounded-sm bg-surface-container border border-outline text-on-surface-variant inline-flex items-center justify-center';
+        row.className = 'grid grid-cols-[38px_1fr_64px_50px_44px_42px] items-center gap-xs p-xs rounded-sm bg-surface-container-high/60 border border-outline';
+      } else {
+        btn.setAttribute('aria-pressed', 'true');
+        if (isPr) {
+          btn.className = 'w-10 h-9 rounded-sm bg-secondary text-on-secondary inline-flex items-center justify-center';
+          row.className = 'grid grid-cols-[38px_1fr_64px_50px_44px_42px] items-center gap-xs p-xs rounded-sm bg-secondary-container/40 border border-secondary/60';
+        } else {
+          btn.className = 'w-10 h-9 rounded-sm bg-success text-on-success inline-flex items-center justify-center';
+          row.className = 'grid grid-cols-[38px_1fr_64px_50px_44px_42px] items-center gap-xs p-xs rounded-sm bg-success-container/40 border border-success/40';
+        }
+      }
+    }
+    var types = ['N', 'W', 'D', 'F'];
+    function cycleSetType(btn) {
+      var cur = btn.textContent.trim();
+      var idx = types.indexOf(cur);
+      var next = types[(idx + 1) % types.length];
+      btn.textContent = next;
+      if (next === 'W') {
+        btn.className = 'w-9 h-9 rounded-sm bg-warning text-on-warning font-mono text-mono-sm font-bold flex items-center justify-center';
+      } else if (next === 'F') {
+        btn.className = 'w-9 h-9 rounded-sm bg-error text-on-surface font-mono text-mono-sm font-bold flex items-center justify-center';
+      } else if (next === 'D') {
+        btn.className = 'w-9 h-9 rounded-sm bg-primary text-on-primary font-mono text-mono-sm font-bold flex items-center justify-center';
+      } else {
+        btn.className = 'w-9 h-9 rounded-sm bg-surface-container text-on-surface border border-outline font-mono text-mono-sm font-bold flex items-center justify-center';
+      }
+    }
+  </script>
+
+
+</body></html>

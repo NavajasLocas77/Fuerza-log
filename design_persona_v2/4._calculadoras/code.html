@@ -1,0 +1,402 @@
+<!DOCTYPE html><html lang="es-419"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Calculadoras — FuerzaLog</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'surface': '#000000',
+        'surface-container': '#121212',
+        'surface-container-high': '#1C1A1C',
+        'on-surface': '#FFFFFF',
+        'on-surface-variant': '#B0B0B0',
+        'outline': '#2B282B',
+        'outline-variant': '#2B282B',
+        'primary': '#E30220',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#3A0009',
+        'on-primary-container': '#FFD9DD',
+        'primary-dense': '#C0001A',
+        'secondary': '#FFD700',
+        'on-secondary': '#000000',
+        'secondary-container': '#332B00',
+        'on-secondary-container': '#FFE866',
+        'success': '#22C55E',
+        'on-success': '#00210B',
+        'success-container': '#0B331C',
+        'on-success-container': '#86EFAC',
+        'warning': '#F59E0B',
+        'on-warning': '#2A1700',
+        'warning-container': '#3B2606',
+        'on-warning-container': '#FDE68A',
+        'error': '#EF4444',
+        'on-error': '#1A0404',
+        'error-container': '#3F1215',
+        'on-error-container': '#FCA5A5',
+        'superset': '#A78BFA',
+        'on-superset': '#1E103D',
+        'superset-container': '#2A1D4B',
+        'on-superset-container': '#DDD6FE',
+        'p3-surface': '#031927',
+        'p3-container': '#00284F',
+        'p3-outline': '#0073B1',
+        'p3-cyan': '#00E4FF',
+        'p3-gold': '#FFCC00',
+      },
+      borderRadius: {
+        'sm': '2px',
+        'DEFAULT': '4px',
+        'md': '6px',
+        'lg': '8px',
+        'xl': '12px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        '2xl': '32px',
+        'page-x': '16px',
+      },
+      fontFamily: {
+        'display': ['"Anton"', 'sans-serif'],
+        'headline': ['"Anton"', 'sans-serif'],
+        'title': ['"Barlow Condensed"', 'sans-serif'],
+        'body': ['"Barlow Condensed"', 'sans-serif'],
+        'label': ['"Barlow Condensed"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '40px', letterSpacing: '0.5px', fontWeight: '400' }],
+        'display-lg-mobile': ['28px', { lineHeight: '32px', letterSpacing: '0.5px', fontWeight: '400' }],
+        'headline-lg': ['22px', { lineHeight: '26px', letterSpacing: '0.5px', fontWeight: '400' }],
+        'headline-md': ['20px', { lineHeight: '24px', letterSpacing: '0.2px', fontWeight: '800' }],
+        'title-md': ['17px', { lineHeight: '22px', letterSpacing: '0.1px', fontWeight: '700' }],
+        'body-md': ['15px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-lg': ['14px', { lineHeight: '18px', letterSpacing: '0.3px', fontWeight: '700' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.4px', fontWeight: '700' }],
+        'mono-lg': ['24px', { lineHeight: '28px', letterSpacing: '-0.3px', fontWeight: '700' }],
+        'mono-md': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '700' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '700' }],
+      },
+      transitionDuration: {
+        'tap-feedback': '80ms',
+        'sheet-enter': '180ms',
+        'sheet-exit': '120ms',
+      },
+      transitionDelay: {
+        'tap-feedback': '0ms',
+        'sheet-enter': '0ms',
+        'sheet-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'tap-feedback': 'ease-out',
+        'sheet-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'sheet-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Anton&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+    .p5-halftone { background-image: radial-gradient(rgba(255, 255, 255, 0.045) 1px, transparent 1px); background-size: 6px 6px; }
+    .p5-shadow-red { box-shadow: 4px 4px 0px #E30220; }
+    .p5-shadow-black { box-shadow: 4px 4px 0px #000000; }
+    .p5-shadow-gold { box-shadow: 4px 4px 0px #FFD700; }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+  <div class="min-h-[884px] bg-surface text-on-surface flex flex-col max-w-md mx-auto relative pb-[104px]" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Compact Top App Bar (56px) -->
+    <header class="sticky top-0 z-30 h-14 px-page-x bg-surface-container-high p5-halftone border-b-2 border-primary flex items-center justify-between">
+      <div class="flex items-center gap-sm">
+        <span class="font-display text-headline-lg uppercase tracking-wider text-on-primary bg-primary px-md py-xs -skew-x-[4deg] inline-block border border-on-surface/20" style="box-shadow: 3px 3px 0px #000000;" data-design-text-token="headline-lg">CALCULADORAS</span>
+      </div>
+      <a href="../calculadoras/Calculadoras.html" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" aria-label="Calculadoras" class="w-11 h-11 rounded-sm bg-surface-container text-on-surface border-2 border-primary hover:bg-primary hover:text-on-primary -skew-x-[4deg] transition-colors duration-tap-feedback inline-flex items-center justify-center">
+        <span class="material-symbols-outlined text-[22px] skew-x-[4deg]" aria-hidden="true">calculate</span>
+      </a>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-1 px-page-x pt-lg flex flex-col gap-lg">
+
+      <!-- 3 Angular Tabs -->
+      <div data-component-id="tabs-horizontal" data-component-type="tabs" data-component-variant="horizontal">
+        <div role="tablist" aria-label="Calculadoras" class="grid grid-cols-3 gap-xs p-xs rounded-sm bg-surface-container border-2 border-outline">
+          <button role="tab" id="tab-discos" aria-selected="true" aria-controls="panel-discos" tabindex="0" onclick="switchCalcTab(&#39;discos&#39;, this)" class="calc-tab min-h-10 px-sm py-xs rounded-sm bg-primary text-on-primary -skew-x-[3deg] font-bold uppercase transition-colors duration-tap-feedback">
+            <span data-design-text-token="label-sm" class="text-label-sm inline-block skew-x-[3deg]">Discos</span>
+          </button>
+          <button role="tab" id="tab-calentar" aria-selected="false" aria-controls="panel-calentar" tabindex="-1" onclick="switchCalcTab(&#39;calentar&#39;, this)" class="calc-tab min-h-10 px-sm py-xs rounded-sm text-on-surface-variant hover:text-on-surface font-bold uppercase transition-colors duration-tap-feedback">
+            <span data-design-text-token="label-sm" class="text-label-sm inline-block">Calentamiento</span>
+          </button>
+          <button role="tab" id="tab-1rm" aria-selected="false" aria-controls="panel-1rm" tabindex="-1" onclick="switchCalcTab(&#39;1rm&#39;, this)" class="calc-tab min-h-10 px-sm py-xs rounded-sm text-on-surface-variant hover:text-on-surface font-bold uppercase transition-colors duration-tap-feedback">
+            <span data-design-text-token="label-sm" class="text-label-sm inline-block">1RM y %</span>
+          </button>
+        </div>
+
+        <!-- PANEL 1: DISCOS -->
+        <div role="tabpanel" id="panel-discos" aria-labelledby="tab-discos" tabindex="0" class="mt-lg flex flex-col gap-lg">
+          <section class="bg-surface-container border-2 border-outline rounded-sm p-lg flex flex-col gap-md">
+            <div class="flex items-center justify-between">
+              <span class="text-label-sm uppercase text-on-surface-variant" data-design-text-token="label-sm">Peso objetivo (kg)</span>
+              <span class="text-label-sm uppercase text-secondary" data-design-text-token="label-sm">Inventario real activo</span>
+            </div>
+            <div class="flex items-center gap-sm">
+              <button type="button" onclick="stepTargetWeight(-2.5)" class="w-12 h-12 shrink-0 rounded-sm bg-surface-container-high border border-outline text-on-surface font-mono text-mono-md hover:border-primary">-2.5</button>
+              <input id="plate-target" type="number" value="100" oninput="renderPlates()" class="flex-1 min-w-0 h-12 rounded-sm bg-surface-container-high border-2 border-primary text-on-surface font-mono text-mono-lg tabular-nums text-center focus:ring-0">
+              <button type="button" onclick="stepTargetWeight(2.5)" class="w-12 h-12 shrink-0 rounded-sm bg-surface-container-high border border-outline text-on-surface font-mono text-mono-md hover:border-primary">+2.5</button>
+            </div>
+
+            <div class="flex flex-col gap-xs pt-xs">
+              <span class="text-label-sm uppercase text-on-surface-variant" data-design-text-token="label-sm">Peso de barra o máquina</span>
+              <div class="grid grid-cols-4 gap-xs">
+                <button type="button" onclick="setBarWeight(20, this)" class="bar-btn min-h-10 rounded-sm bg-primary text-on-primary font-mono text-mono-sm font-bold">20 kg</button>
+                <button type="button" onclick="setBarWeight(15, this)" class="bar-btn min-h-10 rounded-sm bg-surface-container-high border border-outline text-on-surface-variant font-mono text-mono-sm">15 kg</button>
+                <button type="button" onclick="setBarWeight(10, this)" class="bar-btn min-h-10 rounded-sm bg-surface-container-high border border-outline text-on-surface-variant font-mono text-mono-sm">10 kg</button>
+                <button type="button" onclick="setBarWeight(0, this)" class="bar-btn min-h-10 rounded-sm bg-surface-container-high border border-outline text-on-surface-variant font-mono text-mono-sm">0 kg</button>
+              </div>
+            </div>
+          </section>
+
+          <!-- Visual Barbell & Plates per Side -->
+          <section class="bg-surface-container border-2 border-outline rounded-sm p-lg flex flex-col gap-md p5-shadow-red">
+            <div class="flex items-center justify-between">
+              <h2 class="font-title text-title-md uppercase text-on-surface" data-design-text-token="title-md">Discos por lado</h2>
+              <span id="per-side-total" class="font-mono text-mono-md text-secondary tabular-nums" data-design-text-token="mono-md">40.0 kg / lado</span>
+            </div>
+
+            <!-- Barbell Visual Representation -->
+            <div class="h-36 bg-surface-container-high border border-outline rounded-sm px-md flex items-center justify-center relative overflow-hidden">
+              <!-- Bar Shaft -->
+              <div class="w-16 h-3 bg-outline rounded-l-sm shrink-0"></div>
+              <!-- Collar -->
+              <div class="w-2.5 h-8 bg-on-surface-variant rounded-sm shrink-0"></div>
+              <!-- Plates Container -->
+              <div id="visual-plates" class="flex items-center gap-xs pl-xs">
+                <div class="w-6 h-24 rounded-sm bg-primary text-on-primary font-mono text-mono-sm font-bold flex items-center justify-center">20</div>
+                <div class="w-5 h-20 rounded-sm bg-secondary text-on-secondary font-mono text-mono-sm font-bold flex items-center justify-center">15</div>
+                <div class="w-4 h-14 rounded-sm bg-success text-on-success font-mono text-mono-sm font-bold flex items-center justify-center">5</div>
+              </div>
+              <!-- Sleeve end -->
+              <div class="flex-1 h-2.5 bg-outline/60 rounded-r-sm ml-xs min-w-[24px]"></div>
+            </div>
+
+            <!-- Breakdown Pills -->
+            <div id="plates-breakdown" class="flex flex-wrap items-center gap-sm">
+              <span class="px-md py-xs rounded-sm bg-primary text-on-primary font-mono text-mono-sm tabular-nums">1 × 20 kg</span>
+              <span class="px-md py-xs rounded-sm bg-secondary text-on-secondary font-mono text-mono-sm tabular-nums">1 × 15 kg</span>
+              <span class="px-md py-xs rounded-sm bg-success text-on-success font-mono text-mono-sm tabular-nums">1 × 5 kg</span>
+            </div>
+          </section>
+        </div>
+
+        <!-- PANEL 2: CALENTAMIENTO -->
+        <div role="tabpanel" id="panel-calentar" aria-labelledby="tab-calentar" tabindex="0" hidden class="mt-lg flex flex-col gap-lg">
+          <section class="bg-surface-container border-2 border-outline rounded-sm p-lg grid grid-cols-2 gap-md">
+            <label class="flex flex-col gap-xs">
+              <span class="text-label-sm uppercase text-on-surface-variant" data-design-text-token="label-sm">Peso de trabajo (kg)</span>
+              <input type="number" value="100" class="w-full h-11 px-md rounded-sm bg-surface-container-high border border-outline text-on-surface font-mono text-mono-md tabular-nums text-center">
+            </label>
+            <label class="flex flex-col gap-xs">
+              <span class="text-label-sm uppercase text-on-surface-variant" data-design-text-token="label-sm">Barra (kg)</span>
+              <input type="number" value="20" class="w-full h-11 px-md rounded-sm bg-surface-container-high border border-outline text-on-surface font-mono text-mono-md tabular-nums text-center">
+            </label>
+          </section>
+
+          <section class="bg-surface-container border-2 border-outline rounded-sm p-lg flex flex-col gap-sm">
+            <h2 class="font-title text-title-md uppercase text-on-surface mb-xs" data-design-text-token="title-md">Series de aproximación</h2>
+            <div class="grid grid-cols-[44px_54px_1fr_54px] gap-xs px-sm text-label-sm uppercase text-on-surface-variant">
+              <span>Serie</span>
+              <span>%</span>
+              <span>Peso</span>
+              <span class="text-right">Reps</span>
+            </div>
+            <div class="grid grid-cols-[44px_54px_1fr_54px] items-center gap-xs p-sm rounded-sm bg-warning-container/40 border border-warning/40 font-mono text-mono-sm tabular-nums">
+              <span class="text-warning font-bold">W1</span>
+              <span class="text-on-surface-variant">Barra</span>
+              <span class="text-on-surface font-bold">20.0 kg</span>
+              <span class="text-right text-on-surface">10</span>
+            </div>
+            <div class="grid grid-cols-[44px_54px_1fr_54px] items-center gap-xs p-sm rounded-sm bg-surface-container-high border border-outline font-mono text-mono-sm tabular-nums">
+              <span class="text-warning font-bold">W2</span>
+              <span class="text-on-surface-variant">50%</span>
+              <span class="text-on-surface font-bold">50.0 kg</span>
+              <span class="text-right text-on-surface">5</span>
+            </div>
+            <div class="grid grid-cols-[44px_54px_1fr_54px] items-center gap-xs p-sm rounded-sm bg-surface-container-high border border-outline font-mono text-mono-sm tabular-nums">
+              <span class="text-warning font-bold">W3</span>
+              <span class="text-on-surface-variant">70%</span>
+              <span class="text-on-surface font-bold">70.0 kg</span>
+              <span class="text-right text-on-surface">3</span>
+            </div>
+            <div class="grid grid-cols-[44px_54px_1fr_54px] items-center gap-xs p-sm rounded-sm bg-surface-container-high border border-outline font-mono text-mono-sm tabular-nums">
+              <span class="text-warning font-bold">W4</span>
+              <span class="text-on-surface-variant">85%</span>
+              <span class="text-on-surface font-bold">85.0 kg</span>
+              <span class="text-right text-on-surface">2</span>
+            </div>
+            <div class="grid grid-cols-[44px_54px_1fr_54px] items-center gap-xs p-sm rounded-sm bg-surface-container-high border border-outline font-mono text-mono-sm tabular-nums">
+              <span class="text-warning font-bold">W5</span>
+              <span class="text-on-surface-variant">92%</span>
+              <span class="text-on-surface font-bold">92.5 kg</span>
+              <span class="text-right text-on-surface">1</span>
+            </div>
+          </section>
+        </div>
+
+        <!-- PANEL 3: 1RM Y % -->
+        <div role="tabpanel" id="panel-1rm" aria-labelledby="tab-1rm" tabindex="0" hidden class="mt-lg flex flex-col gap-lg">
+          <section class="bg-surface-container border-2 border-outline rounded-sm p-lg grid grid-cols-2 gap-md">
+            <label class="flex flex-col gap-xs">
+              <span class="text-label-sm uppercase text-on-surface-variant" data-design-text-token="label-sm">Peso (kg)</span>
+              <input type="number" value="85" class="w-full h-11 px-md rounded-sm bg-surface-container-high border border-outline text-on-surface font-mono text-mono-md tabular-nums text-center">
+            </label>
+            <label class="flex flex-col gap-xs">
+              <span class="text-label-sm uppercase text-on-surface-variant" data-design-text-token="label-sm">Repeticiones</span>
+              <input type="number" value="6" class="w-full h-11 px-md rounded-sm bg-surface-container-high border border-outline text-on-surface font-mono text-mono-md tabular-nums text-center">
+            </label>
+          </section>
+
+          <section class="grid grid-cols-2 gap-sm">
+            <div class="bg-surface-container border-2 border-primary rounded-sm p-lg flex flex-col gap-xs p5-shadow-black">
+              <span class="text-label-sm uppercase text-on-surface-variant" data-design-text-token="label-sm">1RM Brzycki</span>
+              <span class="font-mono text-mono-lg text-primary tabular-nums" data-design-text-token="mono-lg"><span class="opacity-45">0</span>99.2 kg</span>
+            </div>
+            <div class="bg-surface-container border-2 border-outline rounded-sm p-lg flex flex-col gap-xs">
+              <span class="text-label-sm uppercase text-on-surface-variant" data-design-text-token="label-sm">1RM Epley</span>
+              <span class="font-mono text-mono-lg text-secondary tabular-nums" data-design-text-token="mono-lg">102.0 kg</span>
+            </div>
+          </section>
+
+          <section class="bg-surface-container border-2 border-outline rounded-sm p-lg flex flex-col gap-xs">
+            <h2 class="font-title text-title-md uppercase text-on-surface mb-sm" data-design-text-token="title-md">Tabla de porcentajes (95% – 50%)</h2>
+            <div class="grid grid-cols-3 px-sm pb-xs text-label-sm uppercase text-on-surface-variant">
+              <span>% 1RM</span>
+              <span class="text-center">Peso</span>
+              <span class="text-right">Reps est.</span>
+            </div>
+            <div class="divide-y divide-outline font-mono text-mono-sm tabular-nums">
+              <div class="grid grid-cols-3 py-sm px-sm"><span class="text-primary font-bold">95%</span><span class="text-center text-on-surface">94.2 kg</span><span class="text-right text-on-surface-variant"><span class="opacity-45">0</span>2</span></div>
+              <div class="grid grid-cols-3 py-sm px-sm"><span class="text-primary font-bold">90%</span><span class="text-center text-on-surface">89.3 kg</span><span class="text-right text-on-surface-variant"><span class="opacity-45">0</span>4</span></div>
+              <div class="grid grid-cols-3 py-sm px-sm"><span class="text-on-surface font-bold">85%</span><span class="text-center text-on-surface">84.3 kg</span><span class="text-right text-on-surface-variant"><span class="opacity-45">0</span>6</span></div>
+              <div class="grid grid-cols-3 py-sm px-sm"><span class="text-on-surface font-bold">80%</span><span class="text-center text-on-surface">79.4 kg</span><span class="text-right text-on-surface-variant"><span class="opacity-45">0</span>8</span></div>
+              <div class="grid grid-cols-3 py-sm px-sm"><span class="text-on-surface">75%</span><span class="text-center text-on-surface">74.4 kg</span><span class="text-right text-on-surface-variant">10</span></div>
+              <div class="grid grid-cols-3 py-sm px-sm"><span class="text-on-surface">70%</span><span class="text-center text-on-surface">69.4 kg</span><span class="text-right text-on-surface-variant">12</span></div>
+              <div class="grid grid-cols-3 py-sm px-sm"><span class="text-on-surface-variant">65%</span><span class="text-center text-on-surface">64.5 kg</span><span class="text-right text-on-surface-variant">15</span></div>
+              <div class="grid grid-cols-3 py-sm px-sm"><span class="text-on-surface-variant">60%</span><span class="text-center text-on-surface">59.5 kg</span><span class="text-right text-on-surface-variant">18</span></div>
+              <div class="grid grid-cols-3 py-sm px-sm"><span class="text-on-surface-variant">55%</span><span class="text-center text-on-surface">54.6 kg</span><span class="text-right text-on-surface-variant">22</span></div>
+              <div class="grid grid-cols-3 py-sm px-sm"><span class="text-on-surface-variant">50%</span><span class="text-center text-on-surface">49.6 kg</span><span class="text-right text-on-surface-variant">25+</span></div>
+            </div>
+          </section>
+        </div>
+
+      </div>
+    </main>
+
+    <!-- Fixed 5-Tab Bottom Navigation (64px) -->
+    <nav aria-label="Navegación principal" class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-md z-40 h-16 bg-surface-container-high border-t-2 border-outline grid grid-cols-5 items-center px-xs">
+      <a href="../rutinas/Rutinas.html" class="flex flex-col items-center justify-center gap-xs py-xs text-on-surface-variant hover:text-on-surface">
+        <span class="material-symbols-outlined text-[22px]" aria-hidden="true">fitness_center</span>
+        <span class="text-label-sm uppercase" data-design-text-token="label-sm">Rutinas</span>
+      </a>
+      <a href="../entreno-en-vivo/EntrenoEnVivo.html" class="flex flex-col items-center justify-center gap-xs py-xs text-on-surface-variant hover:text-on-surface">
+        <span class="relative inline-flex">
+          <span class="material-symbols-outlined text-[22px]" aria-hidden="true">play_circle</span>
+          <span data-component-id="badge-dot" data-component-type="badge" data-component-variant="dot" role="status" aria-label="Sesión activa" class="w-2.5 h-2.5 rounded-full bg-success text-success absolute -top-0.5 -right-1 border border-surface-container-high"></span>
+        </span>
+        <span class="text-label-sm uppercase" data-design-text-token="label-sm">Entreno</span>
+      </a>
+      <a href="../ejercicios/Ejercicios.html" class="flex flex-col items-center justify-center gap-xs py-xs text-on-surface-variant hover:text-on-surface">
+        <span class="material-symbols-outlined text-[22px]" aria-hidden="true">list_alt</span>
+        <span class="text-label-sm uppercase" data-design-text-token="label-sm">Ejercicios</span>
+      </a>
+      <a href="../historial-progreso/HistorialProgreso.html" class="flex flex-col items-center justify-center gap-xs py-xs text-on-surface-variant hover:text-on-surface">
+        <span class="material-symbols-outlined text-[22px]" aria-hidden="true">insights</span>
+        <span class="text-label-sm uppercase" data-design-text-token="label-sm">Historial</span>
+      </a>
+      <a href="../ajustes/Ajustes.html" class="flex flex-col items-center justify-center gap-xs py-xs text-on-surface-variant hover:text-on-surface">
+        <span class="material-symbols-outlined text-[22px]" aria-hidden="true">settings</span>
+        <span class="text-label-sm uppercase" data-design-text-token="label-sm">Ajustes</span>
+      </a>
+    </nav>
+
+  </div>
+
+  <script>
+    var barWeight = 20;
+    function switchCalcTab(id, btn) {
+      document.querySelectorAll('.calc-tab').forEach(function(t) {
+        t.setAttribute('aria-selected', 'false');
+        t.className = 'calc-tab min-h-10 px-sm py-xs rounded-sm text-on-surface-variant hover:text-on-surface font-bold uppercase transition-colors duration-tap-feedback';
+        var sp = t.querySelector('span');
+        if (sp) sp.className = 'text-label-sm inline-block';
+      });
+      btn.setAttribute('aria-selected', 'true');
+      btn.className = 'calc-tab min-h-10 px-sm py-xs rounded-sm bg-primary text-on-primary -skew-x-[3deg] font-bold uppercase transition-colors duration-tap-feedback';
+      var activeSp = btn.querySelector('span');
+      if (activeSp) activeSp.className = 'text-label-sm inline-block skew-x-[3deg]';
+      ['discos', 'calentar', '1rm'].forEach(function(p) {
+        document.getElementById('panel-' + p).hidden = (p !== id);
+      });
+    }
+    function setBarWeight(w, btn) {
+      barWeight = w;
+      document.querySelectorAll('.bar-btn').forEach(function(b) {
+        b.className = 'bar-btn min-h-10 rounded-sm bg-surface-container-high border border-outline text-on-surface-variant font-mono text-mono-sm';
+      });
+      btn.className = 'bar-btn min-h-10 rounded-sm bg-primary text-on-primary font-mono text-mono-sm font-bold';
+      renderPlates();
+    }
+    function stepTargetWeight(delta) {
+      var input = document.getElementById('plate-target');
+      input.value = Math.max(barWeight, (parseFloat(input.value) || 0) + delta);
+      renderPlates();
+    }
+    function renderPlates() {
+      var target = parseFloat(document.getElementById('plate-target').value) || 0;
+      var perSide = Math.max(0, (target - barWeight) / 2);
+      document.getElementById('per-side-total').textContent = perSide.toFixed(1) + ' kg / lado';
+      var inventory = [25, 20, 15, 10, 5, 2.5, 1.25];
+      var rem = perSide;
+      var visual = document.getElementById('visual-plates');
+      var breakdown = document.getElementById('plates-breakdown');
+      visual.innerHTML = '';
+      breakdown.innerHTML = '';
+      var counts = {};
+      inventory.forEach(function(p) {
+        while (rem >= p - 0.001) {
+          counts[p] = (counts[p] || 0) + 1;
+          rem -= p;
+          var el = document.createElement('div');
+          var hClass = p >= 20 ? 'h-24 w-6 bg-primary text-on-primary' : (p >= 15 ? 'h-20 w-5 bg-secondary text-on-secondary' : (p >= 10 ? 'h-16 w-4 bg-superset text-on-superset' : 'h-14 w-4 bg-success text-on-success'));
+          el.className = hClass + ' rounded-sm font-mono text-mono-sm font-bold flex items-center justify-center';
+          el.textContent = p;
+          visual.appendChild(el);
+        }
+      });
+      Object.keys(counts).forEach(function(k) {
+        var pill = document.createElement('span');
+        pill.className = 'px-md py-xs rounded-sm bg-surface-container-high border border-outline text-on-surface font-mono text-mono-sm tabular-nums';
+        pill.textContent = counts[k] + ' × ' + k + ' kg';
+        breakdown.appendChild(pill);
+      });
+    }
+  </script>
+
+
+</body></html>
