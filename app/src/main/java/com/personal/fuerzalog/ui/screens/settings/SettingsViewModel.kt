@@ -6,6 +6,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import com.personal.fuerzalog.data.repository.GymRepository
+import com.personal.fuerzalog.domain.model.AppThemeMode
 import com.personal.fuerzalog.domain.model.PlateInventoryItem
 import com.personal.fuerzalog.domain.model.UserSettingsData
 import com.personal.fuerzalog.domain.model.UserSex
@@ -36,6 +37,12 @@ class SettingsViewModel(
     fun updateUnit(unit: WeightUnit) {
         viewModelScope.launch {
             repo.updateUnit(unit)
+        }
+    }
+
+    fun updateThemeMode(mode: AppThemeMode) {
+        viewModelScope.launch {
+            repo.updateThemeMode(mode)
         }
     }
 

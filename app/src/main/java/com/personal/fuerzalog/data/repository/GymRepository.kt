@@ -15,6 +15,7 @@ import com.personal.fuerzalog.data.local.entity.WorkoutSetEntity
 import com.personal.fuerzalog.data.local.entity.WorkoutWithSets
 import com.personal.fuerzalog.data.local.preferences.RestTimerPrefData
 import com.personal.fuerzalog.data.local.preferences.UserPreferences
+import com.personal.fuerzalog.domain.model.AppThemeMode
 import com.personal.fuerzalog.domain.model.PlateInventoryItem
 import com.personal.fuerzalog.domain.model.UserSettingsData
 import com.personal.fuerzalog.domain.model.UserSex
@@ -149,6 +150,7 @@ class GymRepository(
     suspend fun updateShowRpe(enabled: Boolean) = preferences.updateShowRpe(enabled)
     suspend fun updateBodyWeightKg(weightKg: Double) = preferences.updateBodyWeightKg(weightKg)
     suspend fun updateUserSex(sex: UserSex) = preferences.updateUserSex(sex)
+    suspend fun updateThemeMode(mode: AppThemeMode) = preferences.updateThemeMode(mode)
     suspend fun updatePlateInventory(items: List<PlateInventoryItem>) = preferences.updatePlateInventory(items)
     suspend fun saveRestTimerState(
         isRunning: Boolean,

@@ -5,6 +5,7 @@ import android.os.SystemClock
 import android.view.WindowManager
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -21,17 +22,18 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
+import androidx.compose.material.icons.rounded.Bolt
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.DeleteOutline
 import androidx.compose.material.icons.rounded.EmojiEvents
 import androidx.compose.material.icons.rounded.FitnessCenter
+import androidx.compose.material.icons.rounded.Flag
 import androidx.compose.material.icons.rounded.LocalFireDepartment
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.PushPin
@@ -43,7 +45,6 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
@@ -69,6 +70,7 @@ import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
@@ -77,26 +79,21 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.personal.fuerzalog.domain.model.WeightUnit
+import com.personal.fuerzalog.domain.progression.StrengthCalculations
+import com.personal.fuerzalog.ui.components.PersonaCtaButton
+import com.personal.fuerzalog.ui.components.PersonaHeaderBadge
+import com.personal.fuerzalog.ui.components.PersonaPrBanner
 import com.personal.fuerzalog.ui.components.PlateCalculatorBottomSheet
 import com.personal.fuerzalog.ui.components.SectionCard
 import com.personal.fuerzalog.ui.components.SetTypeBadge
-import com.personal.fuerzalog.ui.components.StatPill
 import com.personal.fuerzalog.ui.components.WarmupCalculatorBottomSheet
 import com.personal.fuerzalog.ui.components.formatDuration
 import com.personal.fuerzalog.ui.components.formatNumberClean
 import com.personal.fuerzalog.ui.components.formatWeight
+import com.personal.fuerzalog.ui.components.hardShadow
+import com.personal.fuerzalog.ui.components.subtleHalftoneHeader
 import com.personal.fuerzalog.ui.screens.routines.ExercisePickerSheet
-import com.personal.fuerzalog.ui.theme.AccentAmber
-import com.personal.fuerzalog.ui.theme.AccentCyan
-import com.personal.fuerzalog.ui.theme.AccentGreen
-import com.personal.fuerzalog.ui.theme.AccentRed
-import com.personal.fuerzalog.ui.theme.BgDeep
-import com.personal.fuerzalog.ui.theme.BorderSubtle
-import com.personal.fuerzalog.ui.theme.SurfaceCard
-import com.personal.fuerzalog.ui.theme.SurfaceElevated
-import com.personal.fuerzalog.ui.theme.TextMuted
-import com.personal.fuerzalog.ui.theme.TextPrimary
-import com.personal.fuerzalog.ui.theme.TextSecondary
+import com.personal.fuerzalog.ui.theme.LocalPersonaPalette
 import com.personal.fuerzalog.ui.theme.supersetColor
 import kotlinx.coroutines.delay
 
@@ -106,6 +103,7 @@ fun WorkoutScreen(
     onWorkoutFinished: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
+    val palette = LocalPersonaPalette.current
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val context = LocalContext.current
     val view = LocalView.current
@@ -149,6 +147,32 @@ fun WorkoutScreen(
         }
     }
 
+    // Estado local para disparar el banner "¡NUEVO PR!" cuando aumenta state.prCount
+    var lastPrCount by remember(state.isActive, state.startedAtMs) { mutableIntStateOf(state.prCount) }
+    var prBannerVisible by remember(state.isActive, state.startedAtMs) { mutableStateOf(false) }
+    var prBannerExercise by remember(state.isActive, state.startedAtMs) { mutableStateOf("") }
+    var prBannerWeightReps by remember(state.isActive, state.startedAtMs) { mutableStateOf("") }
+    var prBanner1Rm by remember(state.isActive, state.startedAtMs) { mutableStateOf("") }
+
+    LaunchedEffect(state.prCount) {
+        if (state.prCount > lastPrCount) {
+            val latestPr = state.exercises
+                .flatMap { ex -> ex.sets.filter { it.isCompleted && it.isPr }.map { ex.exercise.name to it } }
+                .maxByOrNull { (_, s) -> StrengthCalculations.estimate1RmEpley(s.weightKg, s.reps) }
+            if (latestPr != null) {
+                val (exName, set) = latestPr
+                val est1Rm = StrengthCalculations.estimate1RmEpley(set.weightKg, set.reps)
+                prBannerExercise = exName
+                prBannerWeightReps = "${formatWeight(set.weightKg, state.settings.unit)} × ${set.reps}"
+                prBanner1Rm = formatNumberClean(state.settings.unit.kgToDisplay(est1Rm))
+                prBannerVisible = true
+            }
+        } else if (state.prCount == 0) {
+            prBannerVisible = false
+        }
+        lastPrCount = state.prCount
+    }
+
     var showExercisePicker by remember { mutableStateOf(false) }
     var showDiscardDialog by remember { mutableStateOf(false) }
     var plateSheetExerciseIdx by remember { mutableStateOf<Int?>(null) }
@@ -169,11 +193,12 @@ fun WorkoutScreen(
 
     Scaffold(
         modifier = modifier.fillMaxSize(),
-        containerColor = BgDeep
+        containerColor = palette.background
     ) { innerPadding ->
         Column(
             modifier = Modifier
                 .fillMaxSize()
+                .background(palette.background)
                 .padding(innerPadding)
         ) {
             if (showTimerBanner) {
@@ -189,77 +214,89 @@ fun WorkoutScreen(
 
             LazyColumn(
                 modifier = Modifier.fillMaxSize(),
-                contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 96.dp),
+                contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 112.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
+                item(key = "pr_banner") {
+                    PersonaPrBanner(
+                        visible = prBannerVisible,
+                        exerciseName = prBannerExercise,
+                        weightRepsLabel = prBannerWeightReps,
+                        estimated1RmLabel = prBanner1Rm,
+                        onDismiss = { prBannerVisible = false }
+                    )
+                }
+
                 item(key = "workout_header") {
-                    SectionCard {
+                    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                         Row(
-                            modifier = Modifier.fillMaxWidth(),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .subtleHalftoneHeader(dotColor = palette.textPrimary, alpha = 0.045f),
                             horizontalArrangement = Arrangement.SpaceBetween,
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Column(modifier = Modifier.weight(1f)) {
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                                modifier = Modifier.weight(1f)
+                            ) {
+                                PersonaHeaderBadge(
+                                    text = "ENTRENO",
+                                    showDot = true,
+                                    dotColor = palette.secondaryGold
+                                )
                                 Text(
-                                    text = state.routineName,
-                                    style = MaterialTheme.typography.titleLarge,
-                                    color = TextPrimary,
+                                    text = state.routineName.uppercase(),
+                                    color = palette.textPrimary,
+                                    fontSize = 13.sp,
+                                    fontWeight = FontWeight.Black,
                                     maxLines = 1,
                                     overflow = TextOverflow.Ellipsis
                                 )
-                                Text(
-                                    text = "En curso",
-                                    style = MaterialTheme.typography.labelSmall,
-                                    color = AccentGreen
-                                )
                             }
-                            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                                TextButton(onClick = { showDiscardDialog = true }) {
-                                    Text("Descartar", color = AccentRed)
-                                }
-                                Button(
-                                    onClick = { viewModel.finishWorkout(context, onWorkoutFinished) },
-                                    colors = ButtonDefaults.buttonColors(
-                                        containerColor = AccentGreen,
-                                        contentColor = Color(0xFF052210)
-                                    ),
-                                    shape = RoundedCornerShape(10.dp),
-                                    contentPadding = PaddingValues(horizontal = 14.dp, vertical = 8.dp)
-                                ) {
-                                    Text("Finalizar", fontWeight = FontWeight.Bold)
-                                }
+                            TextButton(
+                                onClick = { showDiscardDialog = true },
+                                contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp)
+                            ) {
+                                Text(
+                                    text = "DESCARTAR",
+                                    color = palette.error,
+                                    fontSize = 11.sp,
+                                    fontWeight = FontWeight.Black,
+                                    letterSpacing = 0.5.sp
+                                )
                             }
                         }
 
-                        Spacer(modifier = Modifier.height(10.dp))
                         Row(
                             modifier = Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
-                            StatPill(
-                                label = "Tiempo",
+                            PersonaStatTile(
+                                label = "DURACIÓN",
                                 value = formatDuration(elapsedSeconds),
-                                accentColor = AccentCyan,
+                                valueColor = palette.textPrimary,
                                 modifier = Modifier.weight(1f)
                             )
-                            StatPill(
-                                label = "Volumen",
+                            PersonaStatTile(
+                                label = "VOLUMEN",
                                 value = formatWeight(state.totalVolumeKg, state.settings.unit),
-                                accentColor = TextPrimary,
-                                modifier = Modifier.weight(1f)
+                                valueColor = palette.textPrimary,
+                                modifier = Modifier.weight(1.1f)
                             )
-                            StatPill(
-                                label = "Series",
+                            PersonaStatTile(
+                                label = "SERIES",
                                 value = state.completedSetsCount.toString(),
-                                accentColor = AccentGreen,
-                                modifier = Modifier.weight(0.7f)
+                                valueColor = palette.success,
+                                modifier = Modifier.weight(0.75f)
                             )
                             if (state.prCount > 0) {
-                                StatPill(
-                                    label = "PRs",
-                                    value = state.prCount.toString(),
-                                    accentColor = AccentAmber,
-                                    modifier = Modifier.weight(0.6f)
+                                PersonaStatTile(
+                                    label = "RÉCORDS",
+                                    value = "${state.prCount} PR",
+                                    valueColor = palette.secondaryGold,
+                                    modifier = Modifier.weight(0.8f)
                                 )
                             }
                         }
@@ -293,37 +330,72 @@ fun WorkoutScreen(
                         onClick = { showExercisePicker = true },
                         modifier = Modifier
                             .fillMaxWidth()
-                            .height(48.dp),
-                        shape = RoundedCornerShape(14.dp),
-                        border = BorderStroke(1.dp, AccentCyan.copy(alpha = 0.5f))
+                            .height(46.dp),
+                        shape = RoundedCornerShape(4.dp),
+                        border = BorderStroke(1.dp, palette.primary.copy(alpha = 0.7f)),
+                        colors = ButtonDefaults.outlinedButtonColors(
+                            containerColor = palette.card,
+                            contentColor = palette.primary
+                        )
                     ) {
                         Icon(
                             Icons.Rounded.Add,
                             contentDescription = null,
-                            tint = AccentCyan,
-                            modifier = Modifier.size(20.dp)
+                            tint = palette.primary,
+                            modifier = Modifier.size(18.dp)
                         )
                         Spacer(modifier = Modifier.width(6.dp))
-                        Text("Agregar ejercicio", color = AccentCyan, fontWeight = FontWeight.SemiBold)
+                        Text(
+                            text = "AGREGAR EJERCICIO",
+                            color = palette.primary,
+                            fontWeight = FontWeight.Black,
+                            fontSize = 13.sp,
+                            letterSpacing = 0.6.sp
+                        )
                     }
                 }
 
                 item(key = "workout_notes") {
-                    SectionCard {
-                        OutlinedTextField(
-                            value = state.notes,
-                            onValueChange = viewModel::updateWorkoutNotes,
-                            label = { Text("Notas del entrenamiento") },
-                            placeholder = { Text("Sensaciones, energía, ajustes para la próxima...") },
-                            minLines = 2,
-                            maxLines = 4,
-                            colors = OutlinedTextFieldDefaults.colors(
-                                focusedBorderColor = AccentCyan,
-                                unfocusedBorderColor = BorderSubtle,
-                                focusedLabelColor = AccentCyan,
-                                cursorColor = AccentCyan
-                            ),
-                            modifier = Modifier.fillMaxWidth()
+                    Surface(
+                        shape = RoundedCornerShape(4.dp),
+                        color = palette.card,
+                        border = BorderStroke(1.dp, palette.border),
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Column(modifier = Modifier.padding(12.dp)) {
+                            OutlinedTextField(
+                                value = state.notes,
+                                onValueChange = viewModel::updateWorkoutNotes,
+                                label = { Text("Notas del entrenamiento") },
+                                placeholder = { Text("Sensaciones, energía, ajustes para la próxima...") },
+                                minLines = 2,
+                                maxLines = 4,
+                                shape = RoundedCornerShape(4.dp),
+                                colors = OutlinedTextFieldDefaults.colors(
+                                    focusedBorderColor = palette.primary,
+                                    unfocusedBorderColor = palette.border,
+                                    focusedLabelColor = palette.primary,
+                                    cursorColor = palette.primary,
+                                    focusedTextColor = palette.textPrimary,
+                                    unfocusedTextColor = palette.textPrimary
+                                ),
+                                modifier = Modifier.fillMaxWidth()
+                            )
+                        }
+                    }
+                }
+
+                item(key = "finish_workout_cta") {
+                    Box(modifier = Modifier.padding(top = 6.dp, bottom = 6.dp)) {
+                        PersonaCtaButton(
+                            text = "FINALIZAR ENTRENO",
+                            onClick = { viewModel.finishWorkout(context, onWorkoutFinished) },
+                            icon = Icons.Rounded.Flag,
+                            containerColor = palette.primary,
+                            contentColor = palette.onPrimary,
+                            shadowColor = palette.secondaryGold,
+                            skewDegrees = -1.5f,
+                            height = 54.dp
                         )
                     }
                 }
@@ -388,10 +460,17 @@ fun WorkoutScreen(
     if (showDiscardDialog) {
         AlertDialog(
             onDismissRequest = { showDiscardDialog = false },
-            containerColor = SurfaceCard,
-            titleContentColor = TextPrimary,
-            textContentColor = TextSecondary,
-            title = { Text("Descartar entreno") },
+            containerColor = palette.card,
+            titleContentColor = palette.textPrimary,
+            textContentColor = palette.textSecondary,
+            shape = RoundedCornerShape(4.dp),
+            title = {
+                Text(
+                    text = "DESCARTAR ENTRENO",
+                    fontWeight = FontWeight.Black,
+                    letterSpacing = 0.5.sp
+                )
+            },
             text = { Text("¿Seguro que deseas descartar esta sesión? Las series no guardadas se perderán.") },
             confirmButton = {
                 Button(
@@ -399,20 +478,60 @@ fun WorkoutScreen(
                         showDiscardDialog = false
                         viewModel.discardWorkout(context)
                     },
+                    shape = RoundedCornerShape(4.dp),
                     colors = ButtonDefaults.buttonColors(
-                        containerColor = AccentRed,
+                        containerColor = palette.error,
                         contentColor = Color.White
                     )
                 ) {
-                    Text("Descartar")
+                    Text("DESCARTAR", fontWeight = FontWeight.Black)
                 }
             },
             dismissButton = {
                 TextButton(onClick = { showDiscardDialog = false }) {
-                    Text("Seguir entrenando", color = TextSecondary)
+                    Text("SEGUIR ENTRENANDO", color = palette.textSecondary, fontWeight = FontWeight.Bold)
                 }
             }
         )
+    }
+}
+
+@Composable
+private fun PersonaStatTile(
+    label: String,
+    value: String,
+    valueColor: Color,
+    modifier: Modifier = Modifier
+) {
+    val palette = LocalPersonaPalette.current
+    Surface(
+        shape = RoundedCornerShape(4.dp),
+        color = palette.card,
+        border = BorderStroke(1.dp, palette.border),
+        modifier = modifier
+    ) {
+        Column(
+            modifier = Modifier.padding(horizontal = 10.dp, vertical = 9.dp),
+            verticalArrangement = Arrangement.spacedBy(2.dp)
+        ) {
+            Text(
+                text = label,
+                color = palette.textSecondary,
+                fontSize = 10.sp,
+                fontWeight = FontWeight.Bold,
+                letterSpacing = 0.6.sp,
+                maxLines = 1
+            )
+            Text(
+                text = value,
+                color = valueColor,
+                fontSize = 15.sp,
+                fontWeight = FontWeight.Black,
+                fontFamily = FontFamily.Monospace,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+        }
     }
 }
 
@@ -423,63 +542,69 @@ private fun EmptyWorkoutState(
     onStartRoutine: (com.personal.fuerzalog.data.local.entity.RoutineWithExercises) -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val palette = LocalPersonaPalette.current
     LazyColumn(
         modifier = modifier
             .fillMaxSize()
-            .background(BgDeep),
-        contentPadding = PaddingValues(16.dp),
+            .background(palette.background),
+        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 112.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         item(key = "hero") {
-            SectionCard {
+            Surface(
+                shape = RoundedCornerShape(4.dp),
+                color = palette.card,
+                border = BorderStroke(1.dp, palette.border),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .hardShadow(palette.primary, 4.dp, 4.dp, 4.dp)
+            ) {
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(vertical = 14.dp),
+                        .padding(horizontal = 18.dp, vertical = 22.dp),
                     horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.spacedBy(10.dp)
+                    verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
                     Box(
                         modifier = Modifier
-                            .size(56.dp)
-                            .clip(CircleShape)
-                            .background(AccentCyan.copy(alpha = 0.16f)),
+                            .size(54.dp)
+                            .clip(RoundedCornerShape(4.dp))
+                            .background(palette.primary.copy(alpha = 0.16f))
+                            .border(1.dp, palette.primary, RoundedCornerShape(4.dp)),
                         contentAlignment = Alignment.Center
                     ) {
                         Icon(
                             imageVector = Icons.Rounded.FitnessCenter,
                             contentDescription = null,
-                            tint = AccentCyan,
+                            tint = palette.primary,
                             modifier = Modifier.size(28.dp)
                         )
                     }
                     Text(
-                        text = "Listo para entrenar",
-                        style = MaterialTheme.typography.headlineMedium,
-                        color = TextPrimary
+                        text = "LISTO PARA ENTRENAR",
+                        color = palette.textPrimary,
+                        fontSize = 20.sp,
+                        fontWeight = FontWeight.Black,
+                        letterSpacing = 0.8.sp
                     )
                     Text(
                         text = "Inicia un entreno vacío o elige una de tus rutinas guardadas.",
                         style = MaterialTheme.typography.bodySmall,
-                        color = TextSecondary,
+                        color = palette.textSecondary,
                         textAlign = TextAlign.Center
                     )
-                    Spacer(modifier = Modifier.height(4.dp))
-                    Button(
+                    Spacer(modifier = Modifier.height(2.dp))
+                    PersonaCtaButton(
+                        text = "INICIAR ENTRENO VACÍO",
                         onClick = onStartEmpty,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(50.dp),
-                        shape = RoundedCornerShape(14.dp),
-                        colors = ButtonDefaults.buttonColors(
-                            containerColor = AccentGreen,
-                            contentColor = Color(0xFF052210)
-                        )
-                    ) {
-                        Icon(Icons.Rounded.PlayArrow, contentDescription = null)
-                        Spacer(modifier = Modifier.width(6.dp))
-                        Text("Iniciar entreno vacío", fontWeight = FontWeight.Bold)
-                    }
+                        icon = Icons.Rounded.Bolt,
+                        containerColor = palette.primary,
+                        contentColor = palette.onPrimary,
+                        shadowColor = palette.secondaryGold,
+                        skewDegrees = -1.5f,
+                        height = 50.dp
+                    )
                 }
             }
         }
@@ -487,10 +612,12 @@ private fun EmptyWorkoutState(
         if (routines.isNotEmpty()) {
             item(key = "pick_header") {
                 Text(
-                    text = "O elige una rutina",
-                    style = MaterialTheme.typography.titleMedium,
-                    color = TextPrimary,
-                    modifier = Modifier.padding(top = 4.dp)
+                    text = "O ELIGE UNA RUTINA",
+                    color = palette.textPrimary,
+                    fontSize = 14.sp,
+                    fontWeight = FontWeight.Black,
+                    letterSpacing = 0.8.sp,
+                    modifier = Modifier.padding(top = 6.dp)
                 )
             }
             items(
@@ -498,9 +625,9 @@ private fun EmptyWorkoutState(
                 key = { it.routine.id }
             ) { routine ->
                 Surface(
-                    shape = RoundedCornerShape(14.dp),
-                    color = SurfaceCard,
-                    border = BorderStroke(1.dp, BorderSubtle),
+                    shape = RoundedCornerShape(4.dp),
+                    color = palette.card,
+                    border = BorderStroke(1.dp, palette.border),
                     modifier = Modifier
                         .fillMaxWidth()
                         .clickable { onStartRoutine(routine) }
@@ -514,21 +641,31 @@ private fun EmptyWorkoutState(
                     ) {
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
-                                text = routine.routine.name,
-                                style = MaterialTheme.typography.titleSmall,
-                                color = TextPrimary
+                                text = routine.routine.name.uppercase(),
+                                color = palette.textPrimary,
+                                fontSize = 14.sp,
+                                fontWeight = FontWeight.Black
                             )
                             Text(
                                 text = "${routine.routine.folder} · ${routine.exercises.size} ejercicios",
                                 style = MaterialTheme.typography.labelSmall,
-                                color = TextSecondary
+                                color = palette.textSecondary
                             )
                         }
-                        Icon(
-                            imageVector = Icons.Rounded.PlayArrow,
-                            contentDescription = "Iniciar",
-                            tint = AccentCyan
-                        )
+                        Box(
+                            modifier = Modifier
+                                .size(34.dp)
+                                .clip(RoundedCornerShape(4.dp))
+                                .background(palette.primary),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Icon(
+                                imageVector = Icons.Rounded.PlayArrow,
+                                contentDescription = "Iniciar",
+                                tint = palette.onPrimary,
+                                modifier = Modifier.size(20.dp)
+                            )
+                        }
                     }
                 }
             }
@@ -545,16 +682,20 @@ private fun RestTimerBanner(
     onPlus30: () -> Unit,
     onCancel: () -> Unit
 ) {
+    val palette = LocalPersonaPalette.current
     Surface(
-        color = SurfaceElevated,
-        tonalElevation = 4.dp,
-        modifier = Modifier.fillMaxWidth()
+        color = palette.card,
+        border = BorderStroke(1.5.dp, palette.primary),
+        shape = RoundedCornerShape(4.dp),
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 16.dp, vertical = 8.dp)
     ) {
         Column(modifier = Modifier.fillMaxWidth()) {
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 14.dp, vertical = 10.dp),
+                    .padding(horizontal = 12.dp, vertical = 10.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
@@ -566,21 +707,36 @@ private fun RestTimerBanner(
                     Icon(
                         imageVector = Icons.Rounded.Timer,
                         contentDescription = null,
-                        tint = AccentCyan,
-                        modifier = Modifier.size(20.dp)
+                        tint = palette.primary,
+                        modifier = Modifier.size(22.dp)
                     )
                     Column {
-                        Text(
-                            text = formatDuration(remainingSeconds),
-                            style = MaterialTheme.typography.titleMedium,
-                            color = AccentCyan,
-                            fontWeight = FontWeight.Bold
-                        )
+                        // Tiempo grande 100% horizontal para lectura inmediata en el gym
+                        Row(
+                            verticalAlignment = Alignment.Bottom,
+                            horizontalArrangement = Arrangement.spacedBy(6.dp)
+                        ) {
+                            Text(
+                                text = formatDuration(remainingSeconds),
+                                color = palette.textPrimary,
+                                fontSize = 26.sp,
+                                fontWeight = FontWeight.Black,
+                                fontFamily = FontFamily.Monospace
+                            )
+                            Text(
+                                text = "DESCANSO",
+                                color = palette.textSecondary,
+                                fontSize = 10.sp,
+                                fontWeight = FontWeight.Bold,
+                                letterSpacing = 0.6.sp,
+                                modifier = Modifier.padding(bottom = 5.dp)
+                            )
+                        }
                         if (exerciseName.isNotBlank()) {
                             Text(
                                 text = exerciseName,
                                 style = MaterialTheme.typography.labelSmall,
-                                color = TextSecondary,
+                                color = palette.textSecondary,
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis
                             )
@@ -590,38 +746,69 @@ private fun RestTimerBanner(
 
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(4.dp)
+                    horizontalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
-                    TextButton(
-                        onClick = onMinus15,
-                        contentPadding = PaddingValues(horizontal = 8.dp)
+                    Surface(
+                        shape = RoundedCornerShape(4.dp),
+                        color = palette.elevated,
+                        border = BorderStroke(1.dp, palette.border),
+                        modifier = Modifier.clickable(onClick = onMinus15)
                     ) {
-                        Text("-15s", color = TextPrimary, fontWeight = FontWeight.SemiBold)
-                    }
-                    TextButton(
-                        onClick = onPlus30,
-                        contentPadding = PaddingValues(horizontal = 8.dp)
-                    ) {
-                        Text("+30s", color = AccentCyan, fontWeight = FontWeight.SemiBold)
-                    }
-                    IconButton(onClick = onCancel, modifier = Modifier.size(32.dp)) {
-                        Icon(
-                            Icons.Rounded.Close,
-                            contentDescription = "Cancelar descanso",
-                            tint = AccentRed,
-                            modifier = Modifier.size(18.dp)
+                        Text(
+                            text = "-15s",
+                            color = palette.textPrimary,
+                            fontSize = 12.sp,
+                            fontWeight = FontWeight.Black,
+                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 6.dp)
                         )
+                    }
+                    Surface(
+                        shape = RoundedCornerShape(4.dp),
+                        color = palette.elevated,
+                        border = BorderStroke(1.dp, palette.border),
+                        modifier = Modifier.clickable(onClick = onPlus30)
+                    ) {
+                        Text(
+                            text = "+30s",
+                            color = palette.primary,
+                            fontSize = 12.sp,
+                            fontWeight = FontWeight.Black,
+                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 6.dp)
+                        )
+                    }
+                    Surface(
+                        shape = RoundedCornerShape(4.dp),
+                        color = palette.elevated,
+                        border = BorderStroke(1.dp, palette.border),
+                        modifier = Modifier
+                            .size(30.dp)
+                            .clickable(onClick = onCancel)
+                    ) {
+                        Box(contentAlignment = Alignment.Center) {
+                            Icon(
+                                Icons.Rounded.Close,
+                                contentDescription = "Cancelar descanso",
+                                tint = palette.textSecondary,
+                                modifier = Modifier.size(16.dp)
+                            )
+                        }
                     }
                 }
             }
-            LinearProgressIndicator(
-                progress = { progress.coerceIn(0f, 1f) },
+            // Barra de progreso angular (esquinas rectas)
+            Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(3.dp),
-                color = AccentCyan,
-                trackColor = BorderSubtle
-            )
+                    .height(4.dp)
+                    .background(palette.elevated)
+            ) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth(progress.coerceIn(0f, 1f))
+                        .height(4.dp)
+                        .background(palette.primary)
+                )
+            }
         }
     }
 }
@@ -643,11 +830,12 @@ private fun LiveExerciseCard(
     onRpeChange: (Int, Double?) -> Unit,
     onToggleComplete: (Int) -> Unit
 ) {
-    val ssColor = supersetColor(item.supersetGroup)
+    val palette = LocalPersonaPalette.current
+    val ssColor = supersetColor(item.supersetGroup).takeIf { it != Color.Transparent }
     var noteText by remember(item.id) { mutableStateOf(item.pinnedNote) }
 
     SectionCard(
-        borderColor = ssColor?.copy(alpha = 0.75f) ?: BorderSubtle
+        borderColor = ssColor?.copy(alpha = 0.85f) ?: palette.border
     ) {
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -658,7 +846,7 @@ private fun LiveExerciseCard(
                     modifier = Modifier
                         .width(4.dp)
                         .height(36.dp)
-                        .clip(RoundedCornerShape(4.dp))
+                        .clip(RoundedCornerShape(2.dp))
                         .background(ssColor)
                 )
                 Spacer(modifier = Modifier.width(8.dp))
@@ -666,43 +854,46 @@ private fun LiveExerciseCard(
             Column(modifier = Modifier.weight(1f)) {
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
+                    if (ssColor != null && item.supersetGroup != null) {
+                        Box(
+                            modifier = Modifier
+                                .background(ssColor, RoundedCornerShape(2.dp))
+                                .padding(horizontal = 6.dp, vertical = 2.dp)
+                        ) {
+                            Text(
+                                text = "SUPERSERIE S${item.supersetGroup}",
+                                color = Color.Black,
+                                fontSize = 9.sp,
+                                fontWeight = FontWeight.Black,
+                                letterSpacing = 0.5.sp
+                            )
+                        }
+                    }
                     Text(
-                        text = item.exercise.name,
-                        style = MaterialTheme.typography.titleMedium,
-                        color = TextPrimary,
+                        text = item.exercise.name.uppercase(),
+                        color = palette.textPrimary,
+                        fontSize = 15.sp,
+                        fontWeight = FontWeight.Black,
+                        letterSpacing = 0.4.sp,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                         modifier = Modifier.weight(1f, fill = false)
                     )
-                    if (ssColor != null && item.supersetGroup != null) {
-                        Box(
-                            modifier = Modifier
-                                .clip(RoundedCornerShape(6.dp))
-                                .background(ssColor.copy(alpha = 0.2f))
-                                .padding(horizontal = 6.dp, vertical = 2.dp)
-                        ) {
-                            Text(
-                                text = "S${item.supersetGroup}",
-                                color = ssColor,
-                                fontSize = 10.sp,
-                                fontWeight = FontWeight.Bold
-                            )
-                        }
-                    }
                 }
+                Spacer(modifier = Modifier.height(2.dp))
                 Text(
                     text = "Rango: ${item.targetRepsMin}–${item.targetRepsMax} reps · Descanso: ${item.restSeconds}s",
                     style = MaterialTheme.typography.labelSmall,
-                    color = TextSecondary
+                    color = palette.textSecondary
                 )
             }
             IconButton(onClick = onRemoveExercise, modifier = Modifier.size(32.dp)) {
                 Icon(
                     Icons.Rounded.DeleteOutline,
                     contentDescription = "Quitar ejercicio",
-                    tint = TextMuted,
+                    tint = palette.textSecondary.copy(alpha = 0.72f),
                     modifier = Modifier.size(18.dp)
                 )
             }
@@ -714,8 +905,9 @@ private fun LiveExerciseCard(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .clip(RoundedCornerShape(10.dp))
-                .background(SurfaceElevated)
+                .clip(RoundedCornerShape(4.dp))
+                .background(palette.elevated)
+                .border(1.dp, palette.border, RoundedCornerShape(4.dp))
                 .padding(horizontal = 10.dp, vertical = 8.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(8.dp)
@@ -723,7 +915,7 @@ private fun LiveExerciseCard(
             Icon(
                 imageVector = Icons.Rounded.PushPin,
                 contentDescription = null,
-                tint = AccentAmber,
+                tint = palette.primary,
                 modifier = Modifier.size(14.dp)
             )
             BasicTextField(
@@ -733,13 +925,13 @@ private fun LiveExerciseCard(
                     onPinnedNoteChange(it)
                 },
                 singleLine = true,
-                textStyle = TextStyle(color = TextPrimary, fontSize = 12.sp),
-                cursorBrush = SolidColor(AccentCyan),
+                textStyle = TextStyle(color = palette.textPrimary, fontSize = 12.sp),
+                cursorBrush = SolidColor(palette.primary),
                 decorationBox = { inner ->
                     if (noteText.isEmpty()) {
                         Text(
                             text = "Nota fija (ej. asiento en 4, agarre cerrado)...",
-                            color = TextMuted,
+                            color = palette.textSecondary.copy(alpha = 0.65f),
                             fontSize = 12.sp
                         )
                     }
@@ -749,37 +941,38 @@ private fun LiveExerciseCard(
             )
         }
 
-        // Sugerencia de sobrecarga progresiva
+        // Chip de sugerencia de sobrecarga progresiva en secondaryGold con texto negro en negrita
         val suggestion = item.overloadSuggestion
         if (suggestion != null) {
             Spacer(modifier = Modifier.height(8.dp))
             Row(
                 modifier = Modifier
-                    .fillMaxWidth()
-                    .clip(RoundedCornerShape(10.dp))
-                    .background(AccentCyan.copy(alpha = 0.1f))
-                    .padding(horizontal = 10.dp, vertical = 8.dp),
+                    .clip(RoundedCornerShape(4.dp))
+                    .background(palette.secondaryGold)
+                    .border(1.dp, Color.Black, RoundedCornerShape(4.dp))
+                    .padding(horizontal = 10.dp, vertical = 6.dp),
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                horizontalArrangement = Arrangement.spacedBy(6.dp)
             ) {
                 Icon(
                     imageVector = Icons.Rounded.TrendingUp,
                     contentDescription = null,
-                    tint = AccentCyan,
-                    modifier = Modifier.size(16.dp)
+                    tint = Color.Black,
+                    modifier = Modifier.size(15.dp)
                 )
                 Text(
-                    text = "Objetivo: ${formatWeight(suggestion.suggestedWeightKg, unit)} × ${suggestion.suggestedReps} — ${suggestion.reason}",
-                    style = MaterialTheme.typography.labelSmall,
-                    color = AccentCyan,
-                    lineHeight = 15.sp
+                    text = "SUBIR A ${formatWeight(suggestion.suggestedWeightKg, unit).uppercase()} × ${suggestion.suggestedReps}",
+                    color = Color.Black,
+                    fontSize = 11.sp,
+                    fontWeight = FontWeight.Black,
+                    letterSpacing = 0.4.sp
                 )
             }
         }
 
         Spacer(modifier = Modifier.height(10.dp))
 
-        // Encabezados de tabla
+        // Encabezados de tabla 100% rectos/horizontales
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -787,43 +980,55 @@ private fun LiveExerciseCard(
             verticalAlignment = Alignment.CenterVertically
         ) {
             Text(
-                text = "SET",
-                style = MaterialTheme.typography.labelSmall,
-                color = TextMuted,
+                text = "SERIE",
+                fontSize = 10.sp,
+                fontWeight = FontWeight.Bold,
+                color = palette.textSecondary,
                 modifier = Modifier.width(38.dp),
                 textAlign = TextAlign.Center
             )
             Text(
                 text = "PREV",
-                style = MaterialTheme.typography.labelSmall,
-                color = TextMuted,
+                fontSize = 10.sp,
+                fontWeight = FontWeight.Bold,
+                color = palette.textSecondary,
                 modifier = Modifier.weight(1.1f),
                 textAlign = TextAlign.Center
             )
             Text(
                 text = unit.displayName.uppercase(),
-                style = MaterialTheme.typography.labelSmall,
-                color = TextMuted,
+                fontSize = 10.sp,
+                fontWeight = FontWeight.Bold,
+                color = palette.textSecondary,
                 modifier = Modifier.weight(1f),
                 textAlign = TextAlign.Center
             )
             Text(
                 text = "REPS",
-                style = MaterialTheme.typography.labelSmall,
-                color = TextMuted,
+                fontSize = 10.sp,
+                fontWeight = FontWeight.Bold,
+                color = palette.textSecondary,
                 modifier = Modifier.weight(0.85f),
                 textAlign = TextAlign.Center
             )
             if (showRpe) {
                 Text(
                     text = "RPE",
-                    style = MaterialTheme.typography.labelSmall,
-                    color = TextMuted,
+                    fontSize = 10.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = palette.textSecondary,
                     modifier = Modifier.weight(0.7f),
                     textAlign = TextAlign.Center
                 )
             }
-            Spacer(modifier = Modifier.width(42.dp))
+            Text(
+                text = "✓",
+                fontSize = 11.sp,
+                fontWeight = FontWeight.Black,
+                color = palette.textSecondary,
+                modifier = Modifier.width(42.dp),
+                textAlign = TextAlign.Center
+            )
         }
 
         Spacer(modifier = Modifier.height(6.dp))
@@ -844,55 +1049,100 @@ private fun LiveExerciseCard(
         }
 
         Spacer(modifier = Modifier.height(10.dp))
-        HorizontalDivider(color = BorderSubtle)
+        HorizontalDivider(color = palette.border)
         Spacer(modifier = Modifier.height(8.dp))
 
-        // Botones rápidos: Discos, Calentamiento, + Serie
+        // Botones rápidos: Discos, Calentar, + Serie
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            TextButton(
-                onClick = onOpenPlates,
-                modifier = Modifier.weight(1f),
-                contentPadding = PaddingValues(horizontal = 4.dp, vertical = 6.dp)
+            Surface(
+                shape = RoundedCornerShape(4.dp),
+                color = palette.elevated,
+                border = BorderStroke(1.dp, palette.border),
+                modifier = Modifier
+                    .weight(1f)
+                    .clickable(onClick = onOpenPlates)
             ) {
-                Icon(
-                    Icons.Rounded.FitnessCenter,
-                    contentDescription = null,
-                    tint = AccentCyan,
-                    modifier = Modifier.size(16.dp)
-                )
-                Spacer(modifier = Modifier.width(4.dp))
-                Text("Discos", color = AccentCyan, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                Row(
+                    modifier = Modifier.padding(horizontal = 6.dp, vertical = 9.dp),
+                    horizontalArrangement = Arrangement.Center,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Icon(
+                        Icons.Rounded.FitnessCenter,
+                        contentDescription = null,
+                        tint = palette.primary,
+                        modifier = Modifier.size(14.dp)
+                    )
+                    Spacer(modifier = Modifier.width(4.dp))
+                    Text(
+                        text = "DISCOS",
+                        color = palette.textPrimary,
+                        fontSize = 11.sp,
+                        fontWeight = FontWeight.Black,
+                        maxLines = 1
+                    )
+                }
             }
-            TextButton(
-                onClick = onOpenWarmup,
-                modifier = Modifier.weight(1f),
-                contentPadding = PaddingValues(horizontal = 4.dp, vertical = 6.dp)
+            Surface(
+                shape = RoundedCornerShape(4.dp),
+                color = palette.elevated,
+                border = BorderStroke(1.dp, palette.border),
+                modifier = Modifier
+                    .weight(1f)
+                    .clickable(onClick = onOpenWarmup)
             ) {
-                Icon(
-                    Icons.Rounded.LocalFireDepartment,
-                    contentDescription = null,
-                    tint = AccentAmber,
-                    modifier = Modifier.size(16.dp)
-                )
-                Spacer(modifier = Modifier.width(4.dp))
-                Text("Calentar", color = AccentAmber, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                Row(
+                    modifier = Modifier.padding(horizontal = 6.dp, vertical = 9.dp),
+                    horizontalArrangement = Arrangement.Center,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Icon(
+                        Icons.Rounded.LocalFireDepartment,
+                        contentDescription = null,
+                        tint = palette.warning,
+                        modifier = Modifier.size(14.dp)
+                    )
+                    Spacer(modifier = Modifier.width(4.dp))
+                    Text(
+                        text = "CALENTAR",
+                        color = palette.textPrimary,
+                        fontSize = 11.sp,
+                        fontWeight = FontWeight.Black,
+                        maxLines = 1
+                    )
+                }
             }
-            TextButton(
-                onClick = onAddSet,
-                modifier = Modifier.weight(1f),
-                contentPadding = PaddingValues(horizontal = 4.dp, vertical = 6.dp)
+            Surface(
+                shape = RoundedCornerShape(4.dp),
+                color = palette.elevated,
+                border = BorderStroke(1.dp, palette.primary.copy(alpha = 0.65f)),
+                modifier = Modifier
+                    .weight(1f)
+                    .clickable(onClick = onAddSet)
             ) {
-                Icon(
-                    Icons.Rounded.Add,
-                    contentDescription = null,
-                    tint = AccentGreen,
-                    modifier = Modifier.size(16.dp)
-                )
-                Spacer(modifier = Modifier.width(2.dp))
-                Text("Serie", color = AccentGreen, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                Row(
+                    modifier = Modifier.padding(horizontal = 6.dp, vertical = 9.dp),
+                    horizontalArrangement = Arrangement.Center,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Icon(
+                        Icons.Rounded.Add,
+                        contentDescription = null,
+                        tint = palette.primary,
+                        modifier = Modifier.size(14.dp)
+                    )
+                    Spacer(modifier = Modifier.width(2.dp))
+                    Text(
+                        text = "SERIE",
+                        color = palette.textPrimary,
+                        fontSize = 11.sp,
+                        fontWeight = FontWeight.Black,
+                        maxLines = 1
+                    )
+                }
             }
         }
     }
@@ -910,10 +1160,17 @@ private fun SetRow(
     onToggleComplete: () -> Unit,
     onRemove: () -> Unit
 ) {
-    val rowBg = if (set.isCompleted) {
-        if (set.isPr) AccentAmber.copy(alpha = 0.14f) else AccentGreen.copy(alpha = 0.12f)
-    } else {
-        Color.Transparent
+    val palette = LocalPersonaPalette.current
+
+    val rowBg = when {
+        set.isCompleted && set.isPr -> palette.secondaryGold.copy(alpha = 0.14f)
+        set.isCompleted -> palette.success.copy(alpha = 0.12f)
+        else -> Color.Transparent
+    }
+    val rowBorderColor = when {
+        set.isCompleted && set.isPr -> palette.secondaryGold.copy(alpha = 0.8f)
+        set.isCompleted -> palette.success.copy(alpha = 0.7f)
+        else -> palette.border.copy(alpha = 0.6f)
     }
 
     var weightText by remember(set.id, set.weightKg, unit) {
@@ -928,12 +1185,14 @@ private fun SetRow(
         mutableStateOf(set.rpe?.let { formatNumberClean(it) } ?: "")
     }
 
+    // Fila 100% recta/horizontal para lectura inmediata en el gym
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(10.dp))
+            .clip(RoundedCornerShape(4.dp))
             .background(rowBg)
-            .padding(vertical = 3.dp, horizontal = 2.dp),
+            .border(1.dp, rowBorderColor, RoundedCornerShape(4.dp))
+            .padding(vertical = 4.dp, horizontal = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(4.dp)
     ) {
@@ -950,7 +1209,7 @@ private fun SetRow(
         Text(
             text = prevText,
             style = MaterialTheme.typography.bodySmall,
-            color = TextMuted,
+            color = palette.textSecondary.copy(alpha = 0.75f),
             textAlign = TextAlign.Center,
             maxLines = 1,
             modifier = Modifier
@@ -1002,13 +1261,22 @@ private fun SetRow(
         Box(
             modifier = Modifier
                 .size(width = 38.dp, height = 34.dp)
-                .clip(RoundedCornerShape(8.dp))
+                .clip(RoundedCornerShape(4.dp))
                 .background(
                     when {
-                        set.isCompleted && set.isPr -> AccentAmber
-                        set.isCompleted -> AccentGreen
-                        else -> SurfaceElevated
+                        set.isCompleted && set.isPr -> palette.secondaryGold
+                        set.isCompleted -> palette.success
+                        else -> palette.elevated
                     }
+                )
+                .border(
+                    width = 1.dp,
+                    color = when {
+                        set.isCompleted && set.isPr -> Color.Black
+                        set.isCompleted -> Color.Black
+                        else -> palette.border
+                    },
+                    shape = RoundedCornerShape(4.dp)
                 )
                 .clickable(onClick = onToggleComplete),
             contentAlignment = Alignment.Center
@@ -1020,7 +1288,11 @@ private fun SetRow(
                     Icons.Rounded.Check
                 },
                 contentDescription = if (set.isCompleted) "Completada" else "Marcar serie",
-                tint = if (set.isCompleted) Color(0xFF052210) else TextSecondary,
+                tint = when {
+                    set.isCompleted && set.isPr -> Color.Black
+                    set.isCompleted -> Color(0xFF052210)
+                    else -> palette.textSecondary
+                },
                 modifier = Modifier.size(18.dp)
             )
         }
@@ -1035,11 +1307,13 @@ private fun CompactNumberInput(
     onValueChange: (String) -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val palette = LocalPersonaPalette.current
     Box(
         modifier = modifier
             .height(34.dp)
-            .clip(RoundedCornerShape(8.dp))
-            .background(SurfaceElevated)
+            .clip(RoundedCornerShape(4.dp))
+            .background(palette.elevated)
+            .border(1.dp, palette.border, RoundedCornerShape(4.dp))
             .padding(horizontal = 6.dp),
         contentAlignment = Alignment.Center
     ) {
@@ -1049,18 +1323,18 @@ private fun CompactNumberInput(
             singleLine = true,
             keyboardOptions = KeyboardOptions(keyboardType = keyboardType),
             textStyle = TextStyle(
-                color = TextPrimary,
+                color = palette.textPrimary,
                 fontSize = 14.sp,
-                fontWeight = FontWeight.SemiBold,
+                fontWeight = FontWeight.Bold,
                 textAlign = TextAlign.Center
             ),
-            cursorBrush = SolidColor(AccentCyan),
+            cursorBrush = SolidColor(palette.primary),
             decorationBox = { inner ->
                 Box(contentAlignment = Alignment.Center) {
                     if (value.isEmpty()) {
                         Text(
                             text = placeholder,
-                            color = TextMuted,
+                            color = palette.textSecondary.copy(alpha = 0.55f),
                             fontSize = 13.sp,
                             textAlign = TextAlign.Center
                         )

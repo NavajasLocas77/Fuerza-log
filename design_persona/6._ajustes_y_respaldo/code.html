@@ -1,0 +1,314 @@
+<!DOCTYPE html><html lang="es-419"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ajustes y respaldo — FuerzaLog</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'surface': '#000000',
+        'surface-container': '#121212',
+        'surface-container-high': '#1C1A1C',
+        'on-surface': '#FFFFFF',
+        'on-surface-variant': '#B0B0B0',
+        'outline': '#2B282B',
+        'outline-variant': '#2B282B',
+        'primary': '#E30220',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#3A0009',
+        'on-primary-container': '#FFD9DD',
+        'primary-dense': '#C0001A',
+        'secondary': '#FFD700',
+        'on-secondary': '#000000',
+        'secondary-container': '#332B00',
+        'on-secondary-container': '#FFE866',
+        'success': '#22C55E',
+        'on-success': '#00210B',
+        'success-container': '#0B331C',
+        'on-success-container': '#86EFAC',
+        'warning': '#F59E0B',
+        'on-warning': '#2A1700',
+        'warning-container': '#3B2606',
+        'on-warning-container': '#FDE68A',
+        'error': '#EF4444',
+        'on-error': '#1A0404',
+        'error-container': '#3F1215',
+        'on-error-container': '#FCA5A5',
+        'superset': '#A78BFA',
+        'on-superset': '#1E103D',
+        'superset-container': '#2A1D4B',
+        'on-superset-container': '#DDD6FE',
+      },
+      borderRadius: {
+        'sm': '2px',
+        'DEFAULT': '4px',
+        'md': '6px',
+        'lg': '8px',
+        'xl': '12px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        '2xl': '32px',
+        'page-x': '16px',
+      },
+      fontFamily: {
+        'display': ['"Anton"', 'sans-serif'],
+        'headline': ['"Anton"', 'sans-serif'],
+        'title': ['"Barlow Condensed"', 'sans-serif'],
+        'body': ['"Barlow Condensed"', 'sans-serif'],
+        'label': ['"Barlow Condensed"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '40px', letterSpacing: '0.5px', fontWeight: '400' }],
+        'display-lg-mobile': ['28px', { lineHeight: '32px', letterSpacing: '0.5px', fontWeight: '400' }],
+        'headline-lg': ['22px', { lineHeight: '26px', letterSpacing: '0.5px', fontWeight: '400' }],
+        'headline-md': ['20px', { lineHeight: '24px', letterSpacing: '0.2px', fontWeight: '800' }],
+        'title-md': ['17px', { lineHeight: '22px', letterSpacing: '0.1px', fontWeight: '700' }],
+        'body-md': ['15px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-lg': ['14px', { lineHeight: '18px', letterSpacing: '0.3px', fontWeight: '700' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.4px', fontWeight: '700' }],
+        'mono-lg': ['24px', { lineHeight: '28px', letterSpacing: '-0.3px', fontWeight: '700' }],
+        'mono-md': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '700' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '700' }],
+      },
+      transitionDuration: {
+        'tap-feedback': '80ms',
+        'sheet-enter': '180ms',
+        'sheet-exit': '120ms',
+      },
+      transitionDelay: {
+        'tap-feedback': '0ms',
+        'sheet-enter': '0ms',
+        'sheet-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'tap-feedback': 'ease-out',
+        'sheet-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'sheet-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Anton&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+    .p5-halftone { background-image: radial-gradient(rgba(255, 255, 255, 0.045) 1px, transparent 1px); background-size: 6px 6px; }
+    .p5-shadow-red { box-shadow: 4px 4px 0px #E30220; }
+    .p5-shadow-black { box-shadow: 4px 4px 0px #000000; }
+    .p5-shadow-gold { box-shadow: 4px 4px 0px #FFD700; }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+  <div class="min-h-[884px] bg-surface text-on-surface flex flex-col max-w-md mx-auto relative pb-[104px]" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Compact Top App Bar (56px) -->
+    <header class="sticky top-0 z-30 h-14 px-page-x bg-surface-container-high p5-halftone border-b-2 border-primary flex items-center justify-between">
+      <div class="flex items-center gap-sm">
+        <span class="font-display text-headline-lg uppercase tracking-wider text-on-primary bg-primary px-md py-xs -skew-x-[4deg] inline-block border border-on-surface/20" style="box-shadow: 3px 3px 0px #000000;" data-design-text-token="headline-lg">AJUSTES</span>
+      </div>
+      <a href="../calculadoras/Calculadoras.html" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" aria-label="Abrir calculadoras" class="w-11 h-11 rounded-sm bg-surface-container text-on-surface border-2 border-outline hover:border-primary hover:bg-primary hover:text-on-primary -skew-x-[4deg] transition-colors duration-tap-feedback inline-flex items-center justify-center">
+        <span class="material-symbols-outlined text-[22px] skew-x-[4deg]" aria-hidden="true">calculate</span>
+      </a>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-1 px-page-x pt-lg flex flex-col gap-xl">
+
+      <!-- Privacy Card -->
+      <section aria-label="Privacidad" class="bg-surface-container border-2 border-success rounded-sm p-lg flex items-start gap-md p5-shadow-black">
+        <span class="material-symbols-outlined text-[26px] text-success shrink-0" aria-hidden="true">verified_user</span>
+        <div class="flex flex-col gap-xs">
+          <h2 class="font-title text-title-md uppercase text-on-surface" data-design-text-token="title-md">100% local, sin internet, sin cuenta</h2>
+          <p class="text-body-md text-on-surface-variant text-pretty" data-design-text-token="body-md">
+            Tus rutinas, récords y medidas viven únicamente en tu dispositivo Android. Sin anuncios, sin rastreadores y sin muros de pago.
+          </p>
+        </div>
+      </section>
+
+      <!-- Visual Theme Selector -->
+      <section aria-labelledby="theme-title" class="flex flex-col gap-md">
+        <h2 id="theme-title" class="font-title text-headline-md uppercase tracking-wide text-on-surface" data-design-text-token="headline-md">Tema visual</h2>
+        <div class="grid grid-cols-2 gap-sm">
+          <button type="button" onclick="selectTheme(&#39;p5&#39;, this)" class="theme-card text-left bg-surface-container border-2 border-primary rounded-sm p-md flex flex-col gap-sm p5-shadow-red">
+            <div class="flex items-center justify-between">
+              <span class="font-title text-title-md uppercase text-on-surface">P5 Crimson</span>
+              <span class="px-sm py-0.5 bg-primary text-on-primary text-label-sm uppercase font-bold -skew-x-[4deg]">Activo</span>
+            </div>
+            <div class="flex items-center gap-xs">
+              <span class="w-6 h-4 border border-outline" style="background-color: #000000;"></span>
+              <span class="w-6 h-4" style="background-color: #E30220;"></span>
+              <span class="w-6 h-4" style="background-color: #FFD700;"></span>
+            </div>
+          </button>
+          <button type="button" onclick="selectTheme(&#39;p3&#39;, this)" class="theme-card text-left bg-surface-container border-2 border-outline hover:border-on-surface rounded-sm p-md flex flex-col gap-sm">
+            <div class="flex items-center justify-between">
+              <span class="font-title text-title-md uppercase text-on-surface">P3 Cyber Cyan</span>
+            </div>
+            <div class="flex items-center gap-xs">
+              <span class="w-6 h-4 border border-outline" style="background-color: #031927;"></span>
+              <span class="w-6 h-4" style="background-color: #00E4FF;"></span>
+              <span class="w-6 h-4" style="background-color: #FFFFFF;"></span>
+            </div>
+          </button>
+        </div>
+      </section>
+
+      <!-- Training Preferences -->
+      <section aria-labelledby="pref-title" class="flex flex-col gap-md">
+        <h2 id="pref-title" class="font-title text-headline-md uppercase tracking-wide text-on-surface" data-design-text-token="headline-md">Entrenamiento</h2>
+        <div class="bg-surface-container border-2 border-outline rounded-sm divide-y divide-outline">
+
+          <!-- Unit Selector kg/lb -->
+          <div class="p-lg flex items-center justify-between gap-sm">
+            <span class="text-body-md text-on-surface">Unidad de peso</span>
+            <div class="grid grid-cols-2 p-xs rounded-sm bg-surface-container-high border border-outline">
+              <button type="button" class="px-md py-xs rounded-sm bg-primary text-on-primary font-mono text-mono-sm font-bold">kg</button>
+              <button type="button" class="px-md py-xs rounded-sm text-on-surface-variant font-mono text-mono-sm">lb</button>
+            </div>
+          </div>
+
+          <!-- Default Rest -->
+          <div class="p-lg flex items-center justify-between gap-sm">
+            <span class="text-body-md text-on-surface">Descanso por defecto</span>
+            <div class="flex items-center gap-xs">
+              <input type="number" value="120" aria-label="Descanso por defecto en segundos" class="w-20 h-9 px-sm rounded-sm bg-surface-container-high border border-outline text-on-surface font-mono text-mono-sm tabular-nums text-center">
+              <span class="text-label-sm uppercase text-on-surface-variant">seg</span>
+            </div>
+          </div>
+
+          <!-- Default Barbell -->
+          <div class="p-lg flex items-center justify-between gap-sm">
+            <span class="text-body-md text-on-surface">Barra por defecto</span>
+            <div class="flex items-center gap-xs">
+              <input type="number" value="20" aria-label="Peso de barra por defecto en kg" class="w-20 h-9 px-sm rounded-sm bg-surface-container-high border border-outline text-on-surface font-mono text-mono-sm tabular-nums text-center">
+              <span class="text-label-sm uppercase text-on-surface-variant">kg</span>
+            </div>
+          </div>
+
+          <!-- Toggle: Keep screen on -->
+          <label class="p-lg flex items-center justify-between gap-sm cursor-pointer">
+            <span class="text-body-md text-on-surface">Mantener pantalla encendida</span>
+            <input type="checkbox" checked class="w-5 h-5 rounded-sm bg-surface-container-high border-outline text-primary focus:ring-0">
+          </label>
+
+          <!-- Toggle: Show RPE -->
+          <label class="p-lg flex items-center justify-between gap-sm cursor-pointer">
+            <span class="text-body-md text-on-surface">Mostrar columna RPE</span>
+            <input type="checkbox" checked class="w-5 h-5 rounded-sm bg-surface-container-high border-outline text-primary focus:ring-0">
+          </label>
+        </div>
+      </section>
+
+      <!-- Strength Ranks Profile -->
+      <section aria-labelledby="ranks-title" class="flex flex-col gap-md">
+        <h2 id="ranks-title" class="font-title text-headline-md uppercase tracking-wide text-on-surface" data-design-text-token="headline-md">Perfil para rangos de fuerza</h2>
+        <div class="bg-surface-container border-2 border-outline rounded-sm p-lg grid grid-cols-2 gap-md">
+          <label class="flex flex-col gap-xs">
+            <span class="text-label-sm uppercase text-on-surface-variant">Peso corporal (kg)</span>
+            <input type="number" value="78.4" step="0.1" class="w-full h-11 px-md rounded-sm bg-surface-container-high border border-outline text-on-surface font-mono text-mono-md tabular-nums text-center">
+          </label>
+          <label class="flex flex-col gap-xs">
+            <span class="text-label-sm uppercase text-on-surface-variant">Sexo</span>
+            <select class="w-full h-11 px-md rounded-sm bg-surface-container-high border border-outline text-on-surface text-body-md">
+              <option>Masculino</option>
+              <option>Femenino</option>
+            </select>
+          </label>
+        </div>
+      </section>
+
+      <!-- Real Plate Inventory (Pairs) -->
+      <section aria-labelledby="plates-title" class="flex flex-col gap-md">
+        <div class="flex items-center justify-between">
+          <h2 id="plates-title" class="font-title text-headline-md uppercase tracking-wide text-on-surface" data-design-text-token="headline-md">Inventario de discos (pares)</h2>
+        </div>
+        <div class="bg-surface-container border-2 border-outline rounded-sm divide-y divide-outline font-mono text-mono-sm tabular-nums">
+          <div class="px-lg py-md flex items-center justify-between"><span class="text-on-surface">25 kg</span><div class="flex items-center gap-md"><button type="button" class="w-9 h-9 rounded-sm bg-surface-container-high border border-outline">-</button><span class="w-6 text-center">2</span><button type="button" class="w-9 h-9 rounded-sm bg-surface-container-high border border-outline">+</button></div></div>
+          <div class="px-lg py-md flex items-center justify-between"><span class="text-on-surface">20 kg</span><div class="flex items-center gap-md"><button type="button" class="w-9 h-9 rounded-sm bg-surface-container-high border border-outline">-</button><span class="w-6 text-center">4</span><button type="button" class="w-9 h-9 rounded-sm bg-surface-container-high border border-outline">+</button></div></div>
+          <div class="px-lg py-md flex items-center justify-between"><span class="text-on-surface">15 kg</span><div class="flex items-center gap-md"><button type="button" class="w-9 h-9 rounded-sm bg-surface-container-high border border-outline">-</button><span class="w-6 text-center">2</span><button type="button" class="w-9 h-9 rounded-sm bg-surface-container-high border border-outline">+</button></div></div>
+          <div class="px-lg py-md flex items-center justify-between"><span class="text-on-surface">10 kg</span><div class="flex items-center gap-md"><button type="button" class="w-9 h-9 rounded-sm bg-surface-container-high border border-outline">-</button><span class="w-6 text-center">2</span><button type="button" class="w-9 h-9 rounded-sm bg-surface-container-high border border-outline">+</button></div></div>
+          <div class="px-lg py-md flex items-center justify-between"><span class="text-on-surface">5 kg</span><div class="flex items-center gap-md"><button type="button" class="w-9 h-9 rounded-sm bg-surface-container-high border border-outline">-</button><span class="w-6 text-center">2</span><button type="button" class="w-9 h-9 rounded-sm bg-surface-container-high border border-outline">+</button></div></div>
+          <div class="px-lg py-md flex items-center justify-between"><span class="text-on-surface">2.5 kg</span><div class="flex items-center gap-md"><button type="button" class="w-9 h-9 rounded-sm bg-surface-container-high border border-outline">-</button><span class="w-6 text-center">2</span><button type="button" class="w-9 h-9 rounded-sm bg-surface-container-high border border-outline">+</button></div></div>
+          <div class="px-lg py-md flex items-center justify-between"><span class="text-on-surface">1.25 kg</span><div class="flex items-center gap-md"><button type="button" class="w-9 h-9 rounded-sm bg-surface-container-high border border-outline">-</button><span class="w-6 text-center">2</span><button type="button" class="w-9 h-9 rounded-sm bg-surface-container-high border border-outline">+</button></div></div>
+        </div>
+      </section>
+
+      <!-- Backup & Export -->
+      <section aria-labelledby="backup-title" class="flex flex-col gap-md pb-md">
+        <h2 id="backup-title" class="font-title text-headline-md uppercase tracking-wide text-on-surface" data-design-text-token="headline-md">Respaldo de datos</h2>
+        <div class="flex flex-col gap-sm">
+          <button type="button" class="w-full min-h-[52px] px-lg rounded-sm bg-primary text-on-primary border-2 border-on-surface/25 -skew-x-[3deg] p5-shadow-gold font-bold uppercase text-label-lg inline-flex items-center justify-center gap-sm">
+            <span class="material-symbols-outlined text-[20px] skew-x-[3deg]" aria-hidden="true">save</span>
+            <span data-design-text-token="label-lg" class="skew-x-[3deg]">Exportar respaldo JSON</span>
+          </button>
+          <div class="grid grid-cols-2 gap-sm">
+            <button type="button" class="min-h-12 px-md rounded-sm bg-surface-container-high border-2 border-outline hover:border-on-surface text-on-surface font-bold uppercase text-label-sm inline-flex items-center justify-center gap-xs">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">upload_file</span>
+              <span>Importar JSON</span>
+            </button>
+            <button type="button" class="min-h-12 px-md rounded-sm bg-surface-container-high border-2 border-outline hover:border-on-surface text-on-surface font-bold uppercase text-label-sm inline-flex items-center justify-center gap-xs">
+              <span class="material-symbols-outlined text-[18px]" aria-hidden="true">table_view</span>
+              <span>Exportar CSV</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Fixed 5-Tab Bottom Navigation (68px) -->
+    <nav aria-label="Navegación principal" class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-md z-40 h-[68px] bg-surface-container-high border-t-2 border-outline grid grid-cols-5 items-center px-xs">
+      <a href="../rutinas/Rutinas.html" class="flex flex-col items-center justify-center gap-xs py-xs text-on-surface-variant hover:text-on-surface">
+        <span class="material-symbols-outlined text-[22px]" aria-hidden="true">fitness_center</span>
+        <span class="text-label-sm uppercase" data-design-text-token="label-sm">Rutinas</span>
+      </a>
+      <a href="../entreno-en-vivo/EntrenoEnVivo.html" class="flex flex-col items-center justify-center gap-xs py-xs text-on-surface-variant hover:text-on-surface">
+        <span class="relative inline-flex">
+          <span class="material-symbols-outlined text-[22px]" aria-hidden="true">play_circle</span>
+          <span data-component-id="badge-dot" data-component-type="badge" data-component-variant="dot" role="status" aria-label="Sesión activa" class="w-2.5 h-2.5 rounded-full bg-success text-success absolute -top-0.5 -right-1 border border-surface-container-high"></span>
+        </span>
+        <span class="text-label-sm uppercase" data-design-text-token="label-sm">Entreno</span>
+      </a>
+      <a href="../ejercicios/Ejercicios.html" class="flex flex-col items-center justify-center gap-xs py-xs text-on-surface-variant hover:text-on-surface">
+        <span class="material-symbols-outlined text-[22px]" aria-hidden="true">list_alt</span>
+        <span class="text-label-sm uppercase" data-design-text-token="label-sm">Ejercicios</span>
+      </a>
+      <a href="../historial-progreso/HistorialProgreso.html" class="flex flex-col items-center justify-center gap-xs py-xs text-on-surface-variant hover:text-on-surface">
+        <span class="material-symbols-outlined text-[22px]" aria-hidden="true">insights</span>
+        <span class="text-label-sm uppercase" data-design-text-token="label-sm">Historial</span>
+      </a>
+      <a href="../ajustes/Ajustes.html" aria-current="page" class="flex flex-col items-center justify-center gap-xs py-1.5 mx-0.5 bg-primary text-on-primary -skew-x-[3deg] border border-on-surface/25 font-bold" style="box-shadow: 2px 2px 0px #000000;">
+        <span class="material-symbols-outlined text-[22px] skew-x-[3deg]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">settings</span>
+        <span class="text-label-sm uppercase skew-x-[3deg]" data-design-text-token="label-sm">Ajustes</span>
+      </a>
+    </nav>
+
+  </div>
+
+  <script>
+    function selectTheme(id, btn) {
+      document.querySelectorAll('.theme-card').forEach(function(c) {
+        c.className = 'theme-card text-left bg-surface-container border-2 border-outline hover:border-on-surface rounded-sm p-md flex flex-col gap-sm';
+      });
+      btn.className = 'theme-card text-left bg-surface-container border-2 border-primary rounded-sm p-md flex flex-col gap-sm p5-shadow-red';
+    }
+  </script>
+
+
+</body></html>

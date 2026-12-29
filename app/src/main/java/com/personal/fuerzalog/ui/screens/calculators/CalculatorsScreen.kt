@@ -1,7 +1,11 @@
 package com.personal.fuerzalog.ui.screens.calculators
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -16,13 +20,11 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Tab
-import androidx.compose.material3.TabRow
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -32,6 +34,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
@@ -39,12 +42,15 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.personal.fuerzalog.domain.model.PlateResult
 import com.personal.fuerzalog.domain.model.UserSettingsData
 import com.personal.fuerzalog.domain.model.WeightUnit
 import com.personal.fuerzalog.domain.platecalc.PlateCalculator
 import com.personal.fuerzalog.domain.progression.StrengthCalculations
 import com.personal.fuerzalog.domain.warmup.WarmupCalculator
+import com.personal.fuerzalog.ui.components.hardShadow
+import com.personal.fuerzalog.ui.theme.LocalPersonaPalette
 import java.util.Locale
 import kotlin.math.abs
 
@@ -53,47 +59,76 @@ fun CalculatorsScreen(
     settings: UserSettingsData,
     modifier: Modifier = Modifier
 ) {
+    val palette = LocalPersonaPalette.current
     var selectedTab by remember { mutableIntStateOf(0) }
     val tabs = listOf("Discos", "Calentamiento", "1RM y %")
 
-    Column(modifier = modifier.fillMaxSize()) {
+    Column(
+        modifier = modifier
+            .fillMaxSize()
+            .background(palette.background)
+    ) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(horizontal = 16.dp, vertical = 12.dp)
         ) {
             Text(
-                text = "Calculadoras",
+                text = "CALCULADORAS",
                 style = MaterialTheme.typography.headlineSmall,
-                fontWeight = FontWeight.Bold
+                fontWeight = FontWeight.Black,
+                color = palette.textPrimary,
+                letterSpacing = 1.sp
             )
             Text(
                 text = "Herramientas rápidas en ${settings.unit.displayName}",
                 style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
+                color = palette.textSecondary
             )
         }
 
-        TabRow(selectedTabIndex = selectedTab) {
+        // Pestañas nítidas estilo Persona
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
             tabs.forEachIndexed { index, title ->
-                Tab(
-                    selected = selectedTab == index,
-                    onClick = { selectedTab = index },
-                    text = {
+                val isSelected = selectedTab == index
+                Surface(
+                    modifier = Modifier
+                        .weight(1f)
+                        .clip(RoundedCornerShape(4.dp))
+                        .clickable { selectedTab = index },
+                    shape = RoundedCornerShape(4.dp),
+                    color = if (isSelected) palette.primary else palette.card,
+                    border = BorderStroke(1.dp, if (isSelected) palette.primary else palette.border)
+                ) {
+                    Box(
+                        modifier = Modifier.padding(vertical = 10.dp, horizontal = 6.dp),
+                        contentAlignment = Alignment.Center
+                    ) {
                         Text(
-                            text = title,
-                            fontWeight = if (selectedTab == index) FontWeight.Bold else FontWeight.Normal
+                            text = title.uppercase(),
+                            fontSize = 11.sp,
+                            fontWeight = if (isSelected) FontWeight.Black else FontWeight.SemiBold,
+                            color = if (isSelected) palette.onPrimary else palette.textSecondary,
+                            letterSpacing = 0.4.sp,
+                            maxLines = 1
                         )
                     }
-                )
+                }
             }
         }
+
+        Spacer(modifier = Modifier.height(6.dp))
 
         Column(
             modifier = Modifier
                 .fillMaxSize()
                 .verticalScroll(rememberScrollState())
-                .padding(16.dp),
+                .padding(start = 16.dp, end = 16.dp, top = 10.dp, bottom = 100.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp)
         ) {
             when (selectedTab) {
@@ -101,13 +136,13 @@ fun CalculatorsScreen(
                 1 -> WarmupCalculatorSection(settings = settings)
                 else -> OneRmCalculatorSection(settings = settings)
             }
-            Spacer(modifier = Modifier.height(16.dp))
         }
     }
 }
 
 @Composable
 private fun PlateCalculatorSection(settings: UserSettingsData) {
+    val palette = LocalPersonaPalette.current
     val unit = settings.unit
     val defaultTargetDisplay = remember(unit) { formatNumber(unit.kgToDisplay(100.0)) }
     val defaultBarDisplay = remember(settings.defaultBarWeightKg, unit) {
@@ -132,10 +167,22 @@ private fun PlateCalculatorSection(settings: UserSettingsData) {
     }
 
     val barPresetsKg = listOf(20.0, 15.0, 10.0, 0.0)
+    val fieldColors = OutlinedTextFieldDefaults.colors(
+        focusedBorderColor = palette.primary,
+        unfocusedBorderColor = palette.border,
+        focusedContainerColor = palette.elevated,
+        unfocusedContainerColor = palette.elevated,
+        focusedTextColor = palette.textPrimary,
+        unfocusedTextColor = palette.textPrimary,
+        focusedLabelColor = palette.primary,
+        unfocusedLabelColor = palette.textSecondary,
+        cursorColor = palette.primary
+    )
 
     Card(
-        shape = RoundedCornerShape(16.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.45f))
+        shape = RoundedCornerShape(4.dp),
+        colors = CardDefaults.cardColors(containerColor = palette.card),
+        border = BorderStroke(1.dp, palette.border)
     ) {
         Column(
             modifier = Modifier.padding(16.dp),
@@ -147,6 +194,8 @@ private fun PlateCalculatorSection(settings: UserSettingsData) {
                 label = { Text("Peso objetivo total (${unit.displayName})") },
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                 singleLine = true,
+                shape = RoundedCornerShape(4.dp),
+                colors = fieldColors,
                 modifier = Modifier.fillMaxWidth()
             )
 
@@ -156,13 +205,16 @@ private fun PlateCalculatorSection(settings: UserSettingsData) {
                 label = { Text("Peso de barra o máquina vacía (${unit.displayName})") },
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                 singleLine = true,
+                shape = RoundedCornerShape(4.dp),
+                colors = fieldColors,
                 modifier = Modifier.fillMaxWidth()
             )
 
             Text(
-                text = "Presets rápidos de barra",
+                text = "PRESETS RÁPIDOS DE BARRA",
                 style = MaterialTheme.typography.labelMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
+                fontWeight = FontWeight.Bold,
+                color = palette.textSecondary
             )
             Row(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -171,37 +223,84 @@ private fun PlateCalculatorSection(settings: UserSettingsData) {
                 barPresetsKg.forEach { presetKg ->
                     val label = if (presetKg == 0.0) "0 kg" else "${presetKg.toInt()} kg"
                     val isSelected = abs(barKg - presetKg) < 0.2
-                    FilterChip(
-                        selected = isSelected,
-                        onClick = { barText = formatNumber(unit.kgToDisplay(presetKg)) },
-                        label = { Text(label) }
-                    )
+                    Surface(
+                        modifier = Modifier
+                            .weight(1f)
+                            .clip(RoundedCornerShape(4.dp))
+                            .clickable { barText = formatNumber(unit.kgToDisplay(presetKg)) },
+                        shape = RoundedCornerShape(4.dp),
+                        color = if (isSelected) palette.primary else palette.elevated,
+                        border = BorderStroke(1.dp, if (isSelected) palette.primary else palette.border)
+                    ) {
+                        Box(
+                            modifier = Modifier.padding(vertical = 8.dp),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Text(
+                                text = label.uppercase(),
+                                style = MaterialTheme.typography.labelMedium,
+                                fontWeight = if (isSelected) FontWeight.Black else FontWeight.SemiBold,
+                                color = if (isSelected) palette.onPrimary else palette.textPrimary
+                            )
+                        }
+                    }
                 }
             }
         }
     }
 
     Card(
-        shape = RoundedCornerShape(16.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
+        modifier = Modifier
+            .fillMaxWidth()
+            .hardShadow(palette.primary, 3.dp, 3.dp, 4.dp),
+        shape = RoundedCornerShape(4.dp),
+        colors = CardDefaults.cardColors(containerColor = palette.card),
+        border = BorderStroke(1.dp, palette.primary)
     ) {
         Column(
             modifier = Modifier.padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             Text(
-                text = "Carga por lado",
+                text = "CARGA POR LADO",
                 style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.Bold
+                fontWeight = FontWeight.Black,
+                color = palette.textPrimary,
+                letterSpacing = 0.8.sp
             )
 
             PlateBarbellGraphic(result = result, modifier = Modifier.fillMaxWidth())
 
+            if (result.perSide.isNotEmpty()) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    result.perSide.forEach { (weightKg, count) ->
+                        val chipBg = plateTagColor(weightKg)
+                        val chipFg = if (weightKg >= 15.0 && weightKg < 20.0) Color.Black else Color.White
+                        Surface(
+                            shape = RoundedCornerShape(4.dp),
+                            color = chipBg,
+                            border = BorderStroke(1.dp, Color.Black)
+                        ) {
+                            Text(
+                                text = "${count}×${formatNumber(unit.kgToDisplay(weightKg))}",
+                                style = MaterialTheme.typography.labelMedium,
+                                fontWeight = FontWeight.Black,
+                                color = chipFg,
+                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
+                            )
+                        }
+                    }
+                }
+            }
+
             Text(
                 text = PlateCalculator.formatPerSide(result, unit),
                 style = MaterialTheme.typography.bodyLarge,
-                fontWeight = FontWeight.SemiBold,
-                color = MaterialTheme.colorScheme.primary
+                fontWeight = FontWeight.Bold,
+                color = palette.secondaryGold
             )
 
             Row(
@@ -220,8 +319,9 @@ private fun PlateCalculatorSection(settings: UserSettingsData) {
 
             if (abs(result.remainderKg) > 0.01) {
                 Surface(
-                    shape = RoundedCornerShape(10.dp),
-                    color = MaterialTheme.colorScheme.errorContainer,
+                    shape = RoundedCornerShape(4.dp),
+                    color = palette.error.copy(alpha = 0.2f),
+                    border = BorderStroke(1.dp, palette.error),
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     val diff = unit.kgToDisplay(abs(result.remainderKg))
@@ -233,7 +333,8 @@ private fun PlateCalculatorSection(settings: UserSettingsData) {
                     Text(
                         text = diffText,
                         style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onErrorContainer,
+                        fontWeight = FontWeight.SemiBold,
+                        color = palette.textPrimary,
                         modifier = Modifier.padding(10.dp)
                     )
                 }
@@ -241,7 +342,8 @@ private fun PlateCalculatorSection(settings: UserSettingsData) {
                 Text(
                     text = "Exacto con tu inventario de discos.",
                     style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.secondary
+                    fontWeight = FontWeight.SemiBold,
+                    color = palette.success
                 )
             }
         }
@@ -253,8 +355,9 @@ private fun PlateBarbellGraphic(
     result: PlateResult,
     modifier: Modifier = Modifier
 ) {
-    val barColor = MaterialTheme.colorScheme.outline
-    val collarColor = MaterialTheme.colorScheme.onSurfaceVariant
+    val palette = LocalPersonaPalette.current
+    val barColor = palette.textSecondary.copy(alpha = 0.7f)
+    val collarColor = palette.textPrimary
 
     val expandedPlates = remember(result.perSide) {
         buildList {
@@ -284,7 +387,7 @@ private fun PlateBarbellGraphic(
             color = collarColor,
             topLeft = Offset(sleeveStart - 10.dp.toPx(), centerY - 22.dp.toPx()),
             size = Size(10.dp.toPx(), 44.dp.toPx()),
-            cornerRadius = CornerRadius(3.dp.toPx(), 3.dp.toPx())
+            cornerRadius = CornerRadius(2.dp.toPx(), 2.dp.toPx())
         )
 
         // Discos por lado
@@ -304,7 +407,7 @@ private fun PlateBarbellGraphic(
                 color = color,
                 topLeft = Offset(cursorX, centerY - height / 2f),
                 size = Size(width, height),
-                cornerRadius = CornerRadius(4.dp.toPx(), 4.dp.toPx())
+                cornerRadius = CornerRadius(3.dp.toPx(), 3.dp.toPx())
             )
             cursorX += width + gap * scale
         }
@@ -332,17 +435,26 @@ private fun plateHeightPx(weightKg: Double): Float = when {
 }
 
 private fun plateColor(weightKg: Double): Color = when {
-    weightKg >= 25.0 -> Color(0xFFD32F2F)
-    weightKg >= 20.0 -> Color(0xFF1976D2)
-    weightKg >= 15.0 -> Color(0xFFFBC02D)
-    weightKg >= 10.0 -> Color(0xFF388E3C)
+    weightKg >= 25.0 -> Color(0xFFE30220) // Carmesí
+    weightKg >= 20.0 -> Color(0xFF00B8D4) // Cian contraste alto
+    weightKg >= 15.0 -> Color(0xFFFFD700) // Dorado
+    weightKg >= 10.0 -> Color(0xFF22C55E) // Verde
     weightKg >= 5.0 -> Color(0xFF757575)
     weightKg >= 2.5 -> Color(0xFF424242)
     else -> Color(0xFF9E9E9E)
 }
 
+private fun plateTagColor(weightKg: Double): Color = when {
+    weightKg >= 25.0 -> Color(0xFFE30220) // Carmesí
+    weightKg >= 20.0 -> Color(0xFFC0001A) // Carmesí denso
+    weightKg >= 15.0 -> Color(0xFFFFD700) // Dorado
+    weightKg >= 10.0 -> Color(0xFF22C55E) // Verde
+    else -> Color(0xFF424242)
+}
+
 @Composable
 private fun WarmupCalculatorSection(settings: UserSettingsData) {
+    val palette = LocalPersonaPalette.current
     val unit = settings.unit
     val defaultWorking = remember(unit) { formatNumber(unit.kgToDisplay(100.0)) }
     val defaultBar = remember(settings.defaultBarWeightKg, unit) {
@@ -364,9 +476,22 @@ private fun WarmupCalculatorSection(settings: UserSettingsData) {
         )
     }
 
+    val fieldColors = OutlinedTextFieldDefaults.colors(
+        focusedBorderColor = palette.primary,
+        unfocusedBorderColor = palette.border,
+        focusedContainerColor = palette.elevated,
+        unfocusedContainerColor = palette.elevated,
+        focusedTextColor = palette.textPrimary,
+        unfocusedTextColor = palette.textPrimary,
+        focusedLabelColor = palette.primary,
+        unfocusedLabelColor = palette.textSecondary,
+        cursorColor = palette.primary
+    )
+
     Card(
-        shape = RoundedCornerShape(16.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.45f))
+        shape = RoundedCornerShape(4.dp),
+        colors = CardDefaults.cardColors(containerColor = palette.card),
+        border = BorderStroke(1.dp, palette.border)
     ) {
         Column(
             modifier = Modifier.padding(16.dp),
@@ -378,6 +503,8 @@ private fun WarmupCalculatorSection(settings: UserSettingsData) {
                 label = { Text("Peso efectivo de trabajo (${unit.displayName})") },
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                 singleLine = true,
+                shape = RoundedCornerShape(4.dp),
+                colors = fieldColors,
                 modifier = Modifier.fillMaxWidth()
             )
             OutlinedTextField(
@@ -386,42 +513,46 @@ private fun WarmupCalculatorSection(settings: UserSettingsData) {
                 label = { Text("Peso de la barra (${unit.displayName})") },
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                 singleLine = true,
+                shape = RoundedCornerShape(4.dp),
+                colors = fieldColors,
                 modifier = Modifier.fillMaxWidth()
             )
         }
     }
 
     Card(
-        shape = RoundedCornerShape(16.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
+        shape = RoundedCornerShape(4.dp),
+        colors = CardDefaults.cardColors(containerColor = palette.card),
+        border = BorderStroke(1.dp, palette.border)
     ) {
         Column(
             modifier = Modifier.padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             Text(
-                text = "Rampa sugerida de calentamiento",
+                text = "RAMPA SUGERIDA DE CALENTAMIENTO",
                 style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.Bold
+                fontWeight = FontWeight.Black,
+                color = palette.textPrimary
             )
 
             if (suggestions.isEmpty()) {
                 Text(
                     text = "Ingresa un peso efectivo mayor a 0 para generar la tabla.",
                     style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                    color = palette.textSecondary
                 )
             } else {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween
                 ) {
-                    Text("Serie", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.weight(1f))
-                    Text("Peso", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.weight(1.3f))
-                    Text("Reps", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.weight(0.9f))
-                    Text("%", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.weight(0.8f))
+                    Text("SERIE", style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold, color = palette.textSecondary, modifier = Modifier.weight(1f))
+                    Text("PESO", style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold, color = palette.textSecondary, modifier = Modifier.weight(1.3f))
+                    Text("REPS", style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold, color = palette.textSecondary, modifier = Modifier.weight(0.9f))
+                    Text("%", style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold, color = palette.textSecondary, modifier = Modifier.weight(0.8f))
                 }
-                HorizontalDivider()
+                HorizontalDivider(color = palette.border)
 
                 suggestions.forEach { set ->
                     val displayW = unit.kgToDisplay(set.weightKg)
@@ -434,25 +565,27 @@ private fun WarmupCalculatorSection(settings: UserSettingsData) {
                         Text(
                             text = "C${set.setNumber}",
                             style = MaterialTheme.typography.bodyMedium,
-                            fontWeight = FontWeight.SemiBold,
-                            color = MaterialTheme.colorScheme.tertiary,
+                            fontWeight = FontWeight.Black,
+                            color = palette.secondaryGold,
                             modifier = Modifier.weight(1f)
                         )
                         Text(
                             text = "${formatNumber(displayW)} ${unit.displayName}",
                             style = MaterialTheme.typography.bodyMedium,
-                            fontWeight = FontWeight.Medium,
+                            fontWeight = FontWeight.Bold,
+                            color = palette.textPrimary,
                             modifier = Modifier.weight(1.3f)
                         )
                         Text(
                             text = "${set.reps}",
                             style = MaterialTheme.typography.bodyMedium,
+                            color = palette.textPrimary,
                             modifier = Modifier.weight(0.9f)
                         )
                         Text(
                             text = "${set.percentage}%",
                             style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            color = palette.textSecondary,
                             modifier = Modifier.weight(0.8f)
                         )
                     }
@@ -464,6 +597,7 @@ private fun WarmupCalculatorSection(settings: UserSettingsData) {
 
 @Composable
 private fun OneRmCalculatorSection(settings: UserSettingsData) {
+    val palette = LocalPersonaPalette.current
     val unit = settings.unit
     val defaultWeight = remember(unit) { formatNumber(unit.kgToDisplay(80.0)) }
 
@@ -481,10 +615,22 @@ private fun OneRmCalculatorSection(settings: UserSettingsData) {
     }
 
     val percentages = remember { listOf(95, 90, 85, 80, 75, 70, 65, 60, 50) }
+    val fieldColors = OutlinedTextFieldDefaults.colors(
+        focusedBorderColor = palette.primary,
+        unfocusedBorderColor = palette.border,
+        focusedContainerColor = palette.elevated,
+        unfocusedContainerColor = palette.elevated,
+        focusedTextColor = palette.textPrimary,
+        unfocusedTextColor = palette.textPrimary,
+        focusedLabelColor = palette.primary,
+        unfocusedLabelColor = palette.textSecondary,
+        cursorColor = palette.primary
+    )
 
     Card(
-        shape = RoundedCornerShape(16.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.45f))
+        shape = RoundedCornerShape(4.dp),
+        colors = CardDefaults.cardColors(containerColor = palette.card),
+        border = BorderStroke(1.dp, palette.border)
     ) {
         Row(
             modifier = Modifier
@@ -498,6 +644,8 @@ private fun OneRmCalculatorSection(settings: UserSettingsData) {
                 label = { Text("Peso (${unit.displayName})") },
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                 singleLine = true,
+                shape = RoundedCornerShape(4.dp),
+                colors = fieldColors,
                 modifier = Modifier.weight(1f)
             )
             OutlinedTextField(
@@ -510,6 +658,8 @@ private fun OneRmCalculatorSection(settings: UserSettingsData) {
                 label = { Text("Repeticiones") },
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                 singleLine = true,
+                shape = RoundedCornerShape(4.dp),
+                colors = fieldColors,
                 modifier = Modifier.weight(1f)
             )
         }
@@ -520,61 +670,68 @@ private fun OneRmCalculatorSection(settings: UserSettingsData) {
         horizontalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         Card(
-            modifier = Modifier.weight(1f),
-            shape = RoundedCornerShape(16.dp),
-            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer)
+            modifier = Modifier
+                .weight(1f)
+                .hardShadow(palette.primary, 3.dp, 3.dp, 4.dp),
+            shape = RoundedCornerShape(4.dp),
+            colors = CardDefaults.cardColors(containerColor = palette.primary)
         ) {
             Column(modifier = Modifier.padding(14.dp)) {
                 Text(
-                    text = "1RM Brzycki",
+                    text = "1RM BRZYCKI",
                     style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.onPrimaryContainer
+                    fontWeight = FontWeight.Bold,
+                    color = palette.onPrimary.copy(alpha = 0.85f)
                 )
                 Spacer(modifier = Modifier.height(4.dp))
                 Text(
                     text = "${formatNumber(unit.kgToDisplay(brzyckiKg))} ${unit.displayName}",
                     style = MaterialTheme.typography.titleLarge,
-                    fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.onPrimaryContainer
+                    fontWeight = FontWeight.Black,
+                    color = palette.onPrimary
                 )
             }
         }
         Card(
             modifier = Modifier.weight(1f),
-            shape = RoundedCornerShape(16.dp),
-            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer)
+            shape = RoundedCornerShape(4.dp),
+            colors = CardDefaults.cardColors(containerColor = palette.card),
+            border = BorderStroke(1.dp, palette.secondaryGold)
         ) {
             Column(modifier = Modifier.padding(14.dp)) {
                 Text(
-                    text = "1RM Epley",
+                    text = "1RM EPLEY",
                     style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.onSecondaryContainer
+                    fontWeight = FontWeight.Bold,
+                    color = palette.secondaryGold
                 )
                 Spacer(modifier = Modifier.height(4.dp))
                 Text(
                     text = "${formatNumber(unit.kgToDisplay(epleyKg))} ${unit.displayName}",
                     style = MaterialTheme.typography.titleLarge,
-                    fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.onSecondaryContainer
+                    fontWeight = FontWeight.Black,
+                    color = palette.textPrimary
                 )
             }
         }
     }
 
     Card(
-        shape = RoundedCornerShape(16.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
+        shape = RoundedCornerShape(4.dp),
+        colors = CardDefaults.cardColors(containerColor = palette.card),
+        border = BorderStroke(1.dp, palette.border)
     ) {
         Column(
             modifier = Modifier.padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(6.dp)
         ) {
             Text(
-                text = "Tabla de porcentajes (base Brzycki)",
+                text = "TABLA DE PORCENTAJES (BASE BRZYCKI)",
                 style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.Bold
+                fontWeight = FontWeight.Black,
+                color = palette.textPrimary
             )
-            HorizontalDivider()
+            HorizontalDivider(color = palette.border)
             percentages.forEach { pct ->
                 val pctWeightDisplay = unit.kgToDisplay(brzyckiKg * (pct / 100.0))
                 Row(
@@ -587,13 +744,14 @@ private fun OneRmCalculatorSection(settings: UserSettingsData) {
                     Text(
                         text = "$pct%",
                         style = MaterialTheme.typography.bodyMedium,
-                        fontWeight = FontWeight.SemiBold,
-                        color = MaterialTheme.colorScheme.primary
+                        fontWeight = FontWeight.Black,
+                        color = palette.primary
                     )
                     Text(
                         text = "${formatNumber(pctWeightDisplay)} ${unit.displayName}",
                         style = MaterialTheme.typography.bodyLarge,
-                        fontWeight = FontWeight.Medium
+                        fontWeight = FontWeight.Bold,
+                        color = palette.textPrimary
                     )
                 }
             }
@@ -606,24 +764,27 @@ private fun MetricPill(
     label: String,
     value: String
 ) {
+    val palette = LocalPersonaPalette.current
     Surface(
-        shape = RoundedCornerShape(10.dp),
-        color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.6f)
+        shape = RoundedCornerShape(4.dp),
+        color = palette.elevated,
+        border = BorderStroke(1.dp, palette.border)
     ) {
         Row(
             modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             Text(
-                text = "$label: ",
+                text = "${label.uppercase()}: ",
                 style = MaterialTheme.typography.labelMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
+                color = palette.textSecondary
             )
             Spacer(modifier = Modifier.width(2.dp))
             Text(
                 text = value,
                 style = MaterialTheme.typography.labelLarge,
-                fontWeight = FontWeight.Bold
+                fontWeight = FontWeight.Black,
+                color = palette.textPrimary
             )
         }
     }

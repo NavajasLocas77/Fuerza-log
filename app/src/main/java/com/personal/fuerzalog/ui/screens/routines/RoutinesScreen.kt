@@ -2,6 +2,7 @@ package com.personal.fuerzalog.ui.screens.routines
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -17,20 +18,18 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.ArrowDownward
 import androidx.compose.material.icons.rounded.ArrowUpward
+import androidx.compose.material.icons.rounded.Bolt
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.ContentCopy
 import androidx.compose.material.icons.rounded.DeleteOutline
-import androidx.compose.material.icons.rounded.Edit
 import androidx.compose.material.icons.rounded.FitnessCenter
 import androidx.compose.material.icons.rounded.Folder
 import androidx.compose.material.icons.rounded.PlayArrow
@@ -42,7 +41,6 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.FloatingActionButton
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -77,17 +75,12 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.personal.fuerzalog.data.local.entity.ExerciseEntity
 import com.personal.fuerzalog.data.local.entity.RoutineWithExercises
 import com.personal.fuerzalog.domain.model.MuscleGroup
+import com.personal.fuerzalog.ui.components.PersonaCtaButton
+import com.personal.fuerzalog.ui.components.PersonaHeaderBadge
 import com.personal.fuerzalog.ui.components.SectionCard
-import com.personal.fuerzalog.ui.theme.AccentCyan
-import com.personal.fuerzalog.ui.theme.AccentGreen
-import com.personal.fuerzalog.ui.theme.AccentRed
-import com.personal.fuerzalog.ui.theme.BgDeep
-import com.personal.fuerzalog.ui.theme.BorderSubtle
-import com.personal.fuerzalog.ui.theme.SurfaceCard
-import com.personal.fuerzalog.ui.theme.SurfaceElevated
-import com.personal.fuerzalog.ui.theme.TextMuted
-import com.personal.fuerzalog.ui.theme.TextPrimary
-import com.personal.fuerzalog.ui.theme.TextSecondary
+import com.personal.fuerzalog.ui.components.hardShadow
+import com.personal.fuerzalog.ui.components.subtleHalftoneHeader
+import com.personal.fuerzalog.ui.theme.LocalPersonaPalette
 import com.personal.fuerzalog.ui.theme.supersetColor
 
 @Composable
@@ -97,6 +90,7 @@ fun RoutinesScreen(
     onStartRoutine: (RoutineWithExercises) -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val palette = LocalPersonaPalette.current
     val state by viewModel.uiState.collectAsStateWithLifecycle()
 
     val groupedRoutines = remember(state.routines) {
@@ -107,13 +101,22 @@ fun RoutinesScreen(
 
     Scaffold(
         modifier = modifier.fillMaxSize(),
-        containerColor = BgDeep,
+        containerColor = palette.background,
         floatingActionButton = {
             FloatingActionButton(
                 onClick = { viewModel.openNewRoutineEditor() },
-                containerColor = AccentCyan,
-                contentColor = Color(0xFF06131E),
-                shape = RoundedCornerShape(16.dp)
+                containerColor = palette.primary,
+                contentColor = palette.onPrimary,
+                shape = RoundedCornerShape(4.dp),
+                modifier = Modifier
+                    .padding(bottom = 8.dp)
+                    .hardShadow(
+                        color = palette.secondaryGold,
+                        offsetX = 3.dp,
+                        offsetY = 3.dp,
+                        cornerRadius = 4.dp
+                    )
+                    .border(1.5.dp, Color.Black, RoundedCornerShape(4.dp))
             ) {
                 Icon(Icons.Rounded.Add, contentDescription = "Nueva rutina")
             }
@@ -122,78 +125,81 @@ fun RoutinesScreen(
         LazyColumn(
             modifier = Modifier
                 .fillMaxSize()
+                .background(palette.background)
                 .padding(innerPadding),
-            contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 96.dp),
+            contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 14.dp, bottom = 112.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             item(key = "header") {
-                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .subtleHalftoneHeader(dotColor = palette.textPrimary, alpha = 0.045f)
+                        .padding(vertical = 4.dp),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    PersonaHeaderBadge(text = "RUTINAS")
                     Text(
-                        text = "Rutinas",
-                        style = MaterialTheme.typography.headlineLarge,
-                        color = TextPrimary
-                    )
-                    Text(
-                        text = "Crea rutinas ilimitadas organizadas por carpeta",
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = TextSecondary
+                        text = "${state.routines.size} GUARDADAS",
+                        color = palette.textSecondary,
+                        fontSize = 11.sp,
+                        fontWeight = FontWeight.Black,
+                        letterSpacing = 0.8.sp
                     )
                 }
             }
 
             item(key = "empty_workout_cta") {
-                Button(
-                    onClick = onStartEmptyWorkout,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(54.dp),
-                    shape = RoundedCornerShape(16.dp),
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = AccentGreen,
-                        contentColor = Color(0xFF052210)
-                    )
-                ) {
-                    Icon(
-                        imageVector = Icons.Rounded.PlayArrow,
-                        contentDescription = null,
-                        modifier = Modifier.size(22.dp)
-                    )
-                    Spacer(modifier = Modifier.width(8.dp))
-                    Text(
-                        text = "Entreno vacío",
-                        style = MaterialTheme.typography.titleMedium,
-                        fontWeight = FontWeight.Bold
+                Box(modifier = Modifier.padding(top = 4.dp, bottom = 4.dp)) {
+                    PersonaCtaButton(
+                        text = "ENTRENO VACÍO",
+                        onClick = onStartEmptyWorkout,
+                        icon = Icons.Rounded.Bolt,
+                        containerColor = palette.primary,
+                        contentColor = palette.onPrimary,
+                        shadowColor = palette.secondaryGold,
+                        skewDegrees = -1.5f,
+                        height = 54.dp
                     )
                 }
             }
 
             if (groupedRoutines.isEmpty()) {
                 item(key = "empty_state") {
-                    SectionCard(
-                        modifier = Modifier.padding(top = 8.dp)
+                    Surface(
+                        shape = RoundedCornerShape(4.dp),
+                        color = palette.card,
+                        border = BorderStroke(1.dp, palette.border),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(top = 8.dp)
+                            .hardShadow(palette.primary, 4.dp, 4.dp, 4.dp)
                     ) {
                         Column(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .padding(vertical = 20.dp),
+                                .padding(horizontal = 20.dp, vertical = 28.dp),
                             horizontalAlignment = Alignment.CenterHorizontally,
                             verticalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
                             Icon(
                                 imageVector = Icons.Rounded.FitnessCenter,
                                 contentDescription = null,
-                                tint = AccentCyan,
+                                tint = palette.primary,
                                 modifier = Modifier.size(36.dp)
                             )
                             Text(
-                                text = "Aún no tienes rutinas",
-                                style = MaterialTheme.typography.titleMedium,
-                                color = TextPrimary
+                                text = "AÚN NO TIENES RUTINAS",
+                                color = palette.textPrimary,
+                                fontSize = 15.sp,
+                                fontWeight = FontWeight.Black,
+                                letterSpacing = 0.6.sp
                             )
                             Text(
                                 text = "Toca + para crear tu primera rutina o inicia un entreno vacío ahora mismo.",
                                 style = MaterialTheme.typography.bodySmall,
-                                color = TextSecondary
+                                color = palette.textSecondary
                             )
                         }
                     }
@@ -204,52 +210,84 @@ fun RoutinesScreen(
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .padding(top = 8.dp, bottom = 2.dp),
+                                .padding(top = 10.dp, bottom = 2.dp),
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.SpaceBetween
                         ) {
                             Row(
                                 verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                modifier = Modifier.weight(1f)
                             ) {
                                 Icon(
                                     imageVector = Icons.Rounded.Folder,
                                     contentDescription = null,
-                                    tint = AccentCyan,
+                                    tint = palette.primary,
                                     modifier = Modifier.size(18.dp)
                                 )
                                 Text(
-                                    text = folder,
-                                    style = MaterialTheme.typography.titleSmall,
-                                    color = TextPrimary
+                                    text = folder.uppercase(),
+                                    color = palette.textPrimary,
+                                    fontSize = 16.sp,
+                                    fontWeight = FontWeight.Black,
+                                    letterSpacing = 0.8.sp,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                    modifier = Modifier.weight(1f, fill = false)
                                 )
-                                Text(
-                                    text = "(${folderRoutines.size})",
-                                    style = MaterialTheme.typography.labelMedium,
-                                    color = TextMuted
-                                )
+                                Box(
+                                    modifier = Modifier
+                                        .background(palette.primary, RoundedCornerShape(2.dp))
+                                        .padding(horizontal = 6.dp, vertical = 2.dp),
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    Text(
+                                        text = folderRoutines.size.toString(),
+                                        color = palette.onPrimary,
+                                        fontSize = 11.sp,
+                                        fontWeight = FontWeight.Black
+                                    )
+                                }
                             }
-                            TextButton(
-                                onClick = { viewModel.openNewRoutineEditor(defaultFolder = folder) }
+                            Spacer(modifier = Modifier.width(8.dp))
+                            Surface(
+                                shape = RoundedCornerShape(4.dp),
+                                color = palette.elevated,
+                                border = BorderStroke(1.dp, palette.border),
+                                modifier = Modifier.clickable {
+                                    viewModel.openNewRoutineEditor(defaultFolder = folder)
+                                }
                             ) {
-                                Icon(
-                                    Icons.Rounded.Add,
-                                    contentDescription = null,
-                                    modifier = Modifier.size(16.dp),
-                                    tint = AccentCyan
-                                )
-                                Spacer(modifier = Modifier.width(4.dp))
-                                Text("Agregar", color = AccentCyan)
+                                Row(
+                                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(4.dp)
+                                ) {
+                                    Icon(
+                                        Icons.Rounded.Add,
+                                        contentDescription = null,
+                                        modifier = Modifier.size(14.dp),
+                                        tint = palette.textPrimary
+                                    )
+                                    Text(
+                                        text = "NUEVA",
+                                        color = palette.textPrimary,
+                                        fontSize = 11.sp,
+                                        fontWeight = FontWeight.Black,
+                                        letterSpacing = 0.6.sp
+                                    )
+                                }
                             }
                         }
                     }
 
-                    items(
+                    itemsIndexed(
                         items = folderRoutines,
-                        key = { it.routine.id }
-                    ) { routineWithExercises ->
+                        key = { _, r -> r.routine.id }
+                    ) { index, routineWithExercises ->
                         RoutineCard(
                             item = routineWithExercises,
+                            featuredShadow = index == 0,
                             onStart = { onStartRoutine(routineWithExercises) },
                             onEdit = { viewModel.openEditRoutineEditor(routineWithExercises) },
                             onDuplicate = { viewModel.duplicateRoutine(routineWithExercises) },
@@ -285,10 +323,17 @@ fun RoutinesScreen(
     if (deleteTarget != null) {
         AlertDialog(
             onDismissRequest = viewModel::dismissDeleteDialog,
-            containerColor = SurfaceCard,
-            titleContentColor = TextPrimary,
-            textContentColor = TextSecondary,
-            title = { Text("Eliminar rutina") },
+            containerColor = palette.card,
+            titleContentColor = palette.textPrimary,
+            textContentColor = palette.textSecondary,
+            shape = RoundedCornerShape(4.dp),
+            title = {
+                Text(
+                    text = "ELIMINAR RUTINA",
+                    fontWeight = FontWeight.Black,
+                    letterSpacing = 0.5.sp
+                )
+            },
             text = {
                 Text(
                     "¿Seguro que deseas eliminar \"${deleteTarget.routine.name}\"?\n\n" +
@@ -298,17 +343,18 @@ fun RoutinesScreen(
             confirmButton = {
                 Button(
                     onClick = viewModel::confirmDeleteRoutine,
+                    shape = RoundedCornerShape(4.dp),
                     colors = ButtonDefaults.buttonColors(
-                        containerColor = AccentRed,
+                        containerColor = palette.error,
                         contentColor = Color.White
                     )
                 ) {
-                    Text("Eliminar")
+                    Text("ELIMINAR", fontWeight = FontWeight.Black)
                 }
             },
             dismissButton = {
                 TextButton(onClick = viewModel::dismissDeleteDialog) {
-                    Text("Cancelar", color = TextSecondary)
+                    Text("CANCELAR", color = palette.textSecondary, fontWeight = FontWeight.Bold)
                 }
             }
         )
@@ -318,134 +364,181 @@ fun RoutinesScreen(
 @Composable
 private fun RoutineCard(
     item: RoutineWithExercises,
+    featuredShadow: Boolean,
     onStart: () -> Unit,
     onEdit: () -> Unit,
     onDuplicate: () -> Unit,
     onDelete: () -> Unit
 ) {
+    val palette = LocalPersonaPalette.current
     val exerciseCount = item.exercises.size
+    val totalSets = remember(item.exercises) { item.exercises.sumOf { it.routineExercise.targetSets } }
     val previewNames = remember(item.exercises) {
         if (item.exercises.isEmpty()) {
             "Sin ejercicios todavía"
         } else {
-            item.exercises.take(4).joinToString(" · ") { it.exercise.name } +
-                if (item.exercises.size > 4) " +${item.exercises.size - 4} más" else ""
+            item.exercises.take(4).joinToString(", ") { it.exercise.name } +
+                if (item.exercises.size > 4) "…" else ""
         }
     }
 
-    SectionCard {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.Top
+    val shadowModifier = if (featuredShadow) {
+        Modifier.hardShadow(
+            color = palette.primary,
+            offsetX = 4.dp,
+            offsetY = 4.dp,
+            cornerRadius = 4.dp
+        )
+    } else {
+        Modifier
+    }
+
+    Surface(
+        shape = RoundedCornerShape(4.dp),
+        color = palette.card,
+        border = BorderStroke(1.dp, palette.border),
+        modifier = Modifier
+            .fillMaxWidth()
+            .then(shadowModifier)
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(14.dp)
         ) {
-            Column(modifier = Modifier.weight(1f)) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.Top
+            ) {
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = item.routine.name.uppercase(),
+                        color = palette.textPrimary,
+                        fontSize = 15.sp,
+                        fontWeight = FontWeight.Black,
+                        letterSpacing = 0.4.sp,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                    Spacer(modifier = Modifier.height(3.dp))
+                    Text(
+                        text = "$exerciseCount ejercicio${if (exerciseCount == 1) "" else "s"} · $totalSets serie${if (totalSets == 1) "" else "s"}",
+                        color = palette.textSecondary,
+                        fontSize = 12.sp,
+                        fontWeight = FontWeight.Medium
+                    )
+                }
+                Spacer(modifier = Modifier.width(8.dp))
+                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Surface(
+                        shape = RoundedCornerShape(4.dp),
+                        color = palette.elevated,
+                        border = BorderStroke(1.dp, palette.border),
+                        modifier = Modifier
+                            .size(34.dp)
+                            .clickable(onClick = onDuplicate)
+                    ) {
+                        Box(contentAlignment = Alignment.Center) {
+                            Icon(
+                                imageVector = Icons.Rounded.ContentCopy,
+                                contentDescription = "Duplicar",
+                                tint = palette.textSecondary,
+                                modifier = Modifier.size(16.dp)
+                            )
+                        }
+                    }
+                    Surface(
+                        shape = RoundedCornerShape(4.dp),
+                        color = palette.elevated,
+                        border = BorderStroke(1.dp, palette.border),
+                        modifier = Modifier
+                            .size(34.dp)
+                            .clickable(onClick = onDelete)
+                    ) {
+                        Box(contentAlignment = Alignment.Center) {
+                            Icon(
+                                imageVector = Icons.Rounded.DeleteOutline,
+                                contentDescription = "Eliminar",
+                                tint = palette.textSecondary,
+                                modifier = Modifier.size(16.dp)
+                            )
+                        }
+                    }
+                }
+            }
+
+            Spacer(modifier = Modifier.height(10.dp))
+            Text(
+                text = previewNames,
+                style = MaterialTheme.typography.bodySmall,
+                color = palette.textSecondary,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+                lineHeight = 17.sp
+            )
+
+            if (item.routine.notes.isNotBlank()) {
+                Spacer(modifier = Modifier.height(4.dp))
                 Text(
-                    text = item.routine.name,
-                    style = MaterialTheme.typography.titleMedium,
-                    color = TextPrimary,
-                    maxLines = 1,
+                    text = item.routine.notes,
+                    style = MaterialTheme.typography.labelSmall,
+                    color = palette.textSecondary.copy(alpha = 0.72f),
+                    maxLines = 2,
                     overflow = TextOverflow.Ellipsis
                 )
-                Spacer(modifier = Modifier.height(2.dp))
-                Text(
-                    text = "${item.routine.folder.ifBlank { "General" }} · $exerciseCount ejercicio${if (exerciseCount == 1) "" else "s"}",
-                    style = MaterialTheme.typography.labelSmall,
-                    color = AccentCyan
-                )
-            }
-        }
-
-        Spacer(modifier = Modifier.height(8.dp))
-        Text(
-            text = previewNames,
-            style = MaterialTheme.typography.bodySmall,
-            color = TextSecondary,
-            maxLines = 2,
-            overflow = TextOverflow.Ellipsis
-        )
-
-        if (item.routine.notes.isNotBlank()) {
-            Spacer(modifier = Modifier.height(4.dp))
-            Text(
-                text = item.routine.notes,
-                style = MaterialTheme.typography.labelSmall,
-                color = TextMuted,
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis
-            )
-        }
-
-        Spacer(modifier = Modifier.height(12.dp))
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Button(
-                onClick = onStart,
-                modifier = Modifier
-                    .weight(1f)
-                    .height(40.dp),
-                shape = RoundedCornerShape(10.dp),
-                contentPadding = PaddingValues(horizontal = 12.dp),
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = AccentCyan,
-                    contentColor = Color(0xFF06131E)
-                )
-            ) {
-                Icon(
-                    imageVector = Icons.Rounded.PlayArrow,
-                    contentDescription = null,
-                    modifier = Modifier.size(18.dp)
-                )
-                Spacer(modifier = Modifier.width(4.dp))
-                Text("Iniciar", fontWeight = FontWeight.Bold)
             }
 
-            OutlinedButton(
-                onClick = onEdit,
-                modifier = Modifier.height(40.dp),
-                shape = RoundedCornerShape(10.dp),
-                border = BorderStroke(1.dp, BorderSubtle),
-                contentPadding = PaddingValues(horizontal = 10.dp)
+            Spacer(modifier = Modifier.height(14.dp))
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                verticalAlignment = Alignment.CenterVertically
             ) {
-                Icon(
-                    imageVector = Icons.Rounded.Edit,
-                    contentDescription = "Editar",
-                    tint = TextPrimary,
-                    modifier = Modifier.size(18.dp)
-                )
-            }
+                Button(
+                    onClick = onStart,
+                    modifier = Modifier
+                        .weight(1f)
+                        .height(42.dp),
+                    shape = RoundedCornerShape(4.dp),
+                    contentPadding = PaddingValues(horizontal = 12.dp),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = palette.primary,
+                        contentColor = palette.onPrimary
+                    )
+                ) {
+                    Icon(
+                        imageVector = Icons.Rounded.PlayArrow,
+                        contentDescription = null,
+                        modifier = Modifier.size(18.dp)
+                    )
+                    Spacer(modifier = Modifier.width(6.dp))
+                    Text(
+                        text = "INICIAR",
+                        fontWeight = FontWeight.Black,
+                        fontSize = 13.sp,
+                        letterSpacing = 0.8.sp
+                    )
+                }
 
-            OutlinedButton(
-                onClick = onDuplicate,
-                modifier = Modifier.height(40.dp),
-                shape = RoundedCornerShape(10.dp),
-                border = BorderStroke(1.dp, BorderSubtle),
-                contentPadding = PaddingValues(horizontal = 10.dp)
-            ) {
-                Icon(
-                    imageVector = Icons.Rounded.ContentCopy,
-                    contentDescription = "Duplicar",
-                    tint = TextPrimary,
-                    modifier = Modifier.size(18.dp)
-                )
-            }
-
-            OutlinedButton(
-                onClick = onDelete,
-                modifier = Modifier.height(40.dp),
-                shape = RoundedCornerShape(10.dp),
-                border = BorderStroke(1.dp, AccentRed.copy(alpha = 0.45f)),
-                contentPadding = PaddingValues(horizontal = 10.dp)
-            ) {
-                Icon(
-                    imageVector = Icons.Rounded.DeleteOutline,
-                    contentDescription = "Eliminar",
-                    tint = AccentRed,
-                    modifier = Modifier.size(18.dp)
-                )
+                OutlinedButton(
+                    onClick = onEdit,
+                    modifier = Modifier.height(42.dp),
+                    shape = RoundedCornerShape(4.dp),
+                    border = BorderStroke(1.dp, palette.border),
+                    colors = ButtonDefaults.outlinedButtonColors(
+                        containerColor = palette.elevated,
+                        contentColor = palette.textPrimary
+                    ),
+                    contentPadding = PaddingValues(horizontal = 18.dp)
+                ) {
+                    Text(
+                        text = "EDITAR",
+                        fontWeight = FontWeight.Black,
+                        fontSize = 12.sp,
+                        letterSpacing = 0.6.sp
+                    )
+                }
             }
         }
     }
@@ -469,40 +562,46 @@ private fun RoutineEditorDialog(
     onUpdateExercise: (Long, (EditableRoutineExercise) -> EditableRoutineExercise) -> Unit,
     onSave: () -> Unit
 ) {
+    val palette = LocalPersonaPalette.current
+
     Dialog(
         onDismissRequest = onDismiss,
         properties = DialogProperties(usePlatformDefaultWidth = false)
     ) {
         Scaffold(
             modifier = Modifier.fillMaxSize(),
-            containerColor = BgDeep,
+            containerColor = palette.background,
             topBar = {
                 TopAppBar(
                     title = {
                         Text(
-                            text = if (state.routineId == 0L) "Nueva rutina" else "Editar rutina",
-                            color = TextPrimary
+                            text = if (state.routineId == 0L) "NUEVA RUTINA" else "EDITAR RUTINA",
+                            color = palette.textPrimary,
+                            fontWeight = FontWeight.Black,
+                            fontSize = 17.sp,
+                            letterSpacing = 0.8.sp
                         )
                     },
                     navigationIcon = {
                         IconButton(onClick = onDismiss) {
-                            Icon(Icons.Rounded.Close, contentDescription = "Cerrar", tint = TextPrimary)
+                            Icon(Icons.Rounded.Close, contentDescription = "Cerrar", tint = palette.textPrimary)
                         }
                     },
                     actions = {
                         Button(
                             onClick = onSave,
                             enabled = state.name.trim().isNotEmpty(),
+                            shape = RoundedCornerShape(4.dp),
                             colors = ButtonDefaults.buttonColors(
-                                containerColor = AccentCyan,
-                                contentColor = Color(0xFF06131E)
+                                containerColor = palette.primary,
+                                contentColor = palette.onPrimary
                             ),
                             modifier = Modifier.padding(end = 12.dp)
                         ) {
-                            Text("Guardar", fontWeight = FontWeight.Bold)
+                            Text("GUARDAR", fontWeight = FontWeight.Black, letterSpacing = 0.6.sp)
                         }
                     },
-                    colors = TopAppBarDefaults.topAppBarColors(containerColor = SurfaceCard)
+                    colors = TopAppBarDefaults.topAppBarColors(containerColor = palette.card)
                 )
             }
         ) { innerPadding ->
@@ -521,11 +620,14 @@ private fun RoutineEditorDialog(
                             label = { Text("Nombre de la rutina") },
                             placeholder = { Text("Ej. Empuje A, Pierna fuerte") },
                             singleLine = true,
+                            shape = RoundedCornerShape(4.dp),
                             colors = OutlinedTextFieldDefaults.colors(
-                                focusedBorderColor = AccentCyan,
-                                unfocusedBorderColor = BorderSubtle,
-                                focusedLabelColor = AccentCyan,
-                                cursorColor = AccentCyan
+                                focusedBorderColor = palette.primary,
+                                unfocusedBorderColor = palette.border,
+                                focusedLabelColor = palette.primary,
+                                cursorColor = palette.primary,
+                                focusedTextColor = palette.textPrimary,
+                                unfocusedTextColor = palette.textPrimary
                             ),
                             modifier = Modifier.fillMaxWidth()
                         )
@@ -536,11 +638,14 @@ private fun RoutineEditorDialog(
                             label = { Text("Carpeta") },
                             placeholder = { Text("Ej. General, Torso/Pierna, PPL") },
                             singleLine = true,
+                            shape = RoundedCornerShape(4.dp),
                             colors = OutlinedTextFieldDefaults.colors(
-                                focusedBorderColor = AccentCyan,
-                                unfocusedBorderColor = BorderSubtle,
-                                focusedLabelColor = AccentCyan,
-                                cursorColor = AccentCyan
+                                focusedBorderColor = palette.primary,
+                                unfocusedBorderColor = palette.border,
+                                focusedLabelColor = palette.primary,
+                                cursorColor = palette.primary,
+                                focusedTextColor = palette.textPrimary,
+                                unfocusedTextColor = palette.textPrimary
                             ),
                             modifier = Modifier.fillMaxWidth()
                         )
@@ -556,10 +661,11 @@ private fun RoutineEditorDialog(
                                     FilterChip(
                                         selected = state.folder.equals(folder, ignoreCase = true),
                                         onClick = { onFolderChange(folder) },
+                                        shape = RoundedCornerShape(4.dp),
                                         label = { Text(folder) },
                                         colors = FilterChipDefaults.filterChipColors(
-                                            selectedContainerColor = AccentCyan.copy(alpha = 0.2f),
-                                            selectedLabelColor = AccentCyan
+                                            selectedContainerColor = palette.primary.copy(alpha = 0.22f),
+                                            selectedLabelColor = palette.primary
                                         )
                                     )
                                 }
@@ -573,11 +679,14 @@ private fun RoutineEditorDialog(
                             placeholder = { Text("Objetivo del día, orden, recordatorios...") },
                             minLines = 2,
                             maxLines = 4,
+                            shape = RoundedCornerShape(4.dp),
                             colors = OutlinedTextFieldDefaults.colors(
-                                focusedBorderColor = AccentCyan,
-                                unfocusedBorderColor = BorderSubtle,
-                                focusedLabelColor = AccentCyan,
-                                cursorColor = AccentCyan
+                                focusedBorderColor = palette.primary,
+                                unfocusedBorderColor = palette.border,
+                                focusedLabelColor = palette.primary,
+                                cursorColor = palette.primary,
+                                focusedTextColor = palette.textPrimary,
+                                unfocusedTextColor = palette.textPrimary
                             ),
                             modifier = Modifier.fillMaxWidth()
                         )
@@ -591,20 +700,24 @@ private fun RoutineEditorDialog(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Text(
-                            text = "Ejercicios (${state.exercises.size})",
-                            style = MaterialTheme.typography.titleMedium,
-                            color = TextPrimary
+                            text = "EJERCICIOS (${state.exercises.size})",
+                            color = palette.textPrimary,
+                            fontSize = 15.sp,
+                            fontWeight = FontWeight.Black,
+                            letterSpacing = 0.6.sp
                         )
                         Button(
                             onClick = onOpenPicker,
+                            shape = RoundedCornerShape(4.dp),
+                            border = BorderStroke(1.dp, palette.border),
                             colors = ButtonDefaults.buttonColors(
-                                containerColor = SurfaceElevated,
-                                contentColor = AccentCyan
+                                containerColor = palette.elevated,
+                                contentColor = palette.primary
                             )
                         ) {
                             Icon(Icons.Rounded.Add, contentDescription = null, modifier = Modifier.size(18.dp))
                             Spacer(modifier = Modifier.width(6.dp))
-                            Text("Agregar ejercicio")
+                            Text("AGREGAR", fontWeight = FontWeight.Black, fontSize = 12.sp)
                         }
                     }
                 }
@@ -613,9 +726,9 @@ private fun RoutineEditorDialog(
                     item(key = "empty_ex") {
                         SectionCard {
                             Text(
-                                text = "Todavía no hay ejercicios. Toca \"Agregar ejercicio\" para armar la rutina.",
+                                text = "Todavía no hay ejercicios. Toca \"AGREGAR\" para armar la rutina.",
                                 style = MaterialTheme.typography.bodySmall,
-                                color = TextMuted
+                                color = palette.textSecondary.copy(alpha = 0.78f)
                             )
                         }
                     }
@@ -658,9 +771,11 @@ private fun RoutineExerciseEditorCard(
     onRemove: () -> Unit,
     onUpdate: ((EditableRoutineExercise) -> EditableRoutineExercise) -> Unit
 ) {
-    val ssColor = supersetColor(item.supersetGroup)
+    val palette = LocalPersonaPalette.current
+    val ssColor = supersetColor(item.supersetGroup).takeIf { it != Color.Transparent }
+
     SectionCard(
-        borderColor = ssColor?.copy(alpha = 0.7f) ?: BorderSubtle
+        borderColor = ssColor?.copy(alpha = 0.85f) ?: palette.border
     ) {
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -671,30 +786,31 @@ private fun RoutineExerciseEditorCard(
                     modifier = Modifier
                         .width(4.dp)
                         .height(34.dp)
-                        .clip(RoundedCornerShape(4.dp))
+                        .clip(RoundedCornerShape(2.dp))
                         .background(ssColor)
                 )
                 Spacer(modifier = Modifier.width(8.dp))
             }
             Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    text = item.exercise.name,
-                    style = MaterialTheme.typography.titleSmall,
-                    color = TextPrimary,
+                    text = item.exercise.name.uppercase(),
+                    color = palette.textPrimary,
+                    fontSize = 13.sp,
+                    fontWeight = FontWeight.Black,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
                 Text(
                     text = muscleGroupLabel(item.exercise.muscleGroup),
                     style = MaterialTheme.typography.labelSmall,
-                    color = TextSecondary
+                    color = palette.textSecondary
                 )
             }
             IconButton(onClick = onMoveUp, enabled = canMoveUp) {
                 Icon(
                     Icons.Rounded.ArrowUpward,
                     contentDescription = "Subir",
-                    tint = if (canMoveUp) TextPrimary else TextMuted.copy(alpha = 0.4f),
+                    tint = if (canMoveUp) palette.textPrimary else palette.textSecondary.copy(alpha = 0.35f),
                     modifier = Modifier.size(18.dp)
                 )
             }
@@ -702,7 +818,7 @@ private fun RoutineExerciseEditorCard(
                 Icon(
                     Icons.Rounded.ArrowDownward,
                     contentDescription = "Bajar",
-                    tint = if (canMoveDown) TextPrimary else TextMuted.copy(alpha = 0.4f),
+                    tint = if (canMoveDown) palette.textPrimary else palette.textSecondary.copy(alpha = 0.35f),
                     modifier = Modifier.size(18.dp)
                 )
             }
@@ -710,7 +826,7 @@ private fun RoutineExerciseEditorCard(
                 Icon(
                     Icons.Rounded.DeleteOutline,
                     contentDescription = "Quitar",
-                    tint = AccentRed,
+                    tint = palette.error,
                     modifier = Modifier.size(18.dp)
                 )
             }
@@ -728,19 +844,19 @@ private fun RoutineExerciseEditorCard(
                 modifier = Modifier.weight(1f)
             )
             SmallIntField(
-                label = "Min reps",
+                label = "Min",
                 value = item.targetRepsMin,
                 onValueChange = { v -> onUpdate { it.copy(targetRepsMin = v.coerceIn(1, 100)) } },
                 modifier = Modifier.weight(1f)
             )
             SmallIntField(
-                label = "Max reps",
+                label = "Max",
                 value = item.targetRepsMax,
                 onValueChange = { v -> onUpdate { it.copy(targetRepsMax = v.coerceIn(1, 100)) } },
                 modifier = Modifier.weight(1f)
             )
             SmallIntField(
-                label = "Desc (s)",
+                label = "Desc(s)",
                 value = item.restSeconds,
                 onValueChange = { v -> onUpdate { it.copy(restSeconds = v.coerceIn(0, 600)) } },
                 modifier = Modifier.weight(1f)
@@ -756,24 +872,27 @@ private fun RoutineExerciseEditorCard(
             verticalAlignment = Alignment.CenterVertically
         ) {
             Text(
-                text = "Superserie:",
-                style = MaterialTheme.typography.labelSmall,
-                color = TextSecondary
+                text = "SUPERSERIE:",
+                fontSize = 10.sp,
+                fontWeight = FontWeight.Black,
+                color = palette.textSecondary
             )
             listOf<Int?>(null, 1, 2, 3, 4).forEach { group ->
                 val selected = item.supersetGroup == group
-                val color = supersetColor(group) ?: TextSecondary
+                val color = supersetColor(group).takeIf { it != Color.Transparent } ?: palette.textSecondary
                 FilterChip(
                     selected = selected,
                     onClick = { onUpdate { it.copy(supersetGroup = group) } },
+                    shape = RoundedCornerShape(4.dp),
                     label = {
                         Text(
                             text = if (group == null) "Ninguna" else "S$group",
-                            fontSize = 12.sp
+                            fontSize = 12.sp,
+                            fontWeight = FontWeight.Bold
                         )
                     },
                     colors = FilterChipDefaults.filterChipColors(
-                        selectedContainerColor = color.copy(alpha = 0.2f),
+                        selectedContainerColor = color.copy(alpha = 0.22f),
                         selectedLabelColor = color
                     )
                 )
@@ -789,6 +908,7 @@ private fun SmallIntField(
     onValueChange: (Int) -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val palette = LocalPersonaPalette.current
     var text by remember(value) { mutableStateOf(value.toString()) }
     OutlinedTextField(
         value = text,
@@ -797,14 +917,17 @@ private fun SmallIntField(
             text = filtered
             filtered.toIntOrNull()?.let(onValueChange)
         },
-        label = { Text(label, maxLines = 1, fontSize = 11.sp) },
+        label = { Text(label, maxLines = 1, fontSize = 10.sp) },
         singleLine = true,
+        shape = RoundedCornerShape(4.dp),
         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
         colors = OutlinedTextFieldDefaults.colors(
-            focusedBorderColor = AccentCyan,
-            unfocusedBorderColor = BorderSubtle,
-            focusedLabelColor = AccentCyan,
-            cursorColor = AccentCyan
+            focusedBorderColor = palette.primary,
+            unfocusedBorderColor = palette.border,
+            focusedLabelColor = palette.primary,
+            cursorColor = palette.primary,
+            focusedTextColor = palette.textPrimary,
+            unfocusedTextColor = palette.textPrimary
         ),
         modifier = modifier
     )
@@ -817,6 +940,7 @@ fun ExercisePickerSheet(
     onDismiss: () -> Unit,
     onSelect: (ExerciseEntity) -> Unit
 ) {
+    val palette = LocalPersonaPalette.current
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     var query by remember { mutableStateOf("") }
     var selectedMuscle by remember { mutableStateOf<String?>(null) }
@@ -832,8 +956,9 @@ fun ExercisePickerSheet(
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = sheetState,
-        containerColor = SurfaceCard,
-        contentColor = TextPrimary
+        containerColor = palette.card,
+        contentColor = palette.textPrimary,
+        shape = RoundedCornerShape(topStart = 8.dp, topEnd = 8.dp)
     ) {
         Column(
             modifier = Modifier
@@ -843,9 +968,11 @@ fun ExercisePickerSheet(
             verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
             Text(
-                text = "Elegir ejercicio",
-                style = MaterialTheme.typography.titleLarge,
-                color = TextPrimary
+                text = "ELEGIR EJERCICIO",
+                color = palette.textPrimary,
+                fontSize = 18.sp,
+                fontWeight = FontWeight.Black,
+                letterSpacing = 0.6.sp
             )
             OutlinedTextField(
                 value = query,
@@ -853,10 +980,13 @@ fun ExercisePickerSheet(
                 placeholder = { Text("Buscar ejercicio...") },
                 leadingIcon = { Icon(Icons.Rounded.Search, contentDescription = null) },
                 singleLine = true,
+                shape = RoundedCornerShape(4.dp),
                 colors = OutlinedTextFieldDefaults.colors(
-                    focusedBorderColor = AccentCyan,
-                    unfocusedBorderColor = BorderSubtle,
-                    cursorColor = AccentCyan
+                    focusedBorderColor = palette.primary,
+                    unfocusedBorderColor = palette.border,
+                    cursorColor = palette.primary,
+                    focusedTextColor = palette.textPrimary,
+                    unfocusedTextColor = palette.textPrimary
                 ),
                 modifier = Modifier.fillMaxWidth()
             )
@@ -869,7 +999,12 @@ fun ExercisePickerSheet(
                 FilterChip(
                     selected = selectedMuscle == null,
                     onClick = { selectedMuscle = null },
-                    label = { Text("Todos") }
+                    shape = RoundedCornerShape(4.dp),
+                    label = { Text("Todos") },
+                    colors = FilterChipDefaults.filterChipColors(
+                        selectedContainerColor = palette.primary.copy(alpha = 0.22f),
+                        selectedLabelColor = palette.primary
+                    )
                 )
                 MuscleGroup.entries.forEach { mg ->
                     FilterChip(
@@ -877,7 +1012,12 @@ fun ExercisePickerSheet(
                         onClick = {
                             selectedMuscle = if (selectedMuscle == mg.name) null else mg.name
                         },
-                        label = { Text(mg.displayName) }
+                        shape = RoundedCornerShape(4.dp),
+                        label = { Text(mg.displayName) },
+                        colors = FilterChipDefaults.filterChipColors(
+                            selectedContainerColor = palette.primary.copy(alpha = 0.22f),
+                            selectedLabelColor = palette.primary
+                        )
                     )
                 }
             }
@@ -887,13 +1027,14 @@ fun ExercisePickerSheet(
                     .height(340.dp),
                 verticalArrangement = Arrangement.spacedBy(6.dp)
             ) {
-                items(
+                itemsIndexed(
                     items = filtered,
-                    key = { it.id }
-                ) { ex ->
+                    key = { _, it -> it.id }
+                ) { _, ex ->
                     Surface(
-                        shape = RoundedCornerShape(12.dp),
-                        color = SurfaceElevated,
+                        shape = RoundedCornerShape(4.dp),
+                        color = palette.elevated,
+                        border = BorderStroke(1.dp, palette.border),
                         modifier = Modifier
                             .fillMaxWidth()
                             .clickable { onSelect(ex) }
@@ -909,26 +1050,26 @@ fun ExercisePickerSheet(
                                 Text(
                                     text = ex.name,
                                     style = MaterialTheme.typography.bodyLarge,
-                                    color = TextPrimary,
-                                    fontWeight = FontWeight.Medium
+                                    color = palette.textPrimary,
+                                    fontWeight = FontWeight.Bold
                                 )
                                 Text(
                                     text = muscleGroupLabel(ex.muscleGroup),
                                     style = MaterialTheme.typography.labelSmall,
-                                    color = TextSecondary
+                                    color = palette.textSecondary
                                 )
                             }
                             Box(
                                 modifier = Modifier
                                     .size(28.dp)
-                                    .clip(CircleShape)
-                                    .background(AccentCyan.copy(alpha = 0.16f)),
+                                    .clip(RoundedCornerShape(4.dp))
+                                    .background(palette.primary.copy(alpha = 0.18f)),
                                 contentAlignment = Alignment.Center
                             ) {
                                 Icon(
                                     Icons.Rounded.Add,
                                     contentDescription = "Seleccionar",
-                                    tint = AccentCyan,
+                                    tint = palette.primary,
                                     modifier = Modifier.size(16.dp)
                                 )
                             }

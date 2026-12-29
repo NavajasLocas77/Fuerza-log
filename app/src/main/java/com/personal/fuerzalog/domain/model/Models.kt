@@ -82,6 +82,11 @@ enum class UserSex(val displayName: String) {
     FEMALE("Mujer")
 }
 
+enum class AppThemeMode(val displayName: String) {
+    P5_CRIMSON("P5 Crimson"),
+    P3_CYAN("P3 Cyber Cyan")
+}
+
 /**
  * Niveles de rango de fuerza (de menor a mayor).
  */
@@ -166,7 +171,8 @@ data class UserSettingsData(
     val showRpe: Boolean = true,
     val bodyWeightKg: Double = 75.0,
     val userSex: UserSex = UserSex.MALE,
-    val plateInventory: List<PlateInventoryItem> = defaultPlateInventory()
+    val plateInventory: List<PlateInventoryItem> = defaultPlateInventory(),
+    val themeMode: AppThemeMode = AppThemeMode.P5_CRIMSON
 )
 
 /**

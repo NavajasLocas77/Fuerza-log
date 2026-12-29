@@ -1,5 +1,6 @@
 package com.personal.fuerzalog.ui.screens.history
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -18,6 +19,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
@@ -35,7 +37,6 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -45,8 +46,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Tab
-import androidx.compose.material3.TabRow
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -67,10 +66,14 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.personal.fuerzalog.data.local.entity.BodyMeasurementEntity
 import com.personal.fuerzalog.domain.model.SetType
 import com.personal.fuerzalog.domain.model.WeightUnit
+import com.personal.fuerzalog.ui.components.PersonaRankBadge
+import com.personal.fuerzalog.ui.components.hardShadow
+import com.personal.fuerzalog.ui.theme.LocalPersonaPalette
 import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
@@ -88,6 +91,7 @@ fun HistoryScreen(
     modifier: Modifier = Modifier
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val palette = LocalPersonaPalette.current
     var selectedTab by remember { mutableIntStateOf(0) }
     val tabs = listOf("Sesiones", "Progreso", "Medidas")
 
@@ -97,12 +101,15 @@ fun HistoryScreen(
 
     Scaffold(
         modifier = modifier.fillMaxSize(),
+        containerColor = palette.background,
         floatingActionButton = {
             if (selectedTab == 2) {
                 FloatingActionButton(
                     onClick = { showAddMeasurementDialog = true },
-                    containerColor = MaterialTheme.colorScheme.primary,
-                    contentColor = MaterialTheme.colorScheme.onPrimary
+                    containerColor = palette.primary,
+                    contentColor = palette.onPrimary,
+                    shape = RoundedCornerShape(4.dp),
+                    modifier = Modifier.hardShadow(palette.secondaryGold, 3.dp, 3.dp, 4.dp)
                 ) {
                     Icon(Icons.Default.Add, contentDescription = "Agregar medición")
                 }
@@ -120,35 +127,59 @@ fun HistoryScreen(
                     .padding(horizontal = 16.dp, vertical = 12.dp)
             ) {
                 Text(
-                    text = "Historial y Progreso",
+                    text = "HISTORIAL Y PROGRESO",
                     style = MaterialTheme.typography.headlineSmall,
-                    fontWeight = FontWeight.Bold
+                    fontWeight = FontWeight.Black,
+                    color = palette.textPrimary,
+                    letterSpacing = 1.sp
                 )
                 Text(
                     text = "Todo tu historial completo, sin límite de tiempo",
                     style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                    color = palette.textSecondary
                 )
             }
 
-            TabRow(selectedTabIndex = selectedTab) {
+            // Pestañas nítidas estilo Persona
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
                 tabs.forEachIndexed { index, title ->
-                    Tab(
-                        selected = selectedTab == index,
-                        onClick = { selectedTab = index },
-                        text = {
+                    val isSelected = selectedTab == index
+                    Surface(
+                        modifier = Modifier
+                            .weight(1f)
+                            .clip(RoundedCornerShape(4.dp))
+                            .clickable { selectedTab = index },
+                        shape = RoundedCornerShape(4.dp),
+                        color = if (isSelected) palette.primary else palette.card,
+                        border = BorderStroke(1.dp, if (isSelected) palette.primary else palette.border)
+                    ) {
+                        Box(
+                            modifier = Modifier.padding(vertical = 10.dp, horizontal = 6.dp),
+                            contentAlignment = Alignment.Center
+                        ) {
                             Text(
-                                text = title,
-                                fontWeight = if (selectedTab == index) FontWeight.Bold else FontWeight.Normal
+                                text = title.uppercase(),
+                                fontSize = 11.sp,
+                                fontWeight = if (isSelected) FontWeight.Black else FontWeight.SemiBold,
+                                color = if (isSelected) palette.onPrimary else palette.textSecondary,
+                                letterSpacing = 0.5.sp,
+                                maxLines = 1
                             )
                         }
-                    )
+                    }
                 }
             }
 
+            Spacer(modifier = Modifier.height(6.dp))
+
             if (state.isLoading) {
                 Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                    CircularProgressIndicator()
+                    CircularProgressIndicator(color = palette.primary)
                 }
             } else {
                 when (selectedTab) {
@@ -189,9 +220,14 @@ fun HistoryScreen(
     sessionToDelete?.let { summary ->
         AlertDialog(
             onDismissRequest = { sessionToDelete = null },
-            title = { Text("Eliminar sesión") },
+            containerColor = palette.card,
+            shape = RoundedCornerShape(4.dp),
+            title = { Text("Eliminar sesión", color = palette.textPrimary, fontWeight = FontWeight.Black) },
             text = {
-                Text("¿Seguro que deseas eliminar \"${summary.workout.session.routineName}\"? Esta acción no se puede deshacer.")
+                Text(
+                    "¿Seguro que deseas eliminar \"${summary.workout.session.routineName}\"? Esta acción no se puede deshacer.",
+                    color = palette.textSecondary
+                )
             },
             confirmButton = {
                 Button(
@@ -199,17 +235,18 @@ fun HistoryScreen(
                         viewModel.deleteSession(summary.id)
                         sessionToDelete = null
                     },
+                    shape = RoundedCornerShape(4.dp),
                     colors = ButtonDefaults.buttonColors(
-                        containerColor = MaterialTheme.colorScheme.error,
-                        contentColor = MaterialTheme.colorScheme.onError
+                        containerColor = palette.error,
+                        contentColor = Color.White
                     )
                 ) {
-                    Text("Eliminar")
+                    Text("Eliminar", fontWeight = FontWeight.Bold)
                 }
             },
             dismissButton = {
                 TextButton(onClick = { sessionToDelete = null }) {
-                    Text("Cancelar")
+                    Text("Cancelar", color = palette.textSecondary)
                 }
             }
         )
@@ -233,6 +270,7 @@ private fun SessionsTab(
     unit: WeightUnit,
     onSelectSession: (SessionSummaryUi) -> Unit
 ) {
+    val palette = LocalPersonaPalette.current
     if (sessions.isEmpty()) {
         EmptyStateBox(
             icon = Icons.Default.History,
@@ -243,22 +281,28 @@ private fun SessionsTab(
     }
 
     LazyColumn(
-        contentPadding = PaddingValues(16.dp),
-        verticalArrangement = Arrangement.spacedBy(10.dp),
+        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 104.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
         modifier = Modifier.fillMaxSize()
     ) {
-        items(items = sessions, key = { it.id }) { summary ->
+        itemsIndexed(items = sessions, key = { _, it -> it.id }) { index, summary ->
             val s = summary.workout.session
             val volumeDisplay = unit.kgToDisplay(summary.computedVolumeKg)
+            val isFirst = index == 0
+
+            val cardModifier = Modifier
+                .fillMaxWidth()
+                .then(
+                    if (isFirst) Modifier.hardShadow(palette.primary, 3.dp, 3.dp, 4.dp)
+                    else Modifier
+                )
+                .clickable { onSelectSession(summary) }
 
             Card(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clickable { onSelectSession(summary) },
-                shape = RoundedCornerShape(16.dp),
-                colors = CardDefaults.cardColors(
-                    containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)
-                )
+                modifier = cardModifier,
+                shape = RoundedCornerShape(4.dp),
+                colors = CardDefaults.cardColors(containerColor = palette.card),
+                border = BorderStroke(1.dp, if (isFirst) palette.primary else palette.border)
             ) {
                 Column(modifier = Modifier.padding(14.dp)) {
                     Row(
@@ -269,13 +313,15 @@ private fun SessionsTab(
                         Text(
                             text = s.routineName,
                             style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.SemiBold,
+                            fontWeight = FontWeight.Black,
+                            color = palette.textPrimary,
                             modifier = Modifier.weight(1f)
                         )
                         if (summary.prCount > 0) {
                             Surface(
-                                shape = RoundedCornerShape(8.dp),
-                                color = MaterialTheme.colorScheme.tertiaryContainer
+                                shape = RoundedCornerShape(4.dp),
+                                color = palette.secondaryGold,
+                                border = BorderStroke(1.dp, Color.Black)
                             ) {
                                 Row(
                                     modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
@@ -284,15 +330,15 @@ private fun SessionsTab(
                                     Icon(
                                         Icons.Default.EmojiEvents,
                                         contentDescription = null,
-                                        modifier = Modifier.size(14.dp),
-                                        tint = MaterialTheme.colorScheme.onTertiaryContainer
+                                        modifier = Modifier.size(13.dp),
+                                        tint = Color.Black
                                     )
                                     Spacer(modifier = Modifier.width(3.dp))
                                     Text(
                                         text = "${summary.prCount} PR",
                                         style = MaterialTheme.typography.labelSmall,
-                                        fontWeight = FontWeight.Bold,
-                                        color = MaterialTheme.colorScheme.onTertiaryContainer
+                                        fontWeight = FontWeight.Black,
+                                        color = Color.Black
                                     )
                                 }
                             }
@@ -303,20 +349,30 @@ private fun SessionsTab(
                     Text(
                         text = formatTimestamp(s.startedAt),
                         style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                        color = palette.textSecondary
                     )
 
                     Spacer(modifier = Modifier.height(10.dp))
                     Row(
                         modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(16.dp)
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.Bottom
                     ) {
-                        CompactStat(label = "Duración", value = formatDuration(s.durationSeconds))
-                        CompactStat(
-                            label = "Volumen",
-                            value = "${formatNumber(volumeDisplay)} ${unit.displayName}"
+                        Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                            CompactStat(label = "Duración", value = formatDuration(s.durationSeconds))
+                            CompactStat(
+                                label = "Volumen",
+                                value = "${formatNumber(volumeDisplay)} ${unit.displayName}"
+                            )
+                            CompactStat(label = "Series", value = "${summary.effectiveSets}")
+                        }
+                        Text(
+                            text = "VER DETALLE >",
+                            style = MaterialTheme.typography.labelSmall,
+                            fontWeight = FontWeight.Black,
+                            color = palette.secondaryGold,
+                            letterSpacing = 0.5.sp
                         )
-                        CompactStat(label = "Series", value = "${summary.effectiveSets}")
                     }
                 }
             }
@@ -330,6 +386,7 @@ private fun ProgressTab(
     onSelectExercise: (Long) -> Unit,
     onSelectMetric: (ProgressMetric) -> Unit
 ) {
+    val palette = LocalPersonaPalette.current
     val unit = state.settings.unit
 
     if (state.exercisesWithHistory.isEmpty()) {
@@ -342,33 +399,58 @@ private fun ProgressTab(
     }
 
     LazyColumn(
-        contentPadding = PaddingValues(16.dp),
+        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 104.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp),
         modifier = Modifier.fillMaxSize()
     ) {
         item(key = "exercise_selector") {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(
-                    text = "Evolución por ejercicio",
+                    text = "EVOLUCIÓN POR EJERCICIO",
                     style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Bold
+                    fontWeight = FontWeight.Black,
+                    color = palette.textPrimary
                 )
                 LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     items(state.exercisesWithHistory, key = { it.id }) { ex ->
-                        FilterChip(
-                            selected = ex.id == state.selectedExerciseId,
-                            onClick = { onSelectExercise(ex.id) },
-                            label = { Text(ex.name) }
-                        )
+                        val selected = ex.id == state.selectedExerciseId
+                        Surface(
+                            modifier = Modifier
+                                .clip(RoundedCornerShape(4.dp))
+                                .clickable { onSelectExercise(ex.id) },
+                            shape = RoundedCornerShape(4.dp),
+                            color = if (selected) palette.primary else palette.card,
+                            border = BorderStroke(1.dp, if (selected) palette.primary else palette.border)
+                        ) {
+                            Text(
+                                text = ex.name.uppercase(),
+                                style = MaterialTheme.typography.labelMedium,
+                                fontWeight = if (selected) FontWeight.Black else FontWeight.SemiBold,
+                                color = if (selected) palette.onPrimary else palette.textSecondary,
+                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp)
+                            )
+                        }
                     }
                 }
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     ProgressMetric.entries.forEach { metric ->
-                        FilterChip(
-                            selected = state.selectedMetric == metric,
-                            onClick = { onSelectMetric(metric) },
-                            label = { Text(metric.label) }
-                        )
+                        val selected = state.selectedMetric == metric
+                        Surface(
+                            modifier = Modifier
+                                .clip(RoundedCornerShape(4.dp))
+                                .clickable { onSelectMetric(metric) },
+                            shape = RoundedCornerShape(4.dp),
+                            color = if (selected) palette.primary else palette.card,
+                            border = BorderStroke(1.dp, if (selected) palette.primary else palette.border)
+                        ) {
+                            Text(
+                                text = metric.label.uppercase(),
+                                style = MaterialTheme.typography.labelMedium,
+                                fontWeight = if (selected) FontWeight.Black else FontWeight.SemiBold,
+                                color = if (selected) palette.onPrimary else palette.textSecondary,
+                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp)
+                            )
+                        }
                     }
                 }
             }
@@ -376,8 +458,9 @@ private fun ProgressTab(
 
         item(key = "progress_chart") {
             Card(
-                shape = RoundedCornerShape(16.dp),
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.45f))
+                shape = RoundedCornerShape(4.dp),
+                colors = CardDefaults.cardColors(containerColor = palette.card),
+                border = BorderStroke(1.dp, palette.border)
             ) {
                 Column(modifier = Modifier.padding(16.dp)) {
                     Row(
@@ -413,16 +496,18 @@ private fun ProgressTab(
 
         item(key = "weekly_volume_header") {
             Text(
-                text = "Series semanales efectivas por músculo",
+                text = "SERIES SEMANALES EFECTIVAS POR MÚSCULO",
                 style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.Bold
+                fontWeight = FontWeight.Black,
+                color = palette.textPrimary
             )
         }
 
         item(key = "weekly_volume_card") {
             Card(
-                shape = RoundedCornerShape(16.dp),
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.45f))
+                shape = RoundedCornerShape(4.dp),
+                colors = CardDefaults.cardColors(containerColor = palette.card),
+                border = BorderStroke(1.dp, palette.border)
             ) {
                 Column(
                     modifier = Modifier.padding(16.dp),
@@ -438,21 +523,24 @@ private fun ProgressTab(
                                 Text(
                                     text = vol.muscle.displayName,
                                     style = MaterialTheme.typography.bodyMedium,
-                                    fontWeight = FontWeight.Medium
+                                    fontWeight = FontWeight.SemiBold,
+                                    color = palette.textPrimary
                                 )
                                 Text(
                                     text = "${vol.setsThisWeek} series",
                                     style = MaterialTheme.typography.labelLarge,
-                                    color = MaterialTheme.colorScheme.primary,
-                                    fontWeight = FontWeight.Bold
+                                    color = palette.primary,
+                                    fontWeight = FontWeight.Black
                                 )
                             }
                             LinearProgressIndicator(
                                 progress = { progress },
+                                color = palette.primary,
+                                trackColor = palette.elevated,
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .height(8.dp)
-                                    .clip(RoundedCornerShape(4.dp))
+                                    .clip(RoundedCornerShape(2.dp))
                             )
                         }
                     }
@@ -463,16 +551,17 @@ private fun ProgressTab(
         if (state.exerciseRanks.isNotEmpty()) {
             item(key = "ranks_header") {
                 Text(
-                    text = "Rangos de fuerza actuales",
+                    text = "RANGOS DE FUERZA ACTUALES",
                     style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Bold
+                    fontWeight = FontWeight.Black,
+                    color = palette.textPrimary
                 )
             }
             items(state.exerciseRanks, key = { "rank_${it.id}" }) { rankItem ->
-                val badgeColor = Color(rankItem.rank.tier.colorHex)
                 Card(
-                    shape = RoundedCornerShape(14.dp),
-                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f))
+                    shape = RoundedCornerShape(4.dp),
+                    colors = CardDefaults.cardColors(containerColor = palette.card),
+                    border = BorderStroke(1.dp, palette.border)
                 ) {
                     Row(
                         modifier = Modifier
@@ -485,26 +574,19 @@ private fun ProgressTab(
                             Text(
                                 text = rankItem.exercise.name,
                                 style = MaterialTheme.typography.bodyLarge,
-                                fontWeight = FontWeight.SemiBold
+                                fontWeight = FontWeight.Bold,
+                                color = palette.textPrimary
                             )
                             Text(
                                 text = "1RM est.: ${formatNumber(unit.kgToDisplay(rankItem.best1RmKg))} ${unit.displayName} · Ratio ${String.format(Locale.US, "%.2f", rankItem.rank.ratio)}×",
                                 style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                                color = palette.textSecondary
                             )
                         }
-                        Surface(
-                            shape = RoundedCornerShape(8.dp),
-                            color = badgeColor.copy(alpha = 0.18f)
-                        ) {
-                            Text(
-                                text = rankItem.rank.displayLabel,
-                                style = MaterialTheme.typography.labelMedium,
-                                fontWeight = FontWeight.Bold,
-                                color = badgeColor,
-                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
-                            )
-                        }
+                        PersonaRankBadge(
+                            label = rankItem.rank.displayLabel,
+                            badgeColor = Color(rankItem.rank.tier.colorHex)
+                        )
                     }
                 }
             }
@@ -518,19 +600,20 @@ private fun LineProgressChart(
     unit: WeightUnit,
     modifier: Modifier = Modifier
 ) {
+    val palette = LocalPersonaPalette.current
     if (points.isEmpty()) {
         Box(modifier = modifier, contentAlignment = Alignment.Center) {
             Text(
                 text = "Sin puntos registrados",
                 style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
+                color = palette.textSecondary
             )
         }
         return
     }
 
-    val lineColor = MaterialTheme.colorScheme.primary
-    val gridColor = MaterialTheme.colorScheme.outlineVariant
+    val lineColor = palette.primary
+    val gridColor = palette.border
     val values = points.map { unit.kgToDisplay(it.valueKg) }
     val minVal = values.minOrNull() ?: 0.0
     val maxVal = values.maxOrNull() ?: 1.0
@@ -547,12 +630,12 @@ private fun LineProgressChart(
             Text(
                 text = "Máx: ${formatNumber(maxVal)} ${unit.displayName}",
                 style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
+                color = palette.textSecondary
             )
             Text(
                 text = "Mín: ${formatNumber(minVal)} ${unit.displayName}",
                 style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
+                color = palette.textSecondary
             )
         }
 
@@ -574,7 +657,7 @@ private fun LineProgressChart(
             for (i in 0..3) {
                 val y = padY + chartH * (i / 3f)
                 drawLine(
-                    color = gridColor.copy(alpha = 0.5f),
+                    color = gridColor.copy(alpha = 0.7f),
                     start = Offset(padX, y),
                     end = Offset(w - padX, y),
                     strokeWidth = 1.dp.toPx()
@@ -634,13 +717,13 @@ private fun LineProgressChart(
             Text(
                 text = formatShortDate(points.first().timestamp),
                 style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
+                color = palette.textSecondary
             )
             if (points.size > 1) {
                 Text(
                     text = formatShortDate(points.last().timestamp),
                     style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                    color = palette.textSecondary
                 )
             }
         }
@@ -653,6 +736,7 @@ private fun MeasurementsTab(
     unit: WeightUnit,
     onDelete: (Long) -> Unit
 ) {
+    val palette = LocalPersonaPalette.current
     if (measurements.isEmpty()) {
         EmptyStateBox(
             icon = Icons.Default.MonitorWeight,
@@ -663,16 +747,15 @@ private fun MeasurementsTab(
     }
 
     LazyColumn(
-        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 96.dp),
+        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 104.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp),
         modifier = Modifier.fillMaxSize()
     ) {
         items(measurements, key = { it.id }) { m ->
             Card(
-                shape = RoundedCornerShape(16.dp),
-                colors = CardDefaults.cardColors(
-                    containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)
-                )
+                shape = RoundedCornerShape(4.dp),
+                colors = CardDefaults.cardColors(containerColor = palette.card),
+                border = BorderStroke(1.dp, palette.border)
             ) {
                 Column(modifier = Modifier.padding(14.dp)) {
                     Row(
@@ -683,14 +766,15 @@ private fun MeasurementsTab(
                         Text(
                             text = formatTimestamp(m.recordedAt),
                             style = MaterialTheme.typography.labelLarge,
-                            fontWeight = FontWeight.SemiBold
+                            fontWeight = FontWeight.Black,
+                            color = palette.textPrimary
                         )
                         IconButton(onClick = { onDelete(m.id) }, modifier = Modifier.size(32.dp)) {
                             Icon(
                                 Icons.Default.Delete,
                                 contentDescription = "Eliminar medición",
                                 modifier = Modifier.size(18.dp),
-                                tint = MaterialTheme.colorScheme.error
+                                tint = palette.error
                             )
                         }
                     }
@@ -724,7 +808,7 @@ private fun MeasurementsTab(
                         Text(
                             text = m.notes,
                             style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                            color = palette.textSecondary
                         )
                     }
                 }
@@ -740,19 +824,26 @@ private fun SessionDetailDialog(
     onDismiss: () -> Unit,
     onRequestDelete: () -> Unit
 ) {
+    val palette = LocalPersonaPalette.current
     val grouped = remember(summary.workout.sets) {
         summary.workout.sets.groupBy { it.exerciseName }
     }
 
     AlertDialog(
         onDismissRequest = onDismiss,
+        containerColor = palette.card,
+        shape = RoundedCornerShape(4.dp),
         title = {
             Column {
-                Text(summary.workout.session.routineName)
+                Text(
+                    summary.workout.session.routineName,
+                    color = palette.textPrimary,
+                    fontWeight = FontWeight.Black
+                )
                 Text(
                     text = formatTimestamp(summary.workout.session.startedAt),
                     style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                    color = palette.textSecondary
                 )
             }
         },
@@ -771,15 +862,15 @@ private fun SessionDetailDialog(
                     CompactStat("Volumen", "${formatNumber(unit.kgToDisplay(summary.computedVolumeKg))} ${unit.displayName}")
                     CompactStat("PRs", "${summary.prCount}")
                 }
-                HorizontalDivider()
+                HorizontalDivider(color = palette.border)
 
                 grouped.forEach { (exerciseName, sets) ->
                     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                         Text(
                             text = exerciseName,
                             style = MaterialTheme.typography.titleSmall,
-                            fontWeight = FontWeight.Bold,
-                            color = MaterialTheme.colorScheme.primary
+                            fontWeight = FontWeight.Black,
+                            color = palette.primary
                         )
                         sets.forEachIndexed { idx, set ->
                             val typeBadge = runCatching { SetType.valueOf(set.setType).displayName }.getOrDefault("N")
@@ -788,14 +879,16 @@ private fun SessionDetailDialog(
                             Text(
                                 text = "${idx + 1} ($typeBadge): ${formatNumber(unit.kgToDisplay(set.weightKg))} ${unit.displayName} × ${set.reps}$rpeText$prTag",
                                 style = MaterialTheme.typography.bodySmall,
+                                color = if (set.isPr) Color.Black else palette.textPrimary,
+                                fontWeight = if (set.isPr) FontWeight.Bold else FontWeight.Normal,
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .clip(RoundedCornerShape(6.dp))
+                                    .clip(RoundedCornerShape(4.dp))
                                     .background(
-                                        if (set.isPr) MaterialTheme.colorScheme.tertiaryContainer.copy(alpha = 0.5f)
+                                        if (set.isPr) palette.secondaryGold
                                         else Color.Transparent
                                     )
-                                    .padding(horizontal = 6.dp, vertical = 2.dp)
+                                    .padding(horizontal = 6.dp, vertical = 3.dp)
                             )
                         }
                     }
@@ -804,13 +897,13 @@ private fun SessionDetailDialog(
         },
         confirmButton = {
             TextButton(onClick = onDismiss) {
-                Text("Cerrar")
+                Text("Cerrar", color = palette.secondaryGold, fontWeight = FontWeight.Bold)
             }
         },
         dismissButton = {
             TextButton(
                 onClick = onRequestDelete,
-                colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error)
+                colors = ButtonDefaults.textButtonColors(contentColor = palette.error)
             ) {
                 Text("Eliminar sesión")
             }
@@ -832,6 +925,7 @@ private fun AddMeasurementDialog(
         notes: String
     ) -> Unit
 ) {
+    val palette = LocalPersonaPalette.current
     var weight by remember { mutableStateOf("") }
     var bodyFat by remember { mutableStateOf("") }
     var waist by remember { mutableStateOf("") }
@@ -842,7 +936,9 @@ private fun AddMeasurementDialog(
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Nueva medición") },
+        containerColor = palette.card,
+        shape = RoundedCornerShape(4.dp),
+        title = { Text("Nueva medición", color = palette.textPrimary, fontWeight = FontWeight.Black) },
         text = {
             Column(
                 modifier = Modifier
@@ -857,6 +953,7 @@ private fun AddMeasurementDialog(
                         label = { Text("Peso (${unit.displayName})") },
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                         singleLine = true,
+                        shape = RoundedCornerShape(4.dp),
                         modifier = Modifier.weight(1f)
                     )
                     OutlinedTextField(
@@ -865,6 +962,7 @@ private fun AddMeasurementDialog(
                         label = { Text("% grasa") },
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                         singleLine = true,
+                        shape = RoundedCornerShape(4.dp),
                         modifier = Modifier.weight(1f)
                     )
                 }
@@ -875,6 +973,7 @@ private fun AddMeasurementDialog(
                         label = { Text("Cintura (cm)") },
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                         singleLine = true,
+                        shape = RoundedCornerShape(4.dp),
                         modifier = Modifier.weight(1f)
                     )
                     OutlinedTextField(
@@ -883,6 +982,7 @@ private fun AddMeasurementDialog(
                         label = { Text("Pecho (cm)") },
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                         singleLine = true,
+                        shape = RoundedCornerShape(4.dp),
                         modifier = Modifier.weight(1f)
                     )
                 }
@@ -893,6 +993,7 @@ private fun AddMeasurementDialog(
                         label = { Text("Brazo (cm)") },
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                         singleLine = true,
+                        shape = RoundedCornerShape(4.dp),
                         modifier = Modifier.weight(1f)
                     )
                     OutlinedTextField(
@@ -901,6 +1002,7 @@ private fun AddMeasurementDialog(
                         label = { Text("Muslo (cm)") },
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                         singleLine = true,
+                        shape = RoundedCornerShape(4.dp),
                         modifier = Modifier.weight(1f)
                     )
                 }
@@ -909,6 +1011,7 @@ private fun AddMeasurementDialog(
                     onValueChange = { notes = it },
                     label = { Text("Notas (opcional)") },
                     singleLine = true,
+                    shape = RoundedCornerShape(4.dp),
                     modifier = Modifier.fillMaxWidth()
                 )
             }
@@ -925,14 +1028,19 @@ private fun AddMeasurementDialog(
                         parseOptDouble(bodyFat),
                         notes
                     )
-                }
+                },
+                shape = RoundedCornerShape(4.dp),
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = palette.primary,
+                    contentColor = palette.onPrimary
+                )
             ) {
-                Text("Guardar")
+                Text("Guardar", fontWeight = FontWeight.Black)
             }
         },
         dismissButton = {
             TextButton(onClick = onDismiss) {
-                Text("Cancelar")
+                Text("Cancelar", color = palette.textSecondary)
             }
         }
     )
@@ -940,16 +1048,19 @@ private fun AddMeasurementDialog(
 
 @Composable
 private fun CompactStat(label: String, value: String) {
+    val palette = LocalPersonaPalette.current
     Column {
         Text(
-            text = label,
+            text = label.uppercase(),
             style = MaterialTheme.typography.labelSmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
+            color = palette.textSecondary,
+            fontSize = 10.sp
         )
         Text(
             text = value,
             style = MaterialTheme.typography.bodyMedium,
-            fontWeight = FontWeight.Bold
+            fontWeight = FontWeight.Black,
+            color = palette.textPrimary
         )
     }
 }
@@ -960,6 +1071,7 @@ private fun EmptyStateBox(
     title: String,
     subtitle: String
 ) {
+    val palette = LocalPersonaPalette.current
     Box(
         modifier = Modifier
             .fillMaxSize()
@@ -971,19 +1083,20 @@ private fun EmptyStateBox(
                 imageVector = icon,
                 contentDescription = null,
                 modifier = Modifier.size(48.dp),
-                tint = MaterialTheme.colorScheme.onSurfaceVariant
+                tint = palette.textSecondary
             )
             Spacer(modifier = Modifier.height(12.dp))
             Text(
-                text = title,
+                text = title.uppercase(),
                 style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.SemiBold
+                fontWeight = FontWeight.Black,
+                color = palette.textPrimary
             )
             Spacer(modifier = Modifier.height(4.dp))
             Text(
                 text = subtitle,
                 style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
+                color = palette.textSecondary
             )
         }
     }

@@ -2,7 +2,12 @@ package com.personal.fuerzalog.ui.screens.settings
 
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -27,18 +32,21 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Slider
+import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
+import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -49,13 +57,22 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.personal.fuerzalog.domain.model.AppThemeMode
 import com.personal.fuerzalog.domain.model.UserSex
 import com.personal.fuerzalog.domain.model.WeightUnit
+import com.personal.fuerzalog.ui.components.PersonaCtaButton
+import com.personal.fuerzalog.ui.components.hardShadow
+import com.personal.fuerzalog.ui.theme.LocalPersonaPalette
 import java.time.LocalDate
 import java.util.Locale
 import kotlin.math.abs
@@ -69,6 +86,7 @@ fun SettingsScreen(
     modifier: Modifier = Modifier
 ) {
     val settings by viewModel.settings.collectAsStateWithLifecycle()
+    val palette = LocalPersonaPalette.current
     val context = LocalContext.current
     val snackbarHostState = remember { SnackbarHostState() }
 
@@ -119,8 +137,21 @@ fun SettingsScreen(
         }
     }
 
+    val fieldColors = OutlinedTextFieldDefaults.colors(
+        focusedBorderColor = palette.primary,
+        unfocusedBorderColor = palette.border,
+        focusedContainerColor = palette.elevated,
+        unfocusedContainerColor = palette.elevated,
+        focusedTextColor = palette.textPrimary,
+        unfocusedTextColor = palette.textPrimary,
+        focusedLabelColor = palette.primary,
+        unfocusedLabelColor = palette.textSecondary,
+        cursorColor = palette.primary
+    )
+
     Scaffold(
         modifier = modifier.fillMaxSize(),
+        containerColor = palette.background,
         snackbarHost = { SnackbarHost(snackbarHostState) }
     ) { innerPadding ->
         Column(
@@ -128,63 +159,162 @@ fun SettingsScreen(
                 .fillMaxSize()
                 .padding(innerPadding)
                 .verticalScroll(rememberScrollState())
-                .padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(14.dp)
+                .padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 112.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
             Text(
-                text = "Ajustes y Respaldo",
+                text = "AJUSTES Y RESPALDO",
                 style = MaterialTheme.typography.headlineSmall,
-                fontWeight = FontWeight.Bold
+                fontWeight = FontWeight.Black,
+                color = palette.textPrimary,
+                letterSpacing = 1.sp
             )
 
-            // 1. Ajustes generales
+            // 1. Privacidad (estilo banner verde de alto contraste como en el diseño)
+            Card(
+                shape = RoundedCornerShape(4.dp),
+                colors = CardDefaults.cardColors(containerColor = palette.card),
+                border = BorderStroke(1.5.dp, palette.success)
+            ) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(14.dp),
+                    verticalAlignment = Alignment.Top
+                ) {
+                    Icon(
+                        Icons.Default.Lock,
+                        contentDescription = null,
+                        tint = palette.success,
+                        modifier = Modifier.size(22.dp)
+                    )
+                    Spacer(modifier = Modifier.width(12.dp))
+                    Column {
+                        Text(
+                            text = "100% LOCAL, SIN INTERNET, SIN CUENTA",
+                            style = MaterialTheme.typography.titleSmall,
+                            fontWeight = FontWeight.Black,
+                            color = palette.textPrimary
+                        )
+                        Spacer(modifier = Modifier.height(4.dp))
+                        Text(
+                            text = "Todos tus datos viven 100% en tu celular. FuerzaLog no requiere internet, no pide cuenta, no muestra anuncios ni envía telemetría.",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = palette.textSecondary
+                        )
+                    }
+                }
+            }
+
+            // 2. TEMA VISUAL (P5 Crimson / P3 Cyber Cyan)
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(
+                    text = "TEMA VISUAL",
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Black,
+                    color = palette.textPrimary,
+                    letterSpacing = 0.8.sp
+                )
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    ThemeOptionCard(
+                        title = "P5 CRIMSON",
+                        selected = settings.themeMode == AppThemeMode.P5_CRIMSON,
+                        accentColor = Color(0xFFE30220),
+                        swatches = listOf(Color(0xFF000000), Color(0xFFE30220), Color(0xFFFFD700)),
+                        onClick = { viewModel.updateThemeMode(AppThemeMode.P5_CRIMSON) },
+                        modifier = Modifier.weight(1f)
+                    )
+                    ThemeOptionCard(
+                        title = "P3 CYBER CYAN",
+                        selected = settings.themeMode == AppThemeMode.P3_CYAN,
+                        accentColor = Color(0xFF00E4FF),
+                        swatches = listOf(Color(0xFF031927), Color(0xFF00E4FF), Color(0xFFFFFFFF)),
+                        onClick = { viewModel.updateThemeMode(AppThemeMode.P3_CYAN) },
+                        modifier = Modifier.weight(1f)
+                    )
+                }
+            }
+
+            // 3. Ajustes generales / Entrenamiento
             SectionCard(title = "Preferencias generales") {
                 Text(
                     text = "Unidad de peso",
                     style = MaterialTheme.typography.labelLarge,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                    color = palette.textSecondary
                 )
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     WeightUnit.entries.forEach { u ->
-                        FilterChip(
-                            selected = settings.unit == u,
-                            onClick = { viewModel.updateUnit(u) },
-                            label = { Text(if (u == WeightUnit.KG) "Kilogramos (kg)" else "Libras (lb)") }
-                        )
+                        val selected = settings.unit == u
+                        Surface(
+                            modifier = Modifier
+                                .clip(RoundedCornerShape(4.dp))
+                                .clickable { viewModel.updateUnit(u) },
+                            shape = RoundedCornerShape(4.dp),
+                            color = if (selected) palette.primary else palette.elevated,
+                            border = BorderStroke(1.dp, if (selected) palette.primary else palette.border)
+                        ) {
+                            Text(
+                                text = if (u == WeightUnit.KG) "KILOGRAMOS (KG)" else "LIBRAS (LB)",
+                                style = MaterialTheme.typography.labelMedium,
+                                fontWeight = if (selected) FontWeight.Black else FontWeight.SemiBold,
+                                color = if (selected) palette.onPrimary else palette.textSecondary,
+                                modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp)
+                            )
+                        }
                     }
                 }
 
-                HorizontalDivider()
+                HorizontalDivider(color = palette.border)
 
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Text("Descanso por defecto", style = MaterialTheme.typography.bodyLarge)
+                    Text("Descanso por defecto", style = MaterialTheme.typography.bodyLarge, color = palette.textPrimary)
                     Text(
                         text = "${settings.defaultRestSeconds} s",
                         style = MaterialTheme.typography.titleSmall,
-                        fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.primary
+                        fontWeight = FontWeight.Black,
+                        color = palette.primary
                     )
                 }
                 Slider(
                     value = settings.defaultRestSeconds.toFloat(),
                     onValueChange = { viewModel.updateDefaultRestSeconds((it / 15f).roundToInt() * 15) },
-                    valueRange = 30f..300f
+                    valueRange = 30f..300f,
+                    colors = SliderDefaults.colors(
+                        thumbColor = palette.primary,
+                        activeTrackColor = palette.primary,
+                        inactiveTrackColor = palette.elevated
+                    )
                 )
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     listOf(60, 90, 120, 180).forEach { sec ->
-                        FilterChip(
-                            selected = settings.defaultRestSeconds == sec,
-                            onClick = { viewModel.updateDefaultRestSeconds(sec) },
-                            label = { Text("${sec}s") }
-                        )
+                        val selected = settings.defaultRestSeconds == sec
+                        Surface(
+                            modifier = Modifier
+                                .clip(RoundedCornerShape(4.dp))
+                                .clickable { viewModel.updateDefaultRestSeconds(sec) },
+                            shape = RoundedCornerShape(4.dp),
+                            color = if (selected) palette.primary else palette.elevated,
+                            border = BorderStroke(1.dp, if (selected) palette.primary else palette.border)
+                        ) {
+                            Text(
+                                text = "${sec}S",
+                                style = MaterialTheme.typography.labelMedium,
+                                fontWeight = if (selected) FontWeight.Black else FontWeight.SemiBold,
+                                color = if (selected) palette.onPrimary else palette.textSecondary,
+                                modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
+                            )
+                        }
                     }
                 }
 
-                HorizontalDivider()
+                HorizontalDivider(color = palette.border)
 
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -197,6 +327,8 @@ fun SettingsScreen(
                         label = { Text("Barra por defecto (${settings.unit.displayName})") },
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                         singleLine = true,
+                        shape = RoundedCornerShape(4.dp),
+                        colors = fieldColors,
                         modifier = Modifier.weight(1f)
                     )
                     Button(
@@ -205,13 +337,18 @@ fun SettingsScreen(
                             if (parsed != null && parsed >= 0.0) {
                                 viewModel.updateDefaultBarWeightKg(settings.unit.displayToKg(parsed))
                             }
-                        }
+                        },
+                        shape = RoundedCornerShape(4.dp),
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = palette.primary,
+                            contentColor = palette.onPrimary
+                        )
                     ) {
-                        Text("Fijar")
+                        Text("FIJAR", fontWeight = FontWeight.Black)
                     }
                 }
 
-                HorizontalDivider()
+                HorizontalDivider(color = palette.border)
 
                 ToggleRow(
                     title = "Mantener pantalla encendida",
@@ -228,7 +365,7 @@ fun SettingsScreen(
                 )
             }
 
-            // 2. Perfil para rangos de fuerza
+            // 4. Perfil para rangos de fuerza
             SectionCard(title = "Perfil para rangos de fuerza") {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -241,6 +378,8 @@ fun SettingsScreen(
                         label = { Text("Peso corporal (${settings.unit.displayName})") },
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                         singleLine = true,
+                        shape = RoundedCornerShape(4.dp),
+                        colors = fieldColors,
                         modifier = Modifier.weight(1f)
                     )
                     Button(
@@ -249,34 +388,51 @@ fun SettingsScreen(
                             if (parsed != null && parsed > 0.0) {
                                 viewModel.updateBodyWeightKg(settings.unit.displayToKg(parsed))
                             }
-                        }
+                        },
+                        shape = RoundedCornerShape(4.dp),
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = palette.primary,
+                            contentColor = palette.onPrimary
+                        )
                     ) {
-                        Text("Guardar")
+                        Text("GUARDAR", fontWeight = FontWeight.Black)
                     }
                 }
 
                 Text(
                     text = "Sexo de referencia",
                     style = MaterialTheme.typography.labelLarge,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                    color = palette.textSecondary
                 )
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     UserSex.entries.forEach { sex ->
-                        FilterChip(
-                            selected = settings.userSex == sex,
-                            onClick = { viewModel.updateUserSex(sex) },
-                            label = { Text(sex.displayName) }
-                        )
+                        val selected = settings.userSex == sex
+                        Surface(
+                            modifier = Modifier
+                                .clip(RoundedCornerShape(4.dp))
+                                .clickable { viewModel.updateUserSex(sex) },
+                            shape = RoundedCornerShape(4.dp),
+                            color = if (selected) palette.primary else palette.elevated,
+                            border = BorderStroke(1.dp, if (selected) palette.primary else palette.border)
+                        ) {
+                            Text(
+                                text = sex.displayName.uppercase(),
+                                style = MaterialTheme.typography.labelMedium,
+                                fontWeight = if (selected) FontWeight.Black else FontWeight.SemiBold,
+                                color = if (selected) palette.onPrimary else palette.textSecondary,
+                                modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp)
+                            )
+                        }
                     }
                 }
             }
 
-            // 3. Inventario real de discos
+            // 5. Inventario real de discos
             SectionCard(title = "Inventario real de discos (pares)") {
                 Text(
                     text = "Indica cuántos pares de cada disco tienes en tu gimnasio para la calculadora automática.",
                     style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                    color = palette.textSecondary
                 )
                 standardPlateWeightsKg.forEach { weightKg ->
                     val currentPairs = settings.plateInventory
@@ -291,127 +447,173 @@ fun SettingsScreen(
                         Text(
                             text = "Disco $label",
                             style = MaterialTheme.typography.bodyLarge,
-                            fontWeight = FontWeight.Medium
+                            fontWeight = FontWeight.SemiBold,
+                            color = palette.textPrimary
                         )
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            IconButton(
-                                onClick = { viewModel.updatePlatePairs(weightKg, currentPairs - 1) },
-                                enabled = currentPairs > 0
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(4.dp)
+                        ) {
+                            Surface(
+                                modifier = Modifier
+                                    .size(34.dp)
+                                    .clip(RoundedCornerShape(4.dp))
+                                    .clickable(enabled = currentPairs > 0) {
+                                        viewModel.updatePlatePairs(weightKg, currentPairs - 1)
+                                    },
+                                shape = RoundedCornerShape(4.dp),
+                                color = palette.elevated,
+                                border = BorderStroke(1.dp, palette.border)
                             ) {
-                                Icon(Icons.Default.Remove, contentDescription = "Quitar par")
+                                Box(contentAlignment = Alignment.Center) {
+                                    Icon(
+                                        Icons.Default.Remove,
+                                        contentDescription = "Quitar par",
+                                        tint = if (currentPairs > 0) palette.textPrimary else palette.textSecondary.copy(alpha = 0.4f),
+                                        modifier = Modifier.size(16.dp)
+                                    )
+                                }
                             }
-                            Text(
-                                text = "$currentPairs",
-                                style = MaterialTheme.typography.titleMedium,
-                                fontWeight = FontWeight.Bold,
-                                modifier = Modifier.width(28.dp)
-                            )
-                            IconButton(
-                                onClick = { viewModel.updatePlatePairs(weightKg, currentPairs + 1) }
+                            Box(
+                                modifier = Modifier.width(34.dp),
+                                contentAlignment = Alignment.Center
                             ) {
-                                Icon(Icons.Default.Add, contentDescription = "Agregar par")
+                                Text(
+                                    text = "$currentPairs",
+                                    style = MaterialTheme.typography.titleMedium,
+                                    fontWeight = FontWeight.Black,
+                                    color = palette.textPrimary
+                                )
+                            }
+                            Surface(
+                                modifier = Modifier
+                                    .size(34.dp)
+                                    .clip(RoundedCornerShape(4.dp))
+                                    .clickable {
+                                        viewModel.updatePlatePairs(weightKg, currentPairs + 1)
+                                    },
+                                shape = RoundedCornerShape(4.dp),
+                                color = palette.elevated,
+                                border = BorderStroke(1.dp, palette.border)
+                            ) {
+                                Box(contentAlignment = Alignment.Center) {
+                                    Icon(
+                                        Icons.Default.Add,
+                                        contentDescription = "Agregar par",
+                                        tint = palette.textPrimary,
+                                        modifier = Modifier.size(16.dp)
+                                    )
+                                }
                             }
                         }
                     }
                 }
             }
 
-            // 4. Respaldo y portabilidad (SAF)
+            // 6. Respaldo y portabilidad (SAF)
             SectionCard(title = "Respaldo y portabilidad") {
                 Text(
                     text = "Exporta o restaura tus datos usando el selector nativo de archivos de Android.",
                     style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                    color = palette.textSecondary
                 )
 
                 val today = remember { LocalDate.now().toString() }
 
-                Button(
+                PersonaCtaButton(
+                    text = "Exportar respaldo JSON",
                     onClick = { exportJsonLauncher.launch("fuerzalog_respaldo_$today.json") },
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    Icon(Icons.Default.Download, contentDescription = null, modifier = Modifier.size(18.dp))
-                    Spacer(modifier = Modifier.width(8.dp))
-                    Text("Exportar respaldo completo (JSON)")
-                }
+                    icon = Icons.Default.Download,
+                    containerColor = palette.primary,
+                    contentColor = palette.onPrimary,
+                    shadowColor = palette.secondaryGold,
+                    skewDegrees = 0f,
+                    height = 50.dp
+                )
 
-                OutlinedButton(
-                    onClick = { exportCsvLauncher.launch("fuerzalog_historial_$today.csv") },
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    Icon(Icons.Default.Download, contentDescription = null, modifier = Modifier.size(18.dp))
-                    Spacer(modifier = Modifier.width(8.dp))
-                    Text("Exportar historial (CSV / Excel)")
-                }
+                Spacer(modifier = Modifier.height(2.dp))
 
-                HorizontalDivider()
-
-                OutlinedButton(
-                    onClick = { showImportJsonModeDialog = true },
-                    modifier = Modifier.fillMaxWidth()
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    Icon(Icons.Default.Upload, contentDescription = null, modifier = Modifier.size(18.dp))
-                    Spacer(modifier = Modifier.width(8.dp))
-                    Text("Importar respaldo JSON")
+                    OutlinedButton(
+                        onClick = { showImportJsonModeDialog = true },
+                        shape = RoundedCornerShape(4.dp),
+                        border = BorderStroke(1.dp, palette.border),
+                        modifier = Modifier.weight(1f)
+                    ) {
+                        Icon(
+                            Icons.Default.Upload,
+                            contentDescription = null,
+                            modifier = Modifier.size(16.dp),
+                            tint = palette.textPrimary
+                        )
+                        Spacer(modifier = Modifier.width(6.dp))
+                        Text(
+                            "IMPORTAR JSON",
+                            fontSize = 11.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = palette.textPrimary
+                        )
+                    }
+                    OutlinedButton(
+                        onClick = { exportCsvLauncher.launch("fuerzalog_historial_$today.csv") },
+                        shape = RoundedCornerShape(4.dp),
+                        border = BorderStroke(1.dp, palette.border),
+                        modifier = Modifier.weight(1f)
+                    ) {
+                        Icon(
+                            Icons.Default.Download,
+                            contentDescription = null,
+                            modifier = Modifier.size(16.dp),
+                            tint = palette.textPrimary
+                        )
+                        Spacer(modifier = Modifier.width(6.dp))
+                        Text(
+                            "EXPORTAR CSV",
+                            fontSize = 11.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = palette.textPrimary
+                        )
+                    }
                 }
 
                 OutlinedButton(
                     onClick = { importCsvLauncher.launch(arrayOf("text/*", "text/csv", "application/octet-stream")) },
+                    shape = RoundedCornerShape(4.dp),
+                    border = BorderStroke(1.dp, palette.border),
                     modifier = Modifier.fillMaxWidth()
                 ) {
-                    Icon(Icons.Default.Upload, contentDescription = null, modifier = Modifier.size(18.dp))
-                    Spacer(modifier = Modifier.width(8.dp))
-                    Text("Importar CSV (FuerzaLog / Hevy / Strong)")
-                }
-            }
-
-            // 5. Privacidad
-            Card(
-                shape = RoundedCornerShape(16.dp),
-                colors = CardDefaults.cardColors(
-                    containerColor = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.55f)
-                )
-            ) {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(16.dp),
-                    verticalAlignment = Alignment.Top
-                ) {
                     Icon(
-                        Icons.Default.Lock,
+                        Icons.Default.Upload,
                         contentDescription = null,
-                        tint = MaterialTheme.colorScheme.onSecondaryContainer,
-                        modifier = Modifier.size(22.dp)
+                        modifier = Modifier.size(16.dp),
+                        tint = palette.textPrimary
                     )
-                    Spacer(modifier = Modifier.width(12.dp))
-                    Column {
-                        Text(
-                            text = "Privacidad total",
-                            style = MaterialTheme.typography.titleSmall,
-                            fontWeight = FontWeight.Bold,
-                            color = MaterialTheme.colorScheme.onSecondaryContainer
-                        )
-                        Spacer(modifier = Modifier.height(4.dp))
-                        Text(
-                            text = "Todos tus datos viven 100% en tu celular. FuerzaLog no requiere internet, no pide cuenta, no muestra anuncios ni envía telemetría.",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSecondaryContainer
-                        )
-                    }
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Text(
+                        "IMPORTAR CSV (FUERZALOG / HEVY / STRONG)",
+                        fontSize = 11.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = palette.textPrimary
+                    )
                 }
             }
-
-            Spacer(modifier = Modifier.height(16.dp))
         }
     }
 
     if (showImportJsonModeDialog) {
         AlertDialog(
             onDismissRequest = { showImportJsonModeDialog = false },
-            title = { Text("Importar respaldo JSON") },
+            containerColor = palette.card,
+            shape = RoundedCornerShape(4.dp),
+            title = { Text("Importar respaldo JSON", color = palette.textPrimary, fontWeight = FontWeight.Black) },
             text = {
-                Text("¿Quieres combinar el respaldo con tus datos actuales o reemplazar todo el historial existente?")
+                Text(
+                    "¿Quieres combinar el respaldo con tus datos actuales o reemplazar todo el historial existente?",
+                    color = palette.textSecondary
+                )
             },
             confirmButton = {
                 Button(
@@ -419,15 +621,20 @@ fun SettingsScreen(
                         showImportJsonModeDialog = false
                         pendingImportJsonReplace = false
                         importJsonLauncher.launch(arrayOf("application/json", "application/octet-stream", "*/*"))
-                    }
+                    },
+                    shape = RoundedCornerShape(4.dp),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = palette.primary,
+                        contentColor = palette.onPrimary
+                    )
                 ) {
-                    Text("Combinar")
+                    Text("Combinar", fontWeight = FontWeight.Black)
                 }
             },
             dismissButton = {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     TextButton(onClick = { showImportJsonModeDialog = false }) {
-                        Text("Cancelar")
+                        Text("Cancelar", color = palette.textSecondary)
                     }
                     Button(
                         onClick = {
@@ -435,12 +642,13 @@ fun SettingsScreen(
                             pendingImportJsonReplace = true
                             importJsonLauncher.launch(arrayOf("application/json", "application/octet-stream", "*/*"))
                         },
+                        shape = RoundedCornerShape(4.dp),
                         colors = ButtonDefaults.buttonColors(
-                            containerColor = MaterialTheme.colorScheme.error,
-                            contentColor = MaterialTheme.colorScheme.onError
+                            containerColor = palette.error,
+                            contentColor = Color.White
                         )
                     ) {
-                        Text("Reemplazar")
+                        Text("Reemplazar", fontWeight = FontWeight.Bold)
                     }
                 }
             }
@@ -449,28 +657,109 @@ fun SettingsScreen(
 }
 
 @Composable
+private fun ThemeOptionCard(
+    title: String,
+    selected: Boolean,
+    accentColor: Color,
+    swatches: List<Color>,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val palette = LocalPersonaPalette.current
+    val baseModifier = modifier
+        .then(
+            if (selected) Modifier.hardShadow(accentColor, 3.dp, 3.dp, 4.dp)
+            else Modifier
+        )
+        .clip(RoundedCornerShape(4.dp))
+        .background(palette.card)
+        .border(
+            width = if (selected) 1.5.dp else 1.dp,
+            color = if (selected) accentColor else palette.border,
+            shape = RoundedCornerShape(4.dp)
+        )
+        .clickable(onClick = onClick)
+        .padding(12.dp)
+
+    Column(
+        modifier = baseModifier,
+        verticalArrangement = Arrangement.spacedBy(10.dp)
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(
+                text = title,
+                fontSize = 12.sp,
+                fontWeight = FontWeight.Black,
+                color = palette.textPrimary,
+                maxLines = 1
+            )
+            if (selected) {
+                Surface(
+                    modifier = Modifier.graphicsLayer { rotationZ = -4f },
+                    color = accentColor,
+                    shape = RoundedCornerShape(2.dp),
+                    border = BorderStroke(1.dp, Color.Black)
+                ) {
+                    val textColor = if (accentColor.red * 0.299f + accentColor.green * 0.587f + accentColor.blue * 0.114f > 0.55f) {
+                        Color.Black
+                    } else {
+                        Color.White
+                    }
+                    Text(
+                        text = "ACTIVO",
+                        fontSize = 9.sp,
+                        fontWeight = FontWeight.Black,
+                        fontStyle = FontStyle.Italic,
+                        color = textColor,
+                        modifier = Modifier.padding(horizontal = 5.dp, vertical = 2.dp)
+                    )
+                }
+            }
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            swatches.forEach { swatch ->
+                Box(
+                    modifier = Modifier
+                        .size(width = 24.dp, height = 14.dp)
+                        .background(swatch, RoundedCornerShape(2.dp))
+                        .border(1.dp, palette.border, RoundedCornerShape(2.dp))
+                )
+            }
+        }
+    }
+}
+
+@Composable
 private fun SectionCard(
     title: String,
     content: @Composable () -> Unit
 ) {
-    Card(
-        shape = RoundedCornerShape(16.dp),
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.45f)
+    val palette = LocalPersonaPalette.current
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Text(
+            text = title.uppercase(),
+            style = MaterialTheme.typography.titleMedium,
+            fontWeight = FontWeight.Black,
+            color = palette.textPrimary,
+            letterSpacing = 0.8.sp
         )
-    ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp)
+        Card(
+            shape = RoundedCornerShape(4.dp),
+            colors = CardDefaults.cardColors(containerColor = palette.card),
+            border = BorderStroke(1.dp, palette.border)
         ) {
-            Text(
-                text = title,
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.Bold
-            )
-            content()
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(16.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                content()
+            }
         }
     }
 }
@@ -482,20 +771,31 @@ private fun ToggleRow(
     checked: Boolean,
     onCheckedChange: (Boolean) -> Unit
 ) {
+    val palette = LocalPersonaPalette.current
     Row(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically
     ) {
         Column(modifier = Modifier.weight(1f).padding(end = 12.dp)) {
-            Text(text = title, style = MaterialTheme.typography.bodyLarge)
+            Text(text = title, style = MaterialTheme.typography.bodyLarge, color = palette.textPrimary)
             Text(
                 text = subtitle,
                 style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
+                color = palette.textSecondary
             )
         }
-        Switch(checked = checked, onCheckedChange = onCheckedChange)
+        Switch(
+            checked = checked,
+            onCheckedChange = onCheckedChange,
+            colors = SwitchDefaults.colors(
+                checkedThumbColor = palette.onPrimary,
+                checkedTrackColor = palette.primary,
+                uncheckedThumbColor = palette.textSecondary,
+                uncheckedTrackColor = palette.elevated,
+                uncheckedBorderColor = palette.border
+            )
+        )
     }
 }
 

@@ -10,6 +10,7 @@ import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
+import com.personal.fuerzalog.domain.model.AppThemeMode
 import com.personal.fuerzalog.domain.model.PlateInventoryItem
 import com.personal.fuerzalog.domain.model.UserSettingsData
 import com.personal.fuerzalog.domain.model.UserSex
@@ -50,6 +51,10 @@ class UserPreferences(private val context: Context) {
         val sexName = prefs[KEY_USER_SEX] ?: UserSex.MALE.name
         val sex = runCatching { UserSex.valueOf(sexName) }.getOrDefault(UserSex.MALE)
 
+        val themeModeName = prefs[KEY_THEME_MODE] ?: AppThemeMode.P5_CRIMSON.name
+        val themeMode = runCatching { AppThemeMode.valueOf(themeModeName) }
+            .getOrDefault(AppThemeMode.P5_CRIMSON)
+
         val plateJson = prefs[KEY_PLATE_INVENTORY]
         val plateInventory = if (plateJson.isNullOrBlank()) {
             defaultPlateInventory()
@@ -68,7 +73,8 @@ class UserPreferences(private val context: Context) {
             showRpe = prefs[KEY_SHOW_RPE] ?: true,
             bodyWeightKg = prefs[KEY_BODY_WEIGHT_KG] ?: 75.0,
             userSex = sex,
-            plateInventory = plateInventory
+            plateInventory = plateInventory,
+            themeMode = themeMode
         )
     }
 
@@ -123,6 +129,12 @@ class UserPreferences(private val context: Context) {
         }
     }
 
+    suspend fun updateThemeMode(mode: AppThemeMode) {
+        context.dataStore.edit { prefs ->
+            prefs[KEY_THEME_MODE] = mode.name
+        }
+    }
+
     suspend fun updatePlateInventory(items: List<PlateInventoryItem>) {
         val dtos = items.map { PlateInventoryDto(weightKg = it.weightKg, pairs = it.pairs) }
         val encoded = json.encodeToString(dtos)
@@ -153,6 +165,7 @@ class UserPreferences(private val context: Context) {
         private val KEY_SHOW_RPE = booleanPreferencesKey("show_rpe")
         private val KEY_BODY_WEIGHT_KG = doublePreferencesKey("body_weight_kg")
         private val KEY_USER_SEX = stringPreferencesKey("user_sex")
+        private val KEY_THEME_MODE = stringPreferencesKey("theme_mode")
         private val KEY_PLATE_INVENTORY = stringPreferencesKey("plate_inventory_json")
 
         private val KEY_TIMER_IS_RUNNING = booleanPreferencesKey("timer_is_running")
