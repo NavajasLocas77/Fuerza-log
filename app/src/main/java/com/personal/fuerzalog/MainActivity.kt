@@ -9,13 +9,9 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.core.tween
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.slideInHorizontally
-import androidx.compose.animation.slideOutHorizontally
-import androidx.compose.animation.togetherWith
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -50,7 +46,10 @@ import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -67,9 +66,11 @@ import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.personal.fuerzalog.domain.model.UserSettingsData
-import com.personal.fuerzalog.ui.components.PersonaExpoIn
-import com.personal.fuerzalog.ui.components.PersonaExpoOut
+import com.personal.fuerzalog.platform.AppUpdater
+import com.personal.fuerzalog.platform.UpdateInfo
 import com.personal.fuerzalog.ui.components.PersonaHeaderBadge
+import com.personal.fuerzalog.ui.components.PersonaSlashTransitionOverlay
+import com.personal.fuerzalog.ui.components.PersonaUpdateDialog
 import com.personal.fuerzalog.ui.components.subtleHalftoneHeader
 import com.personal.fuerzalog.ui.screens.calculators.CalculatorsScreen
 import com.personal.fuerzalog.ui.screens.exercises.ExercisesScreen
@@ -85,6 +86,8 @@ import com.personal.fuerzalog.ui.screens.workout.WorkoutViewModel
 import com.personal.fuerzalog.ui.theme.AccentGreen
 import com.personal.fuerzalog.ui.theme.FuerzaLogTheme
 import com.personal.fuerzalog.ui.theme.LocalPersonaPalette
+import kotlinx.coroutines.launch
+import java.io.File
 
 private enum class AppDestination(
     val label: String,
@@ -127,10 +130,29 @@ private fun FuerzaLogRoot(
 ) {
     val palette = LocalPersonaPalette.current
     val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+
     val notificationPermissionLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.RequestPermission(),
         onResult = {}
     )
+
+    // Estado del auto-actualizador (GitHub Releases)
+    var availableUpdate by remember { mutableStateOf<UpdateInfo?>(null) }
+    var isDownloadingUpdate by remember { mutableStateOf(false) }
+    var downloadProgress by remember { mutableStateOf(0f) }
+    var updateError by remember { mutableStateOf<String?>(null) }
+    var pendingApkFile by remember { mutableStateOf<File?>(null) }
+
+    val installPermissionLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.StartActivityForResult()
+    ) {
+        val file = pendingApkFile
+        if (file != null && AppUpdater.canInstallPackages(context)) {
+            pendingApkFile = null
+            AppUpdater.launchInstaller(context, file)
+        }
+    }
 
     LaunchedEffect(Unit) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
@@ -140,6 +162,12 @@ private fun FuerzaLogRoot(
             ) == PackageManager.PERMISSION_GRANTED
             if (!granted) {
                 notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+            }
+        }
+        // Revisión silenciosa de actualización al abrir la app
+        AppUpdater.checkForUpdate(context).onSuccess { info ->
+            if (info != null) {
+                availableUpdate = info
             }
         }
     }
@@ -153,7 +181,16 @@ private fun FuerzaLogRoot(
     val workoutState by workoutVm.uiState.collectAsStateWithLifecycle()
     val hasActiveWorkout = workoutState.isActive
 
+    // Navegación con transición de corte diagonal real estilo Persona
     var currentDestination by rememberSaveable { mutableStateOf(AppDestination.ROUTINES) }
+    var pendingDestination by remember { mutableStateOf<AppDestination?>(null) }
+    var slashTrigger by remember { mutableIntStateOf(0) }
+
+    fun navigateWithSlash(target: AppDestination) {
+        if (target == currentDestination && pendingDestination == null) return
+        pendingDestination = target
+        slashTrigger++
+    }
 
     val bottomTabs = listOf(
         AppDestination.ROUTINES,
@@ -163,133 +200,173 @@ private fun FuerzaLogRoot(
         AppDestination.SETTINGS
     )
 
-    Scaffold(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(palette.background),
-        containerColor = palette.background,
-        contentWindowInsets = WindowInsets(0, 0, 0, 0),
-        topBar = {
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .background(palette.background)
-                    .subtleHalftoneHeader(dotColor = Color.White, alpha = 0.045f)
-            ) {
-                TopAppBar(
-                    title = {
-                        PersonaHeaderBadge(
-                            text = currentDestination.title,
-                            showDot = currentDestination == AppDestination.WORKOUT && hasActiveWorkout,
-                            dotColor = palette.secondaryGold
-                        )
-                    },
-                    actions = {
-                        val calcSelected = currentDestination == AppDestination.CALCULATORS
-                        IconButton(
-                            onClick = {
-                                currentDestination = if (calcSelected) {
-                                    AppDestination.ROUTINES
-                                } else {
-                                    AppDestination.CALCULATORS
-                                }
-                            },
-                            modifier = Modifier
-                                .padding(end = 8.dp)
-                                .size(40.dp)
-                                .background(
-                                    color = if (calcSelected) palette.primary else palette.elevated,
-                                    shape = RoundedCornerShape(4.dp)
-                                )
-                                .border(
-                                    width = 1.dp,
-                                    color = if (calcSelected) palette.primary else palette.border,
-                                    shape = RoundedCornerShape(4.dp)
-                                )
-                        ) {
-                            Icon(
-                                imageVector = Icons.Default.Calculate,
-                                contentDescription = "Calculadoras",
-                                tint = if (calcSelected) palette.onPrimary else palette.textPrimary
-                            )
-                        }
-                    },
-                    colors = TopAppBarDefaults.topAppBarColors(
-                        containerColor = Color.Transparent,
-                        titleContentColor = palette.textPrimary
-                    )
-                )
-                // Línea de acento nítida estilo Persona
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(1.dp)
-                        .background(palette.border)
-                )
-            }
-        },
-        bottomBar = {
-            PersonaBottomBar(
-                tabs = bottomTabs,
-                selectedTab = currentDestination,
-                hasActiveWorkout = hasActiveWorkout,
-                onSelect = { currentDestination = it }
-            )
-        }
-    ) { innerPadding ->
-        AnimatedContent(
-            targetState = currentDestination,
-            transitionSpec = {
-                val forward = targetState.ordinal >= initialState.ordinal
-                (slideInHorizontally(
-                    animationSpec = tween(180, easing = PersonaExpoOut),
-                    initialOffsetX = { width -> if (forward) width / 12 else -width / 12 }
-                ) + fadeIn(tween(120))) togetherWith (slideOutHorizontally(
-                    animationSpec = tween(120, easing = PersonaExpoIn),
-                    targetOffsetX = { width -> if (forward) -width / 16 else width / 16 }
-                ) + fadeOut(tween(90)))
-            },
-            label = "nav_transition",
+    Box(modifier = Modifier.fillMaxSize()) {
+        Scaffold(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(innerPadding)
-        ) { destination ->
-            when (destination) {
-                AppDestination.ROUTINES -> RoutinesScreen(
-                    viewModel = routinesVm,
-                    onStartEmptyWorkout = {
-                        workoutVm.startEmptyWorkout()
-                        currentDestination = AppDestination.WORKOUT
-                    },
-                    onStartRoutine = { routine ->
-                        workoutVm.startFromRoutine(routine)
-                        currentDestination = AppDestination.WORKOUT
-                    }
-                )
-
-                AppDestination.WORKOUT -> WorkoutScreen(
-                    viewModel = workoutVm,
-                    onWorkoutFinished = {
-                        currentDestination = AppDestination.HISTORY
-                    }
-                )
-
-                AppDestination.EXERCISES -> ExercisesScreen(
-                    viewModel = exercisesVm
-                )
-
-                AppDestination.HISTORY -> HistoryScreen(
-                    viewModel = historyVm
-                )
-
-                AppDestination.SETTINGS -> SettingsScreen(
-                    viewModel = settingsVm
-                )
-
-                AppDestination.CALCULATORS -> CalculatorsScreen(
-                    settings = settings
+                .background(palette.background),
+            containerColor = palette.background,
+            contentWindowInsets = WindowInsets(0, 0, 0, 0),
+            topBar = {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .background(palette.background)
+                        .subtleHalftoneHeader(dotColor = Color.White, alpha = 0.045f)
+                ) {
+                    TopAppBar(
+                        title = {
+                            PersonaHeaderBadge(
+                                text = currentDestination.title,
+                                showDot = currentDestination == AppDestination.WORKOUT && hasActiveWorkout,
+                                dotColor = palette.secondaryGold
+                            )
+                        },
+                        actions = {
+                            val calcSelected = currentDestination == AppDestination.CALCULATORS
+                            IconButton(
+                                onClick = {
+                                    navigateWithSlash(
+                                        if (calcSelected) AppDestination.ROUTINES else AppDestination.CALCULATORS
+                                    )
+                                },
+                                modifier = Modifier
+                                    .padding(end = 8.dp)
+                                    .size(40.dp)
+                                    .background(
+                                        color = if (calcSelected) palette.primary else palette.elevated,
+                                        shape = RoundedCornerShape(4.dp)
+                                    )
+                                    .border(
+                                        width = 1.dp,
+                                        color = if (calcSelected) palette.primary else palette.border,
+                                        shape = RoundedCornerShape(4.dp)
+                                    )
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Default.Calculate,
+                                    contentDescription = "Calculadoras",
+                                    tint = if (calcSelected) palette.onPrimary else palette.textPrimary
+                                )
+                            }
+                        },
+                        colors = TopAppBarDefaults.topAppBarColors(
+                            containerColor = Color.Transparent,
+                            titleContentColor = palette.textPrimary
+                        )
+                    )
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(1.dp)
+                            .background(palette.border)
+                    )
+                }
+            },
+            bottomBar = {
+                PersonaBottomBar(
+                    tabs = bottomTabs,
+                    selectedTab = currentDestination,
+                    hasActiveWorkout = hasActiveWorkout,
+                    onSelect = { navigateWithSlash(it) }
                 )
             }
+        ) { innerPadding ->
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(innerPadding)
+            ) {
+                when (currentDestination) {
+                    AppDestination.ROUTINES -> RoutinesScreen(
+                        viewModel = routinesVm,
+                        onStartEmptyWorkout = {
+                            workoutVm.startEmptyWorkout()
+                            navigateWithSlash(AppDestination.WORKOUT)
+                        },
+                        onStartRoutine = { routine ->
+                            workoutVm.startFromRoutine(routine)
+                            navigateWithSlash(AppDestination.WORKOUT)
+                        }
+                    )
+
+                    AppDestination.WORKOUT -> WorkoutScreen(
+                        viewModel = workoutVm,
+                        onWorkoutFinished = {
+                            navigateWithSlash(AppDestination.HISTORY)
+                        }
+                    )
+
+                    AppDestination.EXERCISES -> ExercisesScreen(
+                        viewModel = exercisesVm
+                    )
+
+                    AppDestination.HISTORY -> HistoryScreen(
+                        viewModel = historyVm
+                    )
+
+                    AppDestination.SETTINGS -> SettingsScreen(
+                        viewModel = settingsVm
+                    )
+
+                    AppDestination.CALCULATORS -> CalculatorsScreen(
+                        settings = settings
+                    )
+                }
+            }
+        }
+
+        // Cuchillas diagonales estilo Persona que ocultan limpiamente el cambio de pantalla
+        PersonaSlashTransitionOverlay(
+            triggerCount = slashTrigger,
+            onMidpoint = {
+                pendingDestination?.let {
+                    currentDestination = it
+                    pendingDestination = null
+                }
+            }
+        )
+
+        // Modal de actualización disponible (GitHub Releases)
+        val update = availableUpdate
+        if (update != null) {
+            PersonaUpdateDialog(
+                updateInfo = update,
+                currentVersion = AppUpdater.getCurrentVersionName(context),
+                isDownloading = isDownloadingUpdate,
+                downloadProgress = downloadProgress,
+                errorMessage = updateError,
+                onDismiss = {
+                    availableUpdate = null
+                    updateError = null
+                },
+                onUpdateClick = {
+                    isDownloadingUpdate = true
+                    updateError = null
+                    downloadProgress = 0f
+                    scope.launch {
+                        AppUpdater.downloadApk(
+                            context = context,
+                            updateInfo = update,
+                            onProgress = { p -> downloadProgress = p }
+                        ).onSuccess { file ->
+                            isDownloadingUpdate = false
+                            if (AppUpdater.canInstallPackages(context)) {
+                                availableUpdate = null
+                                AppUpdater.launchInstaller(context, file)
+                            } else {
+                                pendingApkFile = file
+                                installPermissionLauncher.launch(
+                                    AppUpdater.createInstallPermissionIntent(context)
+                                )
+                            }
+                        }.onFailure { err ->
+                            isDownloadingUpdate = false
+                            updateError = err.message ?: "No se pudo descargar la actualización."
+                        }
+                    }
+                }
+            )
         }
     }
 }
@@ -324,13 +401,32 @@ private fun PersonaBottomBar(
         ) {
             tabs.forEach { destination ->
                 val selected = selectedTab == destination
+                val tilt by animateFloatAsState(
+                    targetValue = if (selected) -3.5f else 0f,
+                    animationSpec = spring(
+                        dampingRatio = Spring.DampingRatioMediumBouncy,
+                        stiffness = 1400f
+                    ),
+                    label = "tab_tilt"
+                )
+                val popScale by animateFloatAsState(
+                    targetValue = if (selected) 1.06f else 1f,
+                    animationSpec = spring(
+                        dampingRatio = Spring.DampingRatioMediumBouncy,
+                        stiffness = 1600f
+                    ),
+                    label = "tab_scale"
+                )
+
                 Box(
                     modifier = Modifier
                         .weight(1f)
                         .fillMaxHeight()
                         .padding(horizontal = 2.dp, vertical = 4.dp)
                         .graphicsLayer {
-                            rotationZ = if (selected) -3f else 0f
+                            rotationZ = tilt
+                            scaleX = popScale
+                            scaleY = popScale
                         }
                         .background(
                             color = if (selected) palette.primary else Color.Transparent,

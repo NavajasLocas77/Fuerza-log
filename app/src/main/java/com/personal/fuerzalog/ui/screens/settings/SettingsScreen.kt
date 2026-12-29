@@ -191,14 +191,14 @@ fun SettingsScreen(
                     Spacer(modifier = Modifier.width(12.dp))
                     Column {
                         Text(
-                            text = "100% LOCAL, SIN INTERNET, SIN CUENTA",
+                            text = "100% LOCAL, SIN CUENTA, SIN ANUNCIOS",
                             style = MaterialTheme.typography.titleSmall,
                             fontWeight = FontWeight.Black,
                             color = palette.textPrimary
                         )
                         Spacer(modifier = Modifier.height(4.dp))
                         Text(
-                            text = "Todos tus datos viven 100% en tu celular. FuerzaLog no requiere internet, no pide cuenta, no muestra anuncios ni envía telemetría.",
+                            text = "Todos tus datos viven en tu celular. No pide cuenta ni envía telemetría; internet solo se usa si buscas actualizaciones en GitHub Releases.",
                             style = MaterialTheme.typography.bodySmall,
                             color = palette.textSecondary
                         )
@@ -228,7 +228,7 @@ fun SettingsScreen(
                         modifier = Modifier.weight(1f)
                     )
                     ThemeOptionCard(
-                        title = "P3 CYBER CYAN",
+                        title = "P3 CYAN",
                         selected = settings.themeMode == AppThemeMode.P3_CYAN,
                         accentColor = Color(0xFF00E4FF),
                         swatches = listOf(Color(0xFF031927), Color(0xFF00E4FF), Color(0xFFFFFFFF)),
@@ -695,9 +695,12 @@ private fun ThemeOptionCard(
                 fontSize = 12.sp,
                 fontWeight = FontWeight.Black,
                 color = palette.textPrimary,
-                maxLines = 1
+                maxLines = 1,
+                softWrap = false,
+                modifier = Modifier.weight(1f, fill = false)
             )
             if (selected) {
+                Spacer(modifier = Modifier.width(6.dp))
                 Surface(
                     modifier = Modifier.graphicsLayer { rotationZ = -4f },
                     color = accentColor,
@@ -715,7 +718,9 @@ private fun ThemeOptionCard(
                         fontWeight = FontWeight.Black,
                         fontStyle = FontStyle.Italic,
                         color = textColor,
-                        modifier = Modifier.padding(horizontal = 5.dp, vertical = 2.dp)
+                        maxLines = 1,
+                        softWrap = false,
+                        modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
                     )
                 }
             }

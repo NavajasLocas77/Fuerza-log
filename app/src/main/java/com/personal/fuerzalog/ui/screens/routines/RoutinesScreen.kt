@@ -134,15 +134,20 @@ fun RoutinesScreen(
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .subtleHalftoneHeader(dotColor = palette.textPrimary, alpha = 0.045f)
-                        .padding(vertical = 4.dp),
+                        .padding(vertical = 2.dp),
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    PersonaHeaderBadge(text = "RUTINAS")
+                    Text(
+                        text = "MIS RUTINAS",
+                        color = palette.textPrimary,
+                        fontSize = 13.sp,
+                        fontWeight = FontWeight.Black,
+                        letterSpacing = 1.sp
+                    )
                     Text(
                         text = "${state.routines.size} GUARDADAS",
-                        color = palette.textSecondary,
+                        color = palette.secondaryGold,
                         fontSize = 11.sp,
                         fontWeight = FontWeight.Black,
                         letterSpacing = 0.8.sp

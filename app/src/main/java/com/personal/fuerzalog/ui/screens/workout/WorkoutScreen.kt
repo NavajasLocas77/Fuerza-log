@@ -230,31 +230,20 @@ fun WorkoutScreen(
                 item(key = "workout_header") {
                     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                         Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .subtleHalftoneHeader(dotColor = palette.textPrimary, alpha = 0.045f),
+                            modifier = Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.SpaceBetween,
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Row(
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                            Text(
+                                text = state.routineName.uppercase(),
+                                color = palette.textPrimary,
+                                fontSize = 16.sp,
+                                fontWeight = FontWeight.Black,
+                                letterSpacing = 0.6.sp,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
                                 modifier = Modifier.weight(1f)
-                            ) {
-                                PersonaHeaderBadge(
-                                    text = "ENTRENO",
-                                    showDot = true,
-                                    dotColor = palette.secondaryGold
-                                )
-                                Text(
-                                    text = state.routineName.uppercase(),
-                                    color = palette.textPrimary,
-                                    fontSize = 13.sp,
-                                    fontWeight = FontWeight.Black,
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis
-                                )
-                            }
+                            )
                             TextButton(
                                 onClick = { showDiscardDialog = true },
                                 contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp)
