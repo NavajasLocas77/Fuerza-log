@@ -120,6 +120,20 @@ class UserPreferences(private val context: Context) {
         )
     }
 
+    val activeWorkoutJsonFlow: Flow<String?> = context.dataStore.data.map { prefs ->
+        prefs[KEY_ACTIVE_WORKOUT_JSON]?.takeIf { it.isNotBlank() }
+    }
+
+    suspend fun saveActiveWorkoutJson(value: String?) {
+        context.dataStore.edit { prefs ->
+            if (value.isNullOrBlank()) {
+                prefs.remove(KEY_ACTIVE_WORKOUT_JSON)
+            } else {
+                prefs[KEY_ACTIVE_WORKOUT_JSON] = value
+            }
+        }
+    }
+
     suspend fun updateUnit(unit: WeightUnit) {
         context.dataStore.edit { prefs ->
             prefs[KEY_UNIT] = unit.name
@@ -249,5 +263,6 @@ class UserPreferences(private val context: Context) {
         private val KEY_TIMER_END_ELAPSED_MS = longPreferencesKey("timer_end_elapsed_ms")
         private val KEY_TIMER_TOTAL_DURATION_MS = longPreferencesKey("timer_total_duration_ms")
         private val KEY_TIMER_EXERCISE_NAME = stringPreferencesKey("timer_exercise_name")
+        private val KEY_ACTIVE_WORKOUT_JSON = stringPreferencesKey("active_workout_json")
     }
 }

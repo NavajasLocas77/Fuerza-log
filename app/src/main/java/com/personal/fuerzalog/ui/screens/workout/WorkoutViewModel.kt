@@ -23,10 +23,51 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.encodeToString
+import kotlinx.serialization.json.Json
+
+@Serializable
+private data class ActiveSetDraftDto(
+    val id: Long,
+    val weightKg: Double = 0.0,
+    val reps: Int = 0,
+    val rpe: Double? = null,
+    val setType: String = "NORMAL",
+    val isCompleted: Boolean = false,
+    val isPr: Boolean = false,
+    val previousWeightKg: Double? = null,
+    val previousReps: Int? = null
+)
+
+@Serializable
+private data class ActiveExerciseDraftDto(
+    val id: Long,
+    val exerciseId: Long,
+    val targetRepsMin: Int = 8,
+    val targetRepsMax: Int = 12,
+    val restSeconds: Int = 90,
+    val supersetGroup: Int? = null,
+    val pinnedNote: String = "",
+    val previousBest1RmKg: Double = 0.0,
+    val sets: List<ActiveSetDraftDto> = emptyList()
+)
+
+@Serializable
+private data class ActiveWorkoutDraftDto(
+    val isActive: Boolean = false,
+    val routineId: Long? = null,
+    val routineName: String = "Entreno libre",
+    val startedAtMs: Long = 0L,
+    val notes: String = "",
+    val nextId: Long = 1L,
+    val exercises: List<ActiveExerciseDraftDto> = emptyList()
+)
 
 @Immutable
 data class LiveSetUi(
@@ -87,6 +128,110 @@ class WorkoutViewModel(
 
     private var nextId = 1L
     private val draftFlow = MutableStateFlow(ActiveWorkoutDraft())
+    private val draftJson = Json { ignoreUnknownKeys = true }
+    @Volatile private var hasRestoredDraft = false
+
+    init {
+        viewModelScope.launch {
+            restoreDraftFromDisk()
+            hasRestoredDraft = true
+            draftFlow.drop(1).collect { draft ->
+                persistDraftToDisk(draft)
+            }
+        }
+    }
+
+    private suspend fun restoreDraftFromDisk() {
+        val raw = repository.activeWorkoutJsonFlow.first() ?: return
+        val dto = runCatching { draftJson.decodeFromString<ActiveWorkoutDraftDto>(raw) }.getOrNull()
+            ?: return
+        if (!dto.isActive) return
+
+        val exercisesById = repository.getExercises().associateBy { it.id }
+        val restoredExercises = dto.exercises.mapNotNull { exDto ->
+            val entity = exercisesById[exDto.exerciseId] ?: return@mapNotNull null
+            LiveExerciseUi(
+                id = exDto.id,
+                exercise = entity,
+                targetRepsMin = exDto.targetRepsMin,
+                targetRepsMax = exDto.targetRepsMax,
+                restSeconds = exDto.restSeconds,
+                supersetGroup = exDto.supersetGroup,
+                pinnedNote = exDto.pinnedNote,
+                previousBest1RmKg = exDto.previousBest1RmKg,
+                overloadSuggestion = null,
+                sets = exDto.sets.map { s ->
+                    LiveSetUi(
+                        id = s.id,
+                        weightKg = s.weightKg,
+                        reps = s.reps,
+                        rpe = s.rpe,
+                        setType = runCatching { SetType.valueOf(s.setType) }.getOrDefault(SetType.NORMAL),
+                        isCompleted = s.isCompleted,
+                        isPr = s.isPr,
+                        previousWeightKg = s.previousWeightKg,
+                        previousReps = s.previousReps
+                    )
+                }
+            )
+        }
+        nextId = maxOf(nextId, dto.nextId)
+        // Solo restaurar si el usuario no empezó un entreno nuevo mientras cargaba
+        if (!draftFlow.value.isActive) {
+            draftFlow.value = ActiveWorkoutDraft(
+                isActive = true,
+                routineId = dto.routineId,
+                routineName = dto.routineName,
+                startedAtMs = dto.startedAtMs,
+                notes = dto.notes,
+                exercises = restoredExercises
+            )
+        }
+    }
+
+    private suspend fun persistDraftToDisk(draft: ActiveWorkoutDraft) {
+        if (!hasRestoredDraft) return
+        if (!draft.isActive) {
+            repository.saveActiveWorkoutJson(null)
+            return
+        }
+        val dto = ActiveWorkoutDraftDto(
+            isActive = true,
+            routineId = draft.routineId,
+            routineName = draft.routineName,
+            startedAtMs = draft.startedAtMs,
+            notes = draft.notes,
+            nextId = nextId,
+            exercises = draft.exercises.map { ex ->
+                ActiveExerciseDraftDto(
+                    id = ex.id,
+                    exerciseId = ex.exercise.id,
+                    targetRepsMin = ex.targetRepsMin,
+                    targetRepsMax = ex.targetRepsMax,
+                    restSeconds = ex.restSeconds,
+                    supersetGroup = ex.supersetGroup,
+                    pinnedNote = ex.pinnedNote,
+                    previousBest1RmKg = ex.previousBest1RmKg,
+                    sets = ex.sets.map { s ->
+                        ActiveSetDraftDto(
+                            id = s.id,
+                            weightKg = s.weightKg,
+                            reps = s.reps,
+                            rpe = s.rpe,
+                            setType = s.setType.name,
+                            isCompleted = s.isCompleted,
+                            isPr = s.isPr,
+                            previousWeightKg = s.previousWeightKg,
+                            previousReps = s.previousReps
+                        )
+                    }
+                )
+            }
+        )
+        runCatching {
+            repository.saveActiveWorkoutJson(draftJson.encodeToString(dto))
+        }
+    }
 
     val uiState: StateFlow<WorkoutUiState> = combine(
         draftFlow,

@@ -41,6 +41,9 @@ class GymRepository(
     // Preferencias y temporizador
     val settingsFlow: Flow<UserSettingsData> = preferences.settingsFlow
     val restTimerFlow: Flow<RestTimerPrefData> = preferences.restTimerFlow
+    val activeWorkoutJsonFlow: Flow<String?> = preferences.activeWorkoutJsonFlow
+
+    suspend fun saveActiveWorkoutJson(value: String?) = preferences.saveActiveWorkoutJson(value)
 
     suspend fun ensureSeeded() {
         database.seedIfEmpty()
